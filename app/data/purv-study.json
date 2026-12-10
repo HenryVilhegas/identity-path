@@ -1,0 +1,76 @@
+{
+ "level": "Módulo 12",
+ "sections": [
+  {
+   "title": "Service Trust Portal e princípios de privacidade",
+   "blocks": [
+    {
+     "list": [
+      "<b>Service Trust Portal (STP)</b>: site da Microsoft com relatórios de auditoria independentes (SOC, ISO, FedRAMP...), certificações, guias de compliance e documentos de privacidade sobre os serviços de nuvem da Microsoft.",
+      "Serve para provar ao seu auditor como a Microsoft cuida da parte dela; exige entrar com conta Microsoft para baixar a maioria dos documentos.",
+      "<b>Princípios de privacidade da Microsoft</b> (6): <b>controle</b> (você decide sobre seus dados), <b>transparência</b>, <b>segurança</b>, <b>fortes proteções legais</b>, <b>sem direcionamento baseado em conteúdo</b> (o conteúdo do cliente não é usado para anúncios) e <b>benefícios para você</b>.",
+      "Equivalente na AWS: AWS Artifact (você viu no app de AWS)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "blocks": [
+    {
+     "list": [
+      "<b>Microsoft Purview portal</b> (purview.microsoft.com): o lugar único das soluções de governança, proteção de dados e compliance (substituiu o antigo portal de compliance).",
+      "<b>Compliance Manager</b>: mede e gerencia o seu compliance com base em <b>avaliações</b> (assessments) a partir de <b>modelos regulatórios</b> (ISO 27001, NIST, LGPD, GDPR...) com <b>ações de melhoria</b>.",
+      "Ações podem ser da <b>Microsoft</b> (já feitas e testadas por ela) ou <b>suas</b> (que você implementa e evidencia).",
+      "<b>Compliance score</b>: pontuação que mostra seu progresso; cada ação vale pontos conforme o risco: <b>obrigatória × discricionária</b> e <b>preventiva × detectiva × corretiva</b>.",
+      "O compliance score não garante conformidade legal: é uma medida de progresso e um guia de prioridades.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Purview Compliance Manager. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Classificação, sensitivity labels e DLP",
+   "blocks": [
+    {
+     "list": [
+      "Etapas: <b>conhecer</b> os dados → <b>proteger</b> → <b>prevenir perda</b> → <b>governar</b>.",
+      "Classificação de dados: <b>tipos de informação sensível</b> (SITs, ex.: CPF, cartão), <b>classificadores treináveis</b> (aprendem com exemplos, ex.: contratos, currículos) e <b>exact data match</b>.",
+      "<b>Content explorer</b>: mostra ONDE estão os itens classificados (e permite ver o conteúdo com permissão). <b>Activity explorer</b>: mostra o que estão FAZENDO com eles (rótulo aplicado/removido, arquivo copiado para USB...).",
+      "<b>Sensitivity labels</b>: rótulos (Público, Interno, Confidencial) que podem <b>criptografar</b>, colocar <b>marcas</b> (cabeçalho, marca d'água) e acompanham o arquivo; publicados por <b>label policies</b>; podem ser aplicados automaticamente (auto-labeling). Também se aplicam a sites, Teams e grupos.",
+      "<b>DLP</b> (data loss prevention): políticas que detectam dados sensíveis e <b>bloqueiam, alertam ou mostram dicas</b> (policy tips) em Exchange, SharePoint, OneDrive, Teams, endpoints e outros.",
+      "🧰 <b>Ferramentas desta seção</b>: Sensitivity labels, Microsoft Purview DLP. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Retenção e records management",
+   "blocks": [
+    {
+     "list": [
+      "<b>Data lifecycle management</b>: guardar o que precisa pelo tempo necessário e apagar o resto.",
+      "<b>Retention policy</b>: aplicada a locais inteiros (todas as caixas de correio, todos os sites); <b>reter</b>, <b>apagar</b> ou <b>reter e depois apagar</b>.",
+      "<b>Retention label</b>: aplicada a itens específicos (um documento, uma pasta), manual ou automaticamente; publicada por uma <b>retention label policy</b>.",
+      "<b>Records management</b>: declarar itens como <b>registro</b> (record) ou <b>registro regulatório</b> (o mais restritivo, nem o admin remove o rótulo); <b>revisão de descarte</b> (disposition review) no fim do prazo; <b>plano de arquivos</b> (file plan).",
+      "Princípios: retenção vence exclusão; o período mais longo vence; retenção explícita vence implícita."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Insider risk, eDiscovery e Audit",
+   "blocks": [
+    {
+     "list": [
+      "<b>Microsoft Purview Insider Risk Management</b>: detecta atividades de risco de pessoas de dentro (roubo de dados por quem está saindo da empresa, vazamentos, violações de política) a partir de sinais (RH, DLP, endpoint), com <b>pseudonimização</b> para proteger a privacidade dos usuários.",
+      "<b>eDiscovery</b>: identificar, preservar (<b>hold</b>), coletar, revisar e exportar conteúdo para investigações e processos judiciais. Soluções: <b>Content search</b>, <b>eDiscovery (Standard)</b> e <b>eDiscovery (Premium)</b>, hoje numa experiência unificada (as versões clássicas foram aposentadas em 31/08/2025).",
+      "<b>Audit</b>: o log unificado de auditoria registra milhares de ações de usuários e admins. <b>Audit (Standard)</b>: ligado por padrão, retenção de 180 dias. <b>Audit (Premium)</b>: até 1 ano (10 anos com licença adicional), políticas de retenção de log e eventos importantes como acesso a itens de e-mail (MailItemsAccessed).",
+      "Juntos respondem: 'quem fez o quê' (Audit), 'quem está colocando dados em risco' (insider risk) e 'quais documentos preservar e entregar à justiça' (eDiscovery).",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Purview eDiscovery, Microsoft Purview Audit, Insider risk management. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  }
+ ]
+}

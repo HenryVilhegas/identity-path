@@ -144,16 +144,16 @@
    "difficulty": "medio",
    "question": "Um grupo deve conter automaticamente todos os usuários com departamento 'Financeiro'. O que usar?",
    "options": [
-    "Grupo de distribuição",
-    "Grupo atribuído",
-    "Grupo com associação dinâmica",
+    "Distribution group",
+    "Assigned membership group",
+    "Dynamic membership group",
     "Administrative unit"
    ],
    "answer": 2,
    "explanation": "Regra (user.department -eq 'Financeiro').",
    "wrong": {
-    "Grupo atribuído": "Exige manutenção manual.",
-    "Grupo de distribuição": "É para e-mail.",
+    "Assigned membership group": "Exige manutenção manual.",
+    "Distribution group": "É para e-mail.",
     "Administrative unit": "Serve para delegar administração."
    }
   },

@@ -1,0 +1,80 @@
+{
+ "level": "Módulo 11",
+ "sections": [
+  {
+   "title": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "blocks": [
+    {
+     "list": [
+      "<b>Responsabilidade compartilhada</b>: no local (on-premises) tudo é seu; em <b>IaaS</b> o provedor cuida do físico, rede física e hypervisor; em <b>PaaS</b> também do SO e do runtime; em <b>SaaS</b> quase tudo. <b>Sempre seus</b>: dados, dispositivos, contas e identidades.",
+      "<b>Defesa em profundidade</b>: camadas que atrasam o atacante. Modelo da Microsoft: físico → identidade e acesso → perímetro → rede → computação → aplicação → dados.",
+      "Tríade <b>CIA</b>: Confidencialidade, Integridade e Disponibilidade.",
+      "<b>Criptografia</b> simétrica (mesma chave, rápida, ex.: AES) e assimétrica (par pública/privada, ex.: RSA, usada em TLS e assinaturas); em repouso e em trânsito. <b>Hashing</b> é de mão única (senhas, integridade); <b>salt</b> evita hashes iguais.",
+      "<b>GRC</b>: <b>governança</b> (regras e processos), <b>risco</b> (identificar e tratar ameaças) e <b>compliance</b> (cumprir leis e normas: residência de dados, soberania, privacidade)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Segurança de rede e cofre no Azure",
+   "blocks": [
+    {
+     "list": [
+      "<b>Segmentação</b>: VNets e sub-redes isolam workloads; o tráfego entre segmentos passa por controles.",
+      "<b>NSG</b> (network security group): regras de permitir/negar por IP, porta e protocolo, com prioridade (número menor vence); stateful. Aplica-se a sub-redes ou interfaces de rede.",
+      "<b>Azure Firewall</b>: firewall gerenciado e stateful para a rede inteira (filtro por FQDN, threat intelligence; SKUs Basic, Standard e Premium, que tem IDPS e inspeção TLS).",
+      "<b>Azure WAF</b>: protege aplicações web (OWASP, bots, rate limit) no Application Gateway, Front Door ou CDN.",
+      "<b>Azure DDoS Protection</b>: proteção de infraestrutura grátis para todos; tiers <b>Network Protection</b> (por VNet, com resposta rápida da Microsoft, proteção de custo e desconto no WAF) e <b>IP Protection</b> (por IP público).",
+      "<b>Azure Bastion</b>: RDP/SSH pelo portal via TLS, sem IP público nas VMs. <b>Azure Key Vault</b>: cofre de segredos, chaves e certificados.",
+      "🧰 <b>Ferramentas desta seção</b>: Network security groups, Azure Firewall, Azure Bastion, Azure DDoS Protection, Azure Key Vault. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "blocks": [
+    {
+     "list": [
+      "<b>Microsoft Defender for Cloud</b>: plataforma de proteção de aplicações nativas de nuvem (<b>CNAPP</b>) para Azure, AWS, GCP e on-premises.",
+      "<b>CSPM</b> (Cloud Security Posture Management): avalia a configuração e dá <b>recomendações</b> e o <b>secure score</b>. <b>Foundational CSPM</b> é gratuito (a partir de 27/10/2026, assinaturas novas precisam ativá-lo); <b>Defender CSPM</b> é pago (attack path, cloud security explorer, varredura sem agente).",
+      "Postura vem de <b>políticas</b> (Azure Policy), agrupadas em <b>padrões</b> (Microsoft cloud security benchmark, PCI DSS, ISO...), que geram <b>recomendações</b>. O painel de <b>conformidade regulatória</b> mostra o quanto você atende cada padrão.",
+      "<b>CWP</b> (cloud workload protection): planos Defender for Servers, Storage, Databases/SQL, Containers, App Service, Key Vault, Resource Manager, APIs, AI services. Geram <b>alertas de ameaça</b>.",
+      "Integra com o Microsoft Defender portal (XDR) e o Sentinel.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Defender for Cloud. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Sentinel: SIEM e SOAR",
+   "blocks": [
+    {
+     "list": [
+      "<b>SIEM</b> (Security Information and Event Management): coleta, normaliza e correlaciona logs de muitas fontes para detectar ameaças.",
+      "<b>SOAR</b> (Security Orchestration, Automation and Response): automatiza a resposta (playbooks) e orquestra ferramentas.",
+      "<b>Microsoft Sentinel</b> é SIEM + SOAR nativo de nuvem: <b>conectores de dados</b>, <b>regras de análise</b> (detecções), <b>incidentes</b>, <b>workbooks</b> (painéis), <b>hunting</b> com KQL, <b>notebooks</b>, <b>regras de automação</b> e <b>playbooks</b> (Logic Apps), UEBA e threat intelligence.",
+      "Hoje o Sentinel é usado principalmente no <b>Microsoft Defender portal</b>; a experiência no Azure portal será encerrada em 31/03/2027.",
+      "Ciclo: coletar → detectar → investigar → responder.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Sentinel. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "blocks": [
+    {
+     "list": [
+      "<b>XDR</b> (extended detection and response): detecção e resposta integradas entre e-mail, endpoints, identidades, apps e nuvem.",
+      "<b>Microsoft Defender XDR</b> reúne: <b>Defender for Office 365</b> (e-mail e colaboração: Safe Links, Safe Attachments, anti-phishing, treinamento por simulação), <b>Defender for Endpoint</b> (EDR, antivírus de nova geração, redução de superfície de ataque, investigação automática), <b>Defender for Cloud Apps</b> (CASB: descoberta de shadow IT, controle de sessão, governança de apps), <b>Defender for Identity</b> (AD local).",
+      "<b>Defender Vulnerability Management</b>: inventário de software, vulnerabilidades priorizadas por risco e remediação.",
+      "<b>Microsoft Threat Intelligence</b>: perfis de atores, análises de ameaças e indicadores, integrados ao Microsoft Defender portal (o portal separado de threat intelligence foi aposentado em 01/08/2026).",
+      "<b>Microsoft Defender portal</b> (security.microsoft.com): incidentes unificados, advanced hunting, Secure Score, threat analytics, Sentinel e Security Copilot num só lugar.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Defender for Office 365, Microsoft Defender for Endpoint, Microsoft Defender for Cloud Apps, Microsoft Defender portal. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  }
+ ]
+}

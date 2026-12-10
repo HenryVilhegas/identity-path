@@ -447,7 +447,7 @@
    "id": "fund-q-19",
    "topic": "Diretórios e provedores de identidade",
    "difficulty": "dificil",
-   "question": "Quais são características do AD DS que o Entra ID NÃO oferece da mesma forma? (Escolha 2)",
+   "question": "Quais são características do AD DS que o Entra ID NÃO oferece da mesma forma?",
    "options": [
     "MFA e Conditional Access",
     "SSO com SaaS via SAML",

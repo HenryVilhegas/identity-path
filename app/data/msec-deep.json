@@ -1,0 +1,789 @@
+{
+ "level": "Módulo 11",
+ "sections": [
+  {
+   "title": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma empresa migrou o e-mail para o Microsoft 365 (SaaS) e acha que agora a Microsoft é responsável por tudo, inclusive por senhas fracas e por um funcionário que compartilhou planilhas de clientes com o mundo.",
+      "ask": "Está certa?",
+      "answer": "Não. Em SaaS a Microsoft cuida da infraestrutura e da aplicação, mas <b>dados, dispositivos, contas e identidades</b> continuam com o cliente. Senha fraca e compartilhamento indevido são responsabilidade da empresa (MFA, Conditional Access, rótulos e DLP)."
+     }
+    },
+    {
+     "analogy": "Defesa em profundidade é um castelo medieval: muralha, fosso, portão, guardas, torre e cofre. Se o invasor passa por uma camada, ainda tem as outras. Responsabilidade compartilhada é morar de aluguel: o prédio é do dono (provedor), os móveis e a chave da sua porta são seus."
+    },
+    {
+     "h": "Quem cuida do quê"
+    },
+    {
+     "table": [
+      [
+       "Responsabilidade",
+       "On-premises",
+       "IaaS",
+       "PaaS",
+       "SaaS"
+      ],
+      [
+       "Dados, dispositivos, contas e identidades",
+       "Cliente",
+       "Cliente",
+       "Cliente",
+       "Cliente"
+      ],
+      [
+       "Infraestrutura de identidade e diretório",
+       "Cliente",
+       "Cliente",
+       "Compartilhada",
+       "Compartilhada"
+      ],
+      [
+       "Aplicações",
+       "Cliente",
+       "Cliente",
+       "Compartilhada",
+       "Provedor"
+      ],
+      [
+       "Controles de rede",
+       "Cliente",
+       "Cliente",
+       "Compartilhada",
+       "Provedor"
+      ],
+      [
+       "Sistema operacional",
+       "Cliente",
+       "Cliente",
+       "Provedor",
+       "Provedor"
+      ],
+      [
+       "Hosts, rede física, datacenter",
+       "Cliente",
+       "Provedor",
+       "Provedor",
+       "Provedor"
+      ]
+     ]
+    },
+    {
+     "h": "Camadas da defesa em profundidade"
+    },
+    {
+     "table": [
+      [
+       "Camada",
+       "Exemplo de controle"
+      ],
+      [
+       "Física",
+       "Acesso ao datacenter"
+      ],
+      [
+       "Identidade e acesso",
+       "MFA, Conditional Access"
+      ],
+      [
+       "Perímetro",
+       "Proteção contra DDoS"
+      ],
+      [
+       "Rede",
+       "Segmentação, NSG"
+      ],
+      [
+       "Computação",
+       "Patch, proteger portas de VMs"
+      ],
+      [
+       "Aplicação",
+       "Código seguro, WAF"
+      ],
+      [
+       "Dados",
+       "Criptografia, classificação"
+      ]
+     ]
+    },
+    {
+     "h": "Criptografia e hashing"
+    },
+    {
+     "table": [
+      [
+       "",
+       "Simétrica",
+       "Assimétrica",
+       "Hash"
+      ],
+      [
+       "Chaves",
+       "Uma (compartilhada)",
+       "Par: pública e privada",
+       "Nenhuma"
+      ],
+      [
+       "Reversível?",
+       "Sim, com a chave",
+       "Sim, com a chave certa",
+       "Não (mão única)"
+      ],
+      [
+       "Uso típico",
+       "Cifrar discos e dados em volume",
+       "TLS, assinaturas, troca de chaves",
+       "Senhas, integridade de arquivos"
+      ]
+     ]
+    },
+    {
+     "red": "O atacante procura a camada esquecida: o dado sem criptografia, a VM com porta aberta, a conta sem MFA.",
+     "blue": "Nenhuma camada sozinha basta; o cliente sempre responde pelos dados e pelas identidades, em qualquer modelo de nuvem."
+    },
+    {
+     "tip": "Na SC-900: 'em qualquer modelo (IaaS, PaaS, SaaS), quem é responsável pelos dados e pelas identidades?' → sempre o cliente."
+    }
+   ]
+  },
+  {
+   "title": "Segurança de rede e cofre no Azure",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Os administradores acessam as VMs de produção por RDP direto pela internet, cada VM com IP público.",
+      "ask": "Como reduzir o risco sem impedir a administração?",
+      "answer": "Remover os IPs públicos, usar <b>Azure Bastion</b> (RDP/SSH pelo portal via TLS), restringir com <b>NSG</b> e, para a saída, centralizar no <b>Azure Firewall</b>. Combinar com MFA e acesso just-in-time."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Network security groups (NSG)",
+       "what": "Regras de permitir ou negar tráfego por IP, porta e protocolo em sub-redes ou interfaces de VMs no Azure.",
+       "simple": "A lista de quem pode entrar e sair de cada parte da rede no Azure.",
+       "analogy": "É o porteiro de cada prédio do condomínio, com uma lista de permissões.",
+       "problem": [
+        "Qualquer porta da VM fica acessível de qualquer lugar.",
+        "Só o tráfego necessário passa (ex.: 443 vindo do balanceador)."
+       ],
+       "does": [
+        "Regras de entrada e saída com prioridade (100 a 4096; o menor número vence).",
+        "Regras padrão permitem tráfego dentro da VNet e negam a entrada da internet.",
+        "Stateful: a resposta de uma conexão permitida volta automaticamente."
+       ],
+       "how": [
+        "Azure portal → Network security groups → Create.",
+        "Adicione as regras de entrada.",
+        "Associe à sub-rede ou à interface de rede."
+       ],
+       "ex": "A sub-rede do banco só aceita a porta 1433 vinda da sub-rede da aplicação.",
+       "vs": [
+        [
+         "Azure Firewall",
+         "NSG filtra por IP/porta, de forma distribuída; Azure Firewall é um firewall central com FQDN, threat intelligence e IDPS."
+        ],
+        [
+         "AWS Security Group",
+         "Equivalente aproximado na AWS (mas o SG da AWS só tem regras de permitir)."
+        ]
+       ],
+       "exam": "Filtrar tráfego por IP, porta e protocolo numa sub-rede = NSG.",
+       "terms": [],
+       "group": "Rede e cofre"
+      },
+      {
+       "name": "Azure Firewall",
+       "what": "Firewall de rede gerenciado e stateful, com alta disponibilidade e escala na nuvem.",
+       "simple": "Um firewall completo do próprio Azure, que controla o tráfego de várias redes num ponto central.",
+       "analogy": "É a central de segurança do condomínio, por onde passa todo o tráfego.",
+       "problem": [
+        "Cada equipe abre saídas para a internet do seu jeito e ninguém controla para onde os servidores conversam.",
+        "Regras centrais por FQDN, IP e porta, bloqueio de IPs maliciosos conhecidos e logs centralizados."
+       ],
+       "does": [
+        "Regras de aplicação (FQDN) e de rede.",
+        "Filtragem por threat intelligence da Microsoft.",
+        "Premium: IDPS, inspeção TLS e filtro por categoria de URL."
+       ],
+       "how": [
+        "Crie o Azure Firewall numa VNet hub.",
+        "Configure a Firewall Policy.",
+        "Use route tables para enviar o tráfego pelo firewall."
+       ],
+       "ex": "Os servidores só podem sair para *.windowsupdate.com e para a API de um parceiro.",
+       "vs": [
+        [
+         "Azure WAF",
+         "WAF protege aplicações web (camada 7); Azure Firewall protege a rede."
+        ]
+       ],
+       "terms": [
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Rede e cofre"
+      },
+      {
+       "name": "Azure Bastion",
+       "what": "Acesso RDP e SSH às VMs pelo navegador, via TLS, sem IP público nas VMs.",
+       "simple": "Entrar na máquina pelo Azure portal sem deixar a porta de administração aberta para a internet.",
+       "analogy": "É a porta de serviço vigiada do prédio, em vez de uma janela aberta para a rua.",
+       "problem": [
+        "VMs com RDP/SSH expostos sofrem força bruta constante.",
+        "Nenhuma porta de administração exposta; acesso controlado pelo Azure RBAC."
+       ],
+       "does": [
+        "Implantado numa sub-rede chamada AzureBastionSubnet.",
+        "Conexão via portal (HTML5) por TLS na porta 443.",
+        "Protege contra varredura de portas e força bruta em RDP/SSH."
+       ],
+       "how": [
+        "Portal → Bastions → Create na VNet.",
+        "Na VM, clique em Connect → Bastion."
+       ],
+       "ex": "Os administradores acessam 200 VMs sem nenhuma delas ter IP público.",
+       "vs": [
+        [
+         "Systems Manager Session Manager (AWS)",
+         "Ideia equivalente na AWS."
+        ],
+        [
+         "VPN",
+         "VPN coloca o usuário na rede; Bastion dá só a sessão RDP/SSH."
+        ]
+       ],
+       "exam": "RDP/SSH sem IP público e sem expor portas = Azure Bastion.",
+       "terms": [],
+       "group": "Rede e cofre"
+      },
+      {
+       "name": "Azure DDoS Protection",
+       "what": "Proteção contra ataques de negação de serviço distribuída para recursos com IP público no Azure.",
+       "simple": "Segura enxurradas de tráfego que tentam derrubar o seu site.",
+       "analogy": "É a barragem que segura a enchente.",
+       "problem": [
+        "Um ataque volumétrico derruba o serviço e ainda gera custo de escala.",
+        "Detecção e mitigação automáticas; no tier Network Protection, suporte de resposta rápida e proteção de custo."
+       ],
+       "does": [
+        "Proteção de infraestrutura gratuita e automática para todos.",
+        "DDoS Network Protection: por VNet, inclui resposta rápida, proteção de custo e desconto no WAF.",
+        "DDoS IP Protection: por IP público, mais barato para poucos IPs, sem esses extras."
+       ],
+       "how": [
+        "Crie um DDoS protection plan e associe às VNets (Network Protection) ou ative no IP público (IP Protection)."
+       ],
+       "ex": "No Black Friday, um ataque de 400 Gbps é absorvido e o e-commerce segue no ar.",
+       "vs": [
+        [
+         "Azure WAF",
+         "WAF filtra requisições web maliciosas; DDoS Protection segura volume."
+        ],
+        [
+         "AWS Shield",
+         "Equivalente na AWS."
+        ]
+       ],
+       "terms": [],
+       "group": "Rede e cofre"
+      },
+      {
+       "name": "Azure Key Vault",
+       "what": "Cofre gerenciado para segredos, chaves de criptografia e certificados.",
+       "simple": "O lugar seguro onde as aplicações buscam senhas, chaves e certificados.",
+       "analogy": "É o cofre do gerente: só entrega a quem tem o crachá certo, e anota cada retirada.",
+       "problem": [
+        "Senhas em arquivos de configuração e certificados vencendo sem aviso.",
+        "Segredos centralizados, acesso por RBAC e managed identity, logs de cada acesso."
+       ],
+       "does": [
+        "Secrets, keys (inclusive protegidas por HSM) e certificates.",
+        "Soft delete e purge protection.",
+        "Integra com quase todos os serviços do Azure."
+       ],
+       "how": [
+        "Crie o Key Vault com RBAC.",
+        "Dê à managed identity do app o papel Key Vault Secrets User."
+       ],
+       "ex": "A API lê a senha do banco no Key Vault com a própria managed identity.",
+       "vs": [
+        [
+         "AWS Secrets Manager / KMS",
+         "Equivalentes na AWS."
+        ],
+        [
+         "HashiCorp Vault",
+         "Alternativa multicloud."
+        ]
+       ],
+       "exam": "Guardar segredos, chaves e certificados no Azure = Key Vault.",
+       "terms": [
+        [
+         "RBAC",
+         "Role-Based Access Control: acesso dado por papel/cargo (ex.: 'Financeiro')."
+        ],
+        [
+         "managed identity",
+         "Identidade gerenciada pelo Azure para um recurso (VM, Function); sem senha para guardar."
+        ]
+       ],
+       "group": "Rede e cofre"
+      }
+     ]
+    },
+    {
+     "analogy": "VNet é o terreno cercado; NSG é a lista do porteiro em cada portão; Azure Firewall é a central de segurança do condomínio inteiro; WAF é o segurança que revista quem entra no salão de festas (o site); DDoS Protection é a barragem contra enchente; Bastion é a porta de serviço vigiada, sem precisar deixar a janela aberta."
+    },
+    {
+     "h": "Qual serviço usar"
+    },
+    {
+     "table": [
+      [
+       "Necessidade",
+       "Serviço"
+      ],
+      [
+       "Permitir só a porta 443 para uma sub-rede",
+       "NSG"
+      ],
+      [
+       "Controlar saída para a internet por nome de domínio em toda a rede",
+       "Azure Firewall"
+      ],
+      [
+       "Bloquear SQL injection no site",
+       "Azure WAF"
+      ],
+      [
+       "Proteger contra ataque volumétrico",
+       "Azure DDoS Protection"
+      ],
+      [
+       "Acessar VM por RDP/SSH sem expor IP público",
+       "Azure Bastion"
+      ],
+      [
+       "Guardar senhas, chaves e certificados",
+       "Azure Key Vault"
+      ]
+     ]
+    },
+    {
+     "red": "VMs com RDP (3389) abertas para a internet recebem tentativas de senha o dia todo.",
+     "blue": "Sem IP público nas VMs, Bastion para administração, NSG restritivo e Azure Firewall centralizando a saída."
+    },
+    {
+     "tip": "NSG = regras simples por IP/porta em sub-rede ou NIC. Azure Firewall = firewall gerenciado completo para a rede. WAF = camada 7 (web)."
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um auditor pergunta quanto da infraestrutura no Azure e na AWS segue o Microsoft cloud security benchmark, e o time de segurança quer saber se alguém está atacando os bancos SQL.",
+      "ask": "Onde estão as duas respostas?",
+      "answer": "No <b>Microsoft Defender for Cloud</b>: o painel de <b>conformidade regulatória</b> e o <b>secure score</b> (CSPM) respondem ao auditor; o plano <b>Defender for SQL</b> (CWP) gera alertas de ataques aos bancos."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Defender for Cloud",
+       "what": "Plataforma de segurança de nuvem (CNAPP) com gestão de postura (CSPM) e proteção de workloads (CWP) para Azure, AWS e GCP.",
+       "simple": "Mostra o que está mal configurado nas suas nuvens e avisa quando os recursos estão sendo atacados.",
+       "analogy": "É o vistoriador e o alarme do condomínio de nuvens ao mesmo tempo.",
+       "problem": [
+        "Configurações erradas passam despercebidas e ataques a VMs e bancos só são vistos tarde.",
+        "Recomendações priorizadas, secure score, conformidade regulatória e alertas de ameaça."
+       ],
+       "does": [
+        "Foundational CSPM (grátis) e Defender CSPM (pago).",
+        "Planos de CWP: Servers, Storage, SQL, Containers, App Service, Key Vault, AI...",
+        "Conectores para AWS e GCP."
+       ],
+       "how": [
+        "Azure portal → Microsoft Defender for Cloud → Environment settings.",
+        "Ative os planos por assinatura e conecte contas AWS/GCP.",
+        "Trate as recomendações e configure a exportação de alertas."
+       ],
+       "ex": "O secure score sobe de 42% para 71% depois de fechar acessos públicos a storage e aplicar MFA em contas privilegiadas.",
+       "vs": [
+        [
+         "Microsoft Sentinel",
+         "Defender for Cloud protege e avalia workloads; o Sentinel é o SIEM que junta tudo e investiga."
+        ],
+        [
+         "AWS Security Hub CSPM",
+         "Equivalente de postura na AWS."
+        ]
+       ],
+       "exam": "CSPM + CWP para multicloud = Microsoft Defender for Cloud.",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ]
+       ],
+       "group": "Postura e workloads"
+      }
+     ]
+    },
+    {
+     "analogy": "O CSPM é o vistoriador que anda pelo prédio apontando portas destrancadas (postura). O CWP é o alarme que dispara quando alguém está de fato tentando arrombar (ameaça)."
+    },
+    {
+     "table": [
+      [
+       "",
+       "CSPM",
+       "CWP (planos Defender)"
+      ],
+      [
+       "Pergunta",
+       "Minha configuração está segura?",
+       "Estou sendo atacado agora?"
+      ],
+      [
+       "Saída",
+       "Recomendações, secure score, conformidade",
+       "Alertas de segurança"
+      ],
+      [
+       "Exemplo",
+       "Storage com acesso público; VM sem patch",
+       "Login suspeito no SQL; malware no storage"
+      ],
+      [
+       "Custo",
+       "Foundational grátis; Defender CSPM pago",
+       "Pago por plano/recurso"
+      ]
+     ]
+    },
+    {
+     "h": "Políticas → padrões → recomendações"
+    },
+    {
+     "list": [
+      "<b>Política</b> (Azure Policy): uma regra ('discos devem ser criptografados').",
+      "<b>Padrão/iniciativa</b>: conjunto de políticas (Microsoft cloud security benchmark, CIS, PCI DSS).",
+      "<b>Recomendação</b>: o recurso que falhou numa política + como corrigir.",
+      "<b>Secure score</b>: nota agregada; quanto maior, menor o risco."
+     ]
+    },
+    {
+     "red": "Atacantes procuram recursos mal configurados expostos (storage público, portas de gerenciamento abertas) em todas as nuvens.",
+     "blue": "Ative o CSPM em todas as assinaturas e contas (inclusive AWS/GCP), trate as recomendações de maior impacto no secure score e ligue os planos de CWP nos workloads críticos."
+    },
+    {
+     "tip": "Postura e recomendações = CSPM. Alertas de ameaças em servidores, storage, bancos = CWP (planos Defender)."
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Sentinel: SIEM e SOAR",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Às 3h, o Sentinel correlaciona: login de risco no Entra, regra de encaminhamento criada no Exchange e download em massa do SharePoint, tudo pela mesma conta.",
+      "ask": "O que é isso e como responder automaticamente?",
+      "answer": "Um <b>incidente</b> de provável comprometimento de conta (vários sinais correlacionados pelo SIEM). Um <b>playbook</b> (SOAR) pode desativar a conta, revogar sessões, remover a regra de encaminhamento e abrir um chamado para o analista."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Sentinel",
+       "what": "SIEM e SOAR nativo de nuvem da Microsoft, operado no Microsoft Defender portal.",
+       "simple": "A central que junta os logs de tudo, encontra ataques e pode responder sozinha.",
+       "analogy": "É a sala de monitoramento com todas as câmeras e um protocolo automático de emergência.",
+       "problem": [
+        "Cada ferramenta alerta isolada e ninguém liga os pontos.",
+        "Incidentes correlacionados, caça a ameaças e respostas automáticas."
+       ],
+       "does": [
+        "Data connectors, analytics rules, incidents, workbooks, hunting (KQL), notebooks.",
+        "Automation rules e playbooks (Logic Apps).",
+        "Sobre um workspace do Log Analytics; data lake para retenção barata."
+       ],
+       "how": [
+        "Crie o workspace e habilite o Sentinel (no Microsoft Defender portal).",
+        "Conecte as fontes (Entra ID, Microsoft 365, Defender XDR...).",
+        "Ative regras de análise prontas e crie playbooks."
+       ],
+       "ex": "Playbook: incidente de 'usuário com risco alto' → desativa a conta e avisa o Teams do SOC.",
+       "vs": [
+        [
+         "Defender XDR",
+         "XDR detecta e responde no ecossistema Microsoft (e-mail, endpoint, identidade, apps); o Sentinel junta também fontes de terceiros."
+        ],
+        [
+         "Splunk / QRadar",
+         "Outros SIEMs de mercado."
+        ]
+       ],
+       "exam": "SIEM + SOAR na nuvem da Microsoft = Microsoft Sentinel.",
+       "terms": [
+        [
+         "SIEM",
+         "Sistema que centraliza logs para detectar e investigar ataques (ex.: Microsoft Sentinel, Splunk)."
+        ]
+       ],
+       "group": "SecOps"
+      }
+     ]
+    },
+    {
+     "analogy": "O SIEM é a central de monitoramento que recebe as imagens de todas as câmeras e percebe padrões ('o mesmo carro passou por 3 portões em 2 minutos'). O SOAR é o protocolo automático: tranca as portas e chama a segurança sem esperar alguém apertar botão."
+    },
+    {
+     "table": [
+      [
+       "Fase",
+       "Recurso do Sentinel"
+      ],
+      [
+       "Coletar",
+       "Data connectors (Microsoft 365, Entra, Defender, AWS, firewalls, syslog)"
+      ],
+      [
+       "Detectar",
+       "Analytics rules, UEBA, threat intelligence"
+      ],
+      [
+       "Investigar",
+       "Incidentes, grafo de investigação, hunting com KQL, notebooks"
+      ],
+      [
+       "Responder",
+       "Automation rules e playbooks (Logic Apps)"
+      ],
+      [
+       "Visualizar",
+       "Workbooks"
+      ]
+     ]
+    },
+    {
+     "red": "Ataques que passam por vários sistemas (e-mail → endpoint → identidade → nuvem) só aparecem quando alguém correlaciona os logs.",
+     "blue": "Conecte as fontes principais, ative as regras prontas, crie playbooks para as respostas mais comuns (desativar usuário, isolar máquina)."
+    },
+    {
+     "tip": "SIEM = coletar e detectar. SOAR = automatizar a resposta. Sentinel faz os dois."
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um e-mail de phishing chega a 300 pessoas; 2 clicam, um notebook executa um malware e, logo depois, a conta do usuário tenta acessar o SharePoint de outro país.",
+      "ask": "Como o Defender XDR trata isso?",
+      "answer": "Correlaciona os alertas do <b>Defender for Office 365</b> (e-mail), do <b>Defender for Endpoint</b> (malware) e do Entra/Defender for Cloud Apps (acesso anômalo) num <b>único incidente</b>; a resposta automática remove o e-mail das 300 caixas, isola o notebook e suspende a conta."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Defender for Office 365",
+       "what": "Proteção de e-mail e colaboração contra phishing, malware e comprometimento de e-mail empresarial.",
+       "simple": "O filtro inteligente que barra golpes por e-mail e por links no Teams e no SharePoint.",
+       "analogy": "É o carteiro que abre o pacote suspeito num cofre antes de entregar.",
+       "problem": [
+        "Phishing e anexos maliciosos chegam à caixa de entrada e um clique compromete a conta.",
+        "Links verificados no clique, anexos detonados em sandbox, alerta de personificação, remoção pós-entrega."
+       ],
+       "does": [
+        "Safe Links, Safe Attachments, anti-phishing (impersonation).",
+        "Plan 2: investigação, Threat Explorer, treinamento por simulação de ataques.",
+        "Remoção automática de e-mails maliciosos já entregues (ZAP)."
+       ],
+       "how": [
+        "Microsoft Defender portal → Email & collaboration → Policies & rules → ative as políticas predefinidas (Standard/Strict)."
+       ],
+       "ex": "Um link que era limpo vira malicioso horas depois; o Safe Links bloqueia no momento do clique.",
+       "vs": [
+        [
+         "Exchange Online Protection",
+         "EOP é a proteção básica incluída; Defender for Office 365 adiciona as camadas avançadas."
+        ]
+       ],
+       "terms": [
+        [
+         "phishing",
+         "Golpe que engana a pessoa para entregar senha, código ou aprovar um login."
+        ]
+       ],
+       "group": "XDR"
+      },
+      {
+       "name": "Microsoft Defender for Endpoint",
+       "what": "Plataforma de segurança de endpoints: prevenção, EDR, investigação e resposta automáticas.",
+       "simple": "O 'antivírus inteligente' que também enxerga o comportamento e permite isolar a máquina.",
+       "analogy": "É o segurança de cada sala, com câmera e botão para trancar a porta.",
+       "problem": [
+        "Malware novo passa pelo antivírus tradicional e ninguém vê o que ele fez.",
+        "Bloqueio por comportamento, linha do tempo do ataque, isolamento remoto e correção automática."
+       ],
+       "does": [
+        "Next-generation protection (antivírus), attack surface reduction (ASR), EDR.",
+        "Automated investigation and response (AIR).",
+        "Plan 1 e Plan 2; integra com Intune (risco do dispositivo → compliance)."
+       ],
+       "how": [
+        "Onboard dos dispositivos via Intune/GPO.",
+        "Ative ASR rules e o modo de bloqueio do EDR."
+       ],
+       "ex": "O EDR detecta criptografia em massa de arquivos e isola o notebook da rede em segundos.",
+       "vs": [
+        [
+         "Defender Vulnerability Management",
+         "MDE detecta ataques; o MDVM prioriza vulnerabilidades e configuração a corrigir."
+        ]
+       ],
+       "exam": "Proteção e EDR de dispositivos = Defender for Endpoint.",
+       "terms": [
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Intune",
+         "Serviço da Microsoft que gerencia dispositivos e diz se estão em conformidade (compliant)."
+        ]
+       ],
+       "group": "XDR"
+      },
+      {
+       "name": "Microsoft Defender for Cloud Apps",
+       "what": "CASB da Microsoft: descobre e controla o uso de aplicativos SaaS e protege dados neles.",
+       "simple": "Mostra quais apps na nuvem as pessoas usam (inclusive os não autorizados) e coloca regras nesses apps.",
+       "analogy": "É o fiscal que vê em quais lojas os funcionários fazem compras com o cartão da empresa e bloqueia as suspeitas.",
+       "problem": [
+        "Funcionários enviam dados para apps desconhecidos (shadow IT) e ninguém sabe.",
+        "Catálogo com risco de cada app, sancionar/bloquear apps, controle de sessão em tempo real e governança de apps OAuth."
+       ],
+       "does": [
+        "Cloud discovery (logs de firewall/proxy ou MDE).",
+        "Conectores de API para apps (Microsoft 365, Salesforce...).",
+        "Conditional Access app control: sessão monitorada (bloquear download em dispositivo não gerenciado).",
+        "App governance para apps OAuth."
+       ],
+       "how": [
+        "Microsoft Defender portal → Cloud apps → Cloud discovery.",
+        "Marque apps como sancionados/não sancionados.",
+        "Crie uma política de sessão via Conditional Access app control."
+       ],
+       "ex": "Descoberta: 40 pessoas usam um conversor de PDF online desconhecido; o app é bloqueado e um aprovado é indicado.",
+       "vs": [
+        [
+         "Conditional Access",
+         "CA decide se entra; o app control do MDCA controla o que se faz durante a sessão."
+        ]
+       ],
+       "exam": "Shadow IT e CASB = Defender for Cloud Apps.",
+       "terms": [
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ]
+       ],
+       "group": "XDR"
+      },
+      {
+       "name": "Microsoft Defender portal",
+       "what": "O portal unificado de operações de segurança (security.microsoft.com).",
+       "simple": "O lugar único onde o time de segurança vê incidentes, caça ameaças e responde.",
+       "analogy": "É a mesa da central de monitoramento, com todas as telas juntas.",
+       "problem": [
+        "Cada produto tinha o próprio portal e os analistas pulavam de tela em tela.",
+        "Incidentes unificados, advanced hunting (KQL), Secure Score, threat analytics, Sentinel e Copilot."
+       ],
+       "does": [
+        "Incidents & alerts, Hunting, Threat intelligence (threat analytics, intel profiles).",
+        "Exposure management e Secure Score.",
+        "Ações: isolar dispositivo, desativar usuário, apagar e-mail."
+       ],
+       "how": [
+        "Acesse security.microsoft.com com um papel de segurança (ex.: Security Reader/Operator)."
+       ],
+       "ex": "O analista abre um incidente e vê e-mail, endpoint, identidade e app na mesma linha do tempo.",
+       "vs": [
+        [
+         "Microsoft Purview portal",
+         "Purview é o portal de compliance e proteção de dados; Defender é o de operações de segurança."
+        ]
+       ],
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ]
+       ],
+       "group": "XDR"
+      }
+     ]
+    },
+    {
+     "analogy": "Cada Defender é um vigia especializado (porteiro do e-mail, segurança dos computadores, fiscal dos apps, investigador do AD). O XDR é a central que junta os relatos e conta a história completa do ataque."
+    },
+    {
+     "table": [
+      [
+       "Componente",
+       "Protege",
+       "Exemplo de detecção/ação"
+      ],
+      [
+       "Defender for Office 365",
+       "E-mail, Teams, SharePoint, OneDrive",
+       "Link de phishing reescrito pelo Safe Links; anexo detonado em sandbox"
+      ],
+      [
+       "Defender for Endpoint",
+       "Computadores e servidores",
+       "Ransomware bloqueado, máquina isolada da rede"
+      ],
+      [
+       "Defender for Cloud Apps",
+       "Apps SaaS (CASB)",
+       "Shadow IT descoberto; bloquear download em dispositivo não gerenciado"
+      ],
+      [
+       "Defender for Identity",
+       "AD local",
+       "Kerberoasting, DCSync"
+      ],
+      [
+       "Defender Vulnerability Management",
+       "Software e configuração",
+       "Lista de CVEs priorizadas por risco"
+      ],
+      [
+       "Microsoft Threat Intelligence",
+       "Contexto",
+       "Quem é o ator, técnicas e indicadores"
+      ]
+     ]
+    },
+    {
+     "red": "Ataques reais encadeiam vetores: phishing → execução no endpoint → roubo de identidade → exfiltração por app SaaS.",
+     "blue": "Com XDR, os alertas de cada etapa viram <b>um incidente</b>, e a resposta (isolar máquina, desativar usuário, apagar e-mail de todas as caixas) é feita num lugar só."
+    },
+    {
+     "tip": "E-mail/phishing = Defender for Office 365. Computador = Defender for Endpoint. Shadow IT/SaaS = Defender for Cloud Apps. AD local = Defender for Identity."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+[
+ {
+  "id": "msec-p-1",
+  "type": "match",
+  "title": "Necessidade → serviço",
+  "intro": "Ligue a necessidade ao serviço Microsoft.",
+  "pairs": [
+   [
+    "RDP sem IP público",
+    "Azure Bastion"
+   ],
+   [
+    "Barrar SQL injection no site",
+    "Azure WAF"
+   ],
+   [
+    "Postura e secure score multicloud",
+    "Defender for Cloud (CSPM)"
+   ],
+   [
+    "Correlacionar logs e automatizar resposta",
+    "Microsoft Sentinel"
+   ],
+   [
+    "Phishing e anexos maliciosos",
+    "Defender for Office 365"
+   ],
+   [
+    "Shadow IT",
+    "Defender for Cloud Apps"
+   ]
+  ],
+  "why": "Cada serviço tem um papel claro na prova."
+ },
+ {
+  "id": "msec-p-2",
+  "type": "order",
+  "title": "Defesa em profundidade",
+  "intro": "Ordene as camadas de fora para dentro.",
+  "items": [
+   "Física",
+   "Identidade e acesso",
+   "Perímetro",
+   "Rede",
+   "Computação",
+   "Aplicação",
+   "Dados"
+  ],
+  "why": "Os dados ficam no centro."
+ }
+]

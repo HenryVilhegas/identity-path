@@ -18,26 +18,41 @@ const LEVELS = [
   { id: "cloud", label: "8 · AWS e outras nuvens", ready: true },
   { id: "pam", label: "9 · PAM e governança", ready: true },
   { id: "zt", label: "10 · Zero Trust", ready: true },
+  { id: "msec", label: "11 · Segurança Microsoft", ready: true },
+  { id: "purv", label: "12 · Compliance (Purview)", ready: true },
   { id: "lab", label: "🧪 Laboratórios", ready: true },
 ];
 // Módulos com terminal (PowerShell / CLI), cenários práticos e caixa de ferramentas.
 const HAS_TERMINAL = ["ad", "adsec", "entra", "hib", "cloud"];
-const HAS_PBQ = ["fund", "auth", "prot", "ad", "adsec", "entra", "hib", "cloud", "pam", "zt"];
-const HAS_TOOLS = ["fund", "auth", "prot", "ad", "adsec", "entra", "hib", "cloud", "pam", "zt"];
+const HAS_PBQ = ["fund", "auth", "prot", "ad", "adsec", "entra", "hib", "cloud", "pam", "zt", "msec", "purv"];
+const HAS_TOOLS = ["fund", "auth", "prot", "ad", "adsec", "entra", "hib", "cloud", "pam", "zt", "msec", "purv"];
 
 // Peso de cada módulo no Simulado Geral (o foco de mercado: AD, Entra e segurança).
 const DOMAINS = [
-  { id: "fund", label: "Fundamentos", weight: 0.08 },
-  { id: "auth", label: "Autenticação", weight: 0.10 },
-  { id: "prot", label: "Protocolos", weight: 0.11 },
-  { id: "ad", label: "Active Directory", weight: 0.12 },
-  { id: "adsec", label: "Ataque e defesa no AD", weight: 0.12 },
-  { id: "entra", label: "Microsoft Entra ID", weight: 0.15 },
-  { id: "hib", label: "Identidade híbrida", weight: 0.08 },
-  { id: "cloud", label: "AWS e outras nuvens", weight: 0.08 },
-  { id: "pam", label: "PAM e governança", weight: 0.09 },
-  { id: "zt", label: "Zero Trust", weight: 0.07 },
+  { id: "fund", label: "Fundamentos", weight: 0.07 },
+  { id: "auth", label: "Autenticação", weight: 0.09 },
+  { id: "prot", label: "Protocolos", weight: 0.10 },
+  { id: "ad", label: "Active Directory", weight: 0.10 },
+  { id: "adsec", label: "Ataque e defesa no AD", weight: 0.10 },
+  { id: "entra", label: "Microsoft Entra ID", weight: 0.13 },
+  { id: "hib", label: "Identidade híbrida", weight: 0.07 },
+  { id: "cloud", label: "AWS e outras nuvens", weight: 0.07 },
+  { id: "pam", label: "PAM e governança", weight: 0.08 },
+  { id: "zt", label: "Zero Trust", weight: 0.05 },
+  { id: "msec", label: "Segurança Microsoft", weight: 0.08 },
+  { id: "purv", label: "Compliance (Purview)", weight: 0.06 },
 ];
+
+// Simulados por certificação, no peso oficial de cada prova (skills measured).
+const CERT_EXAMS = {
+  sc900: { label: "SC-900", amount: 50, minutes: 45, groups: [
+    { label: "Conceitos de segurança, compliance e identidade", w: 0.125, src: [["msec", ["Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC"]], ["fund", ["Identidade, autenticação e autorização", "Diretórios e provedores de identidade"]], ["zt", ["Princípios do Zero Trust"]]] },
+    { label: "Capacidades do Microsoft Entra", w: 0.275, src: [["entra", null], ["auth", ["Senhas, hashes e ataques a senha", "MFA: tipos e força", "Passwordless e passkeys"]], ["hib", ["Identidade híbrida: por que e quais peças", "PHS, PTA ou federação"]], ["pam", ["Microsoft Entra PIM", "IGA: governança do ciclo de vida", "Revisões de acesso, SoD e auditoria"]]] },
+    { label: "Soluções de segurança da Microsoft", w: 0.375, src: [["msec", ["Segurança de rede e cofre no Azure", "Microsoft Defender for Cloud: CSPM e proteção de workloads", "Microsoft Sentinel: SIEM e SOAR", "Microsoft Defender XDR e o Microsoft Defender portal"]], ["adsec", ["Detecção: eventos e ferramentas"]]] },
+    { label: "Soluções de compliance da Microsoft", w: 0.225, src: [["purv", null]] },
+  ] },
+};
+
 
 // Prova real: 65 questões em 90 minutos (~83 s por questão).
 const EXAM_SECONDS_PER_Q = Math.round((90 * 60) / 65);
@@ -359,6 +374,8 @@ function renderHome() {
   if (!d) return;
   const isPlan = state.levelId === "plano";
   document.getElementById("fullExamCard").style.display = isPlan ? "flex" : "none";
+  document.getElementById("certCard").style.display = isPlan ? "flex" : "none";
+  if (isPlan) renderCertInfo();
   document.getElementById("readyCard").style.display = isPlan ? "block" : "none";
   document.getElementById("moduleProgress").style.display = isPlan ? "none" : "block";
   document.querySelector(".mode-grid").classList.toggle("plan-grid", isPlan);
@@ -495,7 +512,36 @@ function buildWeightedPool(banks, amount) {
   }
   return shuffle(pool);
 }
+async function startCertExam(id) {
+  const cfg = CERT_EXAMS[id];
+  const cache = {};
+  let pool = []; let allocated = 0;
+  for (const [gi, g] of cfg.groups.entries()) {
+    let bank = [];
+    for (const [mod, topics] of g.src) {
+      cache[mod] = cache[mod] || (await fetchJSON(`${mod}.json`));
+      const qs = ((cache[mod] && cache[mod].questions) || []).filter((q) => !topics || topics.includes(q.topic));
+      bank = bank.concat(qs.map((q) => ({ ...q, _mod: mod, _domainLabel: g.label })));
+    }
+    const n = gi === cfg.groups.length - 1 ? cfg.amount - allocated : Math.round(cfg.amount * g.w);
+    allocated += n;
+    pool = pool.concat(shuffle(bank).slice(0, n));
+  }
+  state.certMode = id;
+  beginSession("fullexam", shuffle(pool));
+  state.timeLeft = cfg.minutes * 60;
+  tickTimer();
+}
+function renderCertInfo() {
+  const el = document.getElementById("certInfo");
+  if (!el) return;
+  el.textContent = Object.entries(CERT_EXAMS).map(([id, c]) => {
+    const p = loadProgress(`cert-${id}`);
+    return `${c.label}: ${p.best != null ? `melhor nota ${p.best}/1000` : "ainda não tentado"}`;
+  }).join(" · ");
+}
 async function startFullExam() {
+  state.certMode = null;
   const banks = state._banks || (await loadDomainBanks());
   beginSession("fullexam", buildWeightedPool(banks, state.fullAmount));
 }
@@ -1109,7 +1155,13 @@ function finishQuiz() {
   if (isExamMode()) results.forEach((r) => { recordTopic(r.q._mod, r.q.topic, r.ok); if (!r.ok) addError(r.q); });
   if (isExamMode()) { markStudyDay(); addDaily("q", results.filter((r) => r.choice != null && (!Array.isArray(r.choice) || r.choice.length)).length); }
 
-  if (state.mode === "fullexam") {
+  if (state.mode === "fullexam" && state.certMode) {
+    const key = `cert-${state.certMode}`;
+    const p = loadProgress(key);
+    if (p.best == null || scaled > p.best) p.best = scaled;
+    saveProgress(key, p);
+    recordAttempt(key, "fullexam", pct, total, scaled);
+  } else if (state.mode === "fullexam") {
     const p = loadProgress("fullexam");
     if (p.best == null || scaled > p.best) p.best = scaled;
     saveProgress("fullexam", p);
@@ -1126,7 +1178,7 @@ function finishQuiz() {
   }
 
   const titles = { exam: "Resultado do Simulado", fullexam: "Resultado do Simulado Geral", review: "Resultado da Revisão", quiz: "Resultado do Quiz" };
-  document.getElementById("resultTitle").textContent = titles[state.mode];
+  document.getElementById("resultTitle").textContent = state.mode === "fullexam" && state.certMode ? `Resultado do Simulado ${CERT_EXAMS[state.certMode].label}` : titles[state.mode];
   const scoreEl = document.getElementById("resultScore");
   const pass = scaled != null ? scaled >= PASS_SCALED : pct >= 70;
   scoreEl.innerHTML = scaled != null ? `${scaled}<small>/1000</small>` : `${pct}%`;
@@ -1275,6 +1327,7 @@ function bindEvents() {
   document.getElementById("startExamBtn").onclick = () => startQuiz("exam");
   document.getElementById("fullExamBtn").onclick = openFullExamConfig;
   document.getElementById("startFullExamBtn").onclick = startFullExam;
+  document.getElementById("sc900Btn").onclick = () => startCertExam("sc900");
   document.getElementById("srsDueBtn").onclick = () => startReview(true);
   document.getElementById("srsAllBtn").onclick = () => startReview(false);
   document.getElementById("studySearch").oninput = applyStudySearch;

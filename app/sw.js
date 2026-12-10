@@ -1,8 +1,8 @@
 // ===== Service Worker: modo offline do Identity Path =====
 // Estratégia "rede primeiro, cache como reserva": com internet você sempre recebe
 // a versão mais nova (questões revisadas); sem internet, o app abre do cache.
-const CACHE_NAME = "idpath-v1";
-const MODULES = ["plano", "fund", "auth", "prot", "ad", "adsec", "entra", "hib", "cloud", "pam", "zt", "lab"];
+const CACHE_NAME = "idpath-v3";
+const MODULES = ["plano", "fund", "auth", "prot", "ad", "adsec", "entra", "hib", "cloud", "pam", "zt", "msec", "purv", "lab"];
 const CORE_FILES = [
   "./", "./index.html", "./style.css", "./terminal.css",
   "./app.js", "./chat.js", "./sim.js", "./sim.css", "./terminal.js", "./pbq.js", "./overall.js",

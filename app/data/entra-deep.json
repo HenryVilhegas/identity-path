@@ -33,8 +33,8 @@
        "ex": "O helpdesk com papel 'Helpdesk Administrator' reseta senhas de usuários comuns, mas não de admins.",
        "vs": [
         [
-         "Portal do Azure",
-         "O portal do Azure administra recursos (VMs, storage) e também mostra o Entra; o Entra admin center é focado em identidade."
+         "Azure portal",
+         "O Azure portal administra recursos (VMs, storage) e também mostra o Entra; o Entra admin center é focado em identidade."
         ]
        ],
        "terms": [

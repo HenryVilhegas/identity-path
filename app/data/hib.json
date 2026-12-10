@@ -83,7 +83,7 @@
    "difficulty": "facil",
    "question": "Num ambiente híbrido, onde se altera um usuário sincronizado do AD?",
    "options": [
-    "No portal do Entra ID",
+    "No Microsoft Entra admin center",
     "No Microsoft 365 admin center",
     "Em qualquer um, tanto faz",
     "No AD local (fonte de autoridade)"
@@ -91,7 +91,7 @@
    "answer": 3,
    "explanation": "Source of authority.",
    "wrong": {
-    "No portal do Entra ID": "A sincronização sobrescreve.",
+    "No Microsoft Entra admin center": "A sincronização sobrescreve.",
     "No Microsoft 365 admin center": "Também é sobrescrito.",
     "Em qualquer um, tanto faz": "A fonte é o AD."
    }

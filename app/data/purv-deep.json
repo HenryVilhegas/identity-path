@@ -1,0 +1,525 @@
+{
+ "level": "Módulo 12",
+ "sections": [
+  {
+   "title": "Service Trust Portal e princípios de privacidade",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O cliente de um banco pede prova de que o Microsoft 365 usado pela sua empresa é auditado por terceiros (ISO 27001 e SOC 2).",
+      "ask": "Onde conseguir os relatórios e o que eles não cobrem?",
+      "answer": "No <b>Service Trust Portal</b>. Eles provam os controles da Microsoft; a configuração e o uso do seu tenant (MFA, rótulos, DLP, retenção) continuam sendo sua responsabilidade, e o <b>Compliance Manager</b> ajuda a medir isso."
+     }
+    },
+    {
+     "analogy": "O Service Trust Portal é a pasta de certidões da construtora: mostra que o prédio passou em todas as vistorias. Mas não prova que o seu apartamento está em ordem; isso é com você."
+    },
+    {
+     "table": [
+      [
+       "Princípio",
+       "O que significa"
+      ],
+      [
+       "Controle",
+       "Você decide como seus dados são usados e pode exportá-los/apagá-los"
+      ],
+      [
+       "Transparência",
+       "A Microsoft explica como coleta e usa dados"
+      ],
+      [
+       "Segurança",
+       "Os dados são protegidos com criptografia e controles fortes"
+      ],
+      [
+       "Fortes proteções legais",
+       "Respeito às leis locais; contestação de pedidos governamentais"
+      ],
+      [
+       "Sem direcionamento baseado em conteúdo",
+       "E-mails e documentos não são usados para direcionar anúncios"
+      ],
+      [
+       "Benefícios para você",
+       "Dados coletados são usados para melhorar o seu serviço"
+      ]
+     ]
+    },
+    {
+     "tip": "'Onde baixar o relatório SOC 2 / ISO 27001 dos serviços de nuvem da Microsoft?' → Service Trust Portal."
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A empresa precisa se preparar para uma auditoria da LGPD e não sabe por onde começar.",
+      "ask": "Qual ferramenta da Microsoft ajuda?",
+      "answer": "O <b>Compliance Manager</b>: criar uma avaliação a partir do modelo da LGPD, ver as ações de melhoria (as da Microsoft já vêm concluídas), atribuir as suas aos responsáveis e acompanhar o <b>compliance score</b>."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Purview Compliance Manager",
+       "what": "Mede e organiza o compliance da empresa com avaliações por regulamentação e ações de melhoria pontuadas.",
+       "simple": "Um checklist inteligente de cada lei ou norma, que mostra o que já foi feito e o que falta.",
+       "analogy": "É o checklist da reforma com nota por item.",
+       "problem": [
+        "Ninguém sabe quanto falta para atender a LGPD ou a ISO 27001, nem quem cuida de cada item.",
+        "Avaliações prontas, ações atribuídas a responsáveis, evidências guardadas e compliance score."
+       ],
+       "does": [
+        "Templates regulatórios (premium e incluídos).",
+        "Ações da Microsoft × suas.",
+        "Testes automáticos de algumas ações a partir das configurações do tenant."
+       ],
+       "how": [
+        "Microsoft Purview portal → Compliance Manager → Assessments → Add assessment.",
+        "Escolha o template e atribua ações."
+       ],
+       "ex": "O compliance score da avaliação ISO 27001 sobe de 58% para 80% em um trimestre.",
+       "vs": [
+        [
+         "Microsoft Secure Score",
+         "Mede postura de segurança; compliance score mede progresso regulatório."
+        ],
+        [
+         "Service Trust Portal",
+         "Documentos da Microsoft; o Compliance Manager mede o seu lado."
+        ],
+        [
+         "AWS Audit Manager",
+         "Equivalente na AWS."
+        ]
+       ],
+       "exam": "Avaliar e acompanhar compliance com regulamentações = Compliance Manager.",
+       "terms": [
+        [
+         "tenant",
+         "A instância do Entra ID da sua organização, com seus usuários, apps e políticas."
+        ]
+       ],
+       "group": "Compliance"
+      }
+     ]
+    },
+    {
+     "analogy": "O Compliance Manager é o checklist da reforma com pontos por item: cada tarefa concluída (sua ou da construtora) aumenta a nota, e as tarefas mais importantes valem mais."
+    },
+    {
+     "table": [
+      [
+       "Conceito",
+       "Explicação"
+      ],
+      [
+       "Control",
+       "Requisito de uma norma (ex.: 'controle de acesso privilegiado')"
+      ],
+      [
+       "Assessment",
+       "Conjunto de controles de um modelo regulatório aplicado à sua organização"
+      ],
+      [
+       "Template",
+       "Modelo pronto de uma regulamentação (ISO, NIST, LGPD...)"
+      ],
+      [
+       "Improvement action",
+       "Ação para atender um controle (com instruções e evidências)"
+      ],
+      [
+       "Compliance score",
+       "Nota ponderada pelas ações concluídas"
+      ]
+     ]
+    },
+    {
+     "table": [
+      [
+       "Tipo de ação",
+       "Exemplo"
+      ],
+      [
+       "Preventiva",
+       "Bloquear o compartilhamento externo de dados sensíveis"
+      ],
+      [
+       "Detectiva",
+       "Alertar sobre acessos incomuns"
+      ],
+      [
+       "Corretiva",
+       "Restaurar dados após incidente"
+      ],
+      [
+       "Obrigatória",
+       "Não pode ser contornada (ex.: política de senha)"
+      ],
+      [
+       "Discricionária",
+       "Depende do usuário seguir (ex.: treinamento)"
+      ]
+     ]
+    },
+    {
+     "tip": "Secure score (Defender) = postura de segurança. Compliance score (Purview Compliance Manager) = progresso de compliance."
+    }
+   ]
+  },
+  {
+   "title": "Classificação, sensitivity labels e DLP",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um funcionário tenta enviar por e-mail, para o Gmail pessoal, uma planilha com 3.000 números de cartão.",
+      "ask": "O que o Purview pode fazer?",
+      "answer": "Uma política de <b>DLP</b> detecta o SIT 'número de cartão de crédito', mostra uma <b>policy tip</b> e bloqueia o envio externo; o evento aparece no <b>Activity explorer</b>. Se o arquivo tivesse <b>sensitivity label</b> com criptografia, mesmo enviado ele não abriria fora da empresa."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Sensitivity labels",
+       "what": "Rótulos que classificam e protegem documentos, e-mails, sites e grupos, com criptografia e marcações que acompanham o conteúdo.",
+       "simple": "Uma etiqueta 'Confidencial' que vai junto com o arquivo e pode trancá-lo para quem não for da empresa.",
+       "analogy": "É o lacre numerado na caixa: vai para onde a caixa for.",
+       "problem": [
+        "Um arquivo confidencial encaminhado para fora fica aberto para qualquer um.",
+        "O arquivo rotulado continua cifrado e marcado, mesmo fora da empresa."
+       ],
+       "does": [
+        "Criptografia (quem pode abrir/editar), marcas (cabeçalho, rodapé, marca d'água).",
+        "Publicados por label policies (quem vê quais rótulos, rótulo padrão, obrigatoriedade).",
+        "Rotulagem automática no cliente e no serviço.",
+        "Rótulos para containers: Teams, sites, grupos."
+       ],
+       "how": [
+        "Microsoft Purview portal → Information protection → Sensitivity labels → Create label.",
+        "Publique com uma label policy."
+       ],
+       "ex": "Documentos de M&A recebem 'Altamente confidencial - Diretoria' e só abrem para o grupo da diretoria.",
+       "vs": [
+        [
+         "Retention labels",
+         "Retenção define por quanto tempo guardar/apagar; sensibilidade define proteção."
+        ],
+        [
+         "DLP",
+         "DLP impede a saída; o rótulo protege o conteúdo em si."
+        ]
+       ],
+       "exam": "Classificar e criptografar o arquivo onde quer que ele vá = sensitivity label.",
+       "terms": [
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Proteção de informação"
+      },
+      {
+       "name": "Microsoft Purview DLP",
+       "what": "Políticas de prevenção de perda de dados que detectam conteúdo sensível e aplicam ações em vários locais.",
+       "simple": "Regras que impedem dados sensíveis de sair por e-mail, compartilhamento, USB ou upload indevido.",
+       "analogy": "É o segurança da saída do prédio conferindo o que cada um carrega.",
+       "problem": [
+        "Funcionários enviam, por descuido ou má-fé, dados de clientes para fora.",
+        "Detecção por SIT/rótulo, dica para o usuário, bloqueio com ou sem justificativa e alertas."
+       ],
+       "does": [
+        "Locais: Exchange, SharePoint, OneDrive, Teams, endpoints (Windows/macOS), apps de nuvem, on-premises.",
+        "Condições (SITs, rótulos) e ações (alertar, bloquear, policy tip).",
+        "Modo de simulação antes de ativar."
+       ],
+       "how": [
+        "Microsoft Purview portal → Data loss prevention → Policies → Create (ex.: modelo LGPD).",
+        "Escolha os locais, teste em simulação, ative."
+       ],
+       "ex": "Política 'Dados de cartão': aviso ao enviar internamente, bloqueio para domínios externos.",
+       "vs": [
+        [
+         "Defender for Cloud Apps",
+         "MDCA controla sessões em apps SaaS; o DLP do Purview cobre M365, endpoints e mais, e pode se integrar ao MDCA."
+        ]
+       ],
+       "exam": "Impedir que dados sensíveis saiam da organização = DLP.",
+       "terms": [
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Proteção de informação"
+      }
+     ]
+    },
+    {
+     "analogy": "Classificar é etiquetar as caixas do arquivo; o sensitivity label é o lacre de 'confidencial' que vai junto com a caixa para onde ela for; o DLP é o segurança da saída do prédio que confere se alguém está levando caixa lacrada sem autorização."
+    },
+    {
+     "table": [
+      [
+       "Recurso",
+       "Responde"
+      ],
+      [
+       "SITs e classificadores",
+       "O que é sensível?"
+      ],
+      [
+       "Content explorer",
+       "Onde estão os dados sensíveis?"
+      ],
+      [
+       "Activity explorer",
+       "O que estão fazendo com eles?"
+      ],
+      [
+       "Sensitivity labels",
+       "Como protegê-los onde estiverem?"
+      ],
+      [
+       "DLP",
+       "Como impedir que saiam por onde não devem?"
+      ]
+     ]
+    },
+    {
+     "red": "Dados sensíveis vazam mais por engano (e-mail para o destinatário errado, link público) do que por ataque sofisticado.",
+     "blue": "Rótulos com criptografia nos dados mais sensíveis + DLP com dica ao usuário antes de bloquear + revisão no activity explorer."
+    },
+    {
+     "tip": "Rótulo de confidencialidade = classifica e protege (criptografia/marcas). Rótulo de retenção = quanto tempo guardar/apagar. Não confunda."
+    }
+   ]
+  },
+  {
+   "title": "Retenção e records management",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A lei exige guardar notas fiscais por 5 anos e depois descartar com aprovação do jurídico; e-mails gerais podem ser apagados após 3 anos.",
+      "ask": "Como configurar?",
+      "answer": "Uma <b>retention policy</b> de 3 anos (apagar) para os e-mails, e um <b>retention label</b> de 5 anos para notas fiscais, marcado como <b>record</b>, com <b>disposition review</b> pelo jurídico no fim do prazo."
+     }
+    },
+    {
+     "analogy": "A retention policy é a regra geral do arquivo morto ('tudo do financeiro fica 5 anos'); o retention label é a etiqueta na pasta específica ('este contrato, 10 anos'); o record é a pasta lacrada que ninguém pode alterar."
+    },
+    {
+     "table": [
+      [
+       "",
+       "Retention policy",
+       "Retention label",
+       "Record / regulatory record"
+      ],
+      [
+       "Escopo",
+       "Locais inteiros",
+       "Itens específicos",
+       "Itens específicos"
+      ],
+      [
+       "Pode editar o item?",
+       "Sim (versões preservadas)",
+       "Sim",
+       "Record: com restrições; regulatório: não"
+      ],
+      [
+       "Uso típico",
+       "Guardar todos os e-mails por 7 anos",
+       "Contratos 10 anos após o fim",
+       "Prontuários, documentos fiscais exigidos por lei"
+      ]
+     ]
+    },
+    {
+     "tip": "'Guardar todos os e-mails da empresa por 7 anos' = retention policy. 'Este tipo de documento, 10 anos, e ninguém altera' = retention label marcando como record."
+    }
+   ]
+  },
+  {
+   "title": "Insider risk, eDiscovery e Audit",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um gerente de vendas pediu demissão e, na última semana, baixou 4.000 arquivos de clientes e copiou para um pen drive. Meses depois, a empresa entra com processo contra ele.",
+      "ask": "Quais soluções do Purview entram em cada momento?",
+      "answer": "<b>Microsoft Purview Insider Risk Management</b> (política 'roubo de dados por usuários que estão saindo', com o sinal de desligamento do RH) gera o alerta; o <b>Audit</b> e o activity explorer mostram as ações; no processo, o <b>eDiscovery</b> cria um caso, coloca <b>hold</b> nas caixas e no OneDrive dele e exporta as provas."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Purview eDiscovery",
+       "what": "Identifica, preserva, coleta, revisa e exporta conteúdo do Microsoft 365 para investigações e processos.",
+       "simple": "A ferramenta que separa e lacra as provas digitais para um processo ou investigação.",
+       "analogy": "É a equipe de cartório que lacra as caixas de documentos que o juiz pediu.",
+       "problem": [
+        "Em um processo, e-mails importantes são apagados antes de alguém conseguir preservá-los.",
+        "Holds preservam o conteúdo; buscas e review sets organizam; exportação entrega ao jurídico."
+       ],
+       "does": [
+        "Experiência unificada: Content search, Standard e Premium (recursos Premium com licença E5).",
+        "Casos, custodiantes, holds, buscas, review sets, exportação.",
+        "Abrange Exchange, SharePoint, OneDrive, Teams."
+       ],
+       "how": [
+        "Microsoft Purview portal → eDiscovery → Cases → Create case.",
+        "Adicione custodiantes, crie o hold e as buscas."
+       ],
+       "ex": "O jurídico recebe uma notificação judicial; em minutos, as caixas dos 6 envolvidos estão em hold.",
+       "vs": [
+        [
+         "Audit",
+         "Audit registra ações; eDiscovery trabalha com o conteúdo (e-mails, documentos)."
+        ],
+        [
+         "Retention policies",
+         "Retenção é a regra geral; hold do eDiscovery é preservação específica de um caso."
+        ]
+       ],
+       "exam": "Preservar e exportar conteúdo para processo judicial = eDiscovery.",
+       "terms": [],
+       "group": "Investigação e risco"
+      },
+      {
+       "name": "Microsoft Purview Audit",
+       "what": "Log unificado de auditoria das ações de usuários e administradores nos serviços da Microsoft.",
+       "simple": "O histórico de quem fez o quê no Microsoft 365 (abriu, apagou, compartilhou, mudou configuração).",
+       "analogy": "É a câmera com data e hora de todo o prédio.",
+       "problem": [
+        "Ninguém consegue provar quem apagou a pasta ou quais e-mails o atacante leu.",
+        "Busca por usuário, atividade e período; Premium guarda mais tempo e registra eventos de alto valor."
+       ],
+       "does": [
+        "Standard: ligado por padrão, 180 dias.",
+        "Premium: até 1 ano (10 com add-on), políticas de retenção, MailItemsAccessed.",
+        "Busca no portal, Search-UnifiedAuditLog e Graph API."
+       ],
+       "how": [
+        "Microsoft Purview portal → Audit → New search (usuário, atividade, datas)."
+       ],
+       "ex": "A busca mostra que a conta do estagiário apagou a pasta 'Contratos' às 19h12 de sexta.",
+       "vs": [
+        [
+         "Entra audit logs",
+         "O audit log do Entra cobre o diretório; o do Purview cobre as ações nos serviços do M365."
+        ],
+        [
+         "AWS CloudTrail",
+         "Equivalente na AWS."
+        ]
+       ],
+       "terms": [],
+       "group": "Investigação e risco"
+      },
+      {
+       "name": "Insider risk management",
+       "what": "Detecta e investiga atividades de risco de pessoas internas usando sinais do Microsoft 365, endpoints e RH, com proteção de privacidade.",
+       "simple": "Percebe quando alguém de dentro está colocando dados em risco, como quem está saindo e baixando tudo.",
+       "analogy": "É o analista que nota comportamento fora do padrão, mas só revela o nome quando há motivo.",
+       "problem": [
+        "Vazamentos por funcionários só são descobertos depois que o dado já saiu.",
+        "Alertas priorizados por risco, linha do tempo da atividade, casos e encaminhamento para RH/jurídico/eDiscovery."
+       ],
+       "does": [
+        "Modelos de política: roubo de dados por quem sai, vazamentos gerais, vazamento por usuários prioritários, violações de política de segurança.",
+        "Pseudonimização por padrão.",
+        "Integra com DLP, Defender for Endpoint e conector de RH."
+       ],
+       "how": [
+        "Microsoft Purview portal → Insider risk management → Policies → Create policy (template).",
+        "Configure o conector de RH para datas de desligamento."
+       ],
+       "ex": "Alerta: usuário com aviso prévio copiou 4.000 arquivos para USB em 2 dias.",
+       "vs": [
+        [
+         "DLP",
+         "DLP bloqueia uma ação na hora; insider risk avalia o comportamento ao longo do tempo."
+        ],
+        [
+         "Defender for Identity",
+         "Ataques externos ao AD; insider risk foca em pessoas internas."
+        ]
+       ],
+       "exam": "Funcionário saindo e levando dados = insider risk management.",
+       "terms": [
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Investigação e risco"
+      }
+     ]
+    },
+    {
+     "analogy": "Audit é a câmera com data e hora. Insider risk é o analista que percebe comportamento estranho de um funcionário (sem expor o nome antes da hora). eDiscovery é a equipe que separa, lacra e entrega as provas para o tribunal."
+    },
+    {
+     "table": [
+      [
+       "Solução",
+       "Destaques"
+      ],
+      [
+       "Content search",
+       "Buscar conteúdo em caixas, sites e Teams e exportar"
+      ],
+      [
+       "eDiscovery (Standard)",
+       "Casos, holds (preservação), busca e exportação"
+      ],
+      [
+       "eDiscovery (Premium)",
+       "Custodiantes, review sets, análises (duplicatas, threads), fluxo completo de ponta a ponta"
+      ]
+     ]
+    },
+    {
+     "table": [
+      [
+       "",
+       "Audit (Standard)",
+       "Audit (Premium)"
+      ],
+      [
+       "Retenção padrão",
+       "180 dias",
+       "1 ano (até 10 anos com add-on)"
+      ],
+      [
+       "Políticas de retenção de log",
+       "Não",
+       "Sim"
+      ],
+      [
+       "Eventos de alto valor (ex.: MailItemsAccessed)",
+       "Limitado",
+       "Sim"
+      ],
+      [
+       "Licença",
+       "Incluído",
+       "E5 ou add-on"
+      ]
+     ]
+    },
+    {
+     "red": "Na investigação de um e-mail comprometido, sem Audit (Premium) e sem retenção adequada, não dá para saber quais mensagens o atacante leu.",
+     "blue": "Audit habilitado e retido pelo tempo exigido, insider risk para saídas de funcionários e eDiscovery com hold assim que houver litígio."
+    },
+    {
+     "tip": "Preservar e-mails para um processo judicial = eDiscovery com hold. Investigar 'quem apagou o arquivo' = Audit. Funcionário saindo e baixando tudo = Insider risk management."
+    }
+   ]
+  }
+ ]
+}

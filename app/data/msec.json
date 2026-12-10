@@ -1,0 +1,697 @@
+{
+ "level": "Módulo 11",
+ "name": "11 · Segurança Microsoft (SC-900)",
+ "description": "Conceitos base, rede e cofre no Azure, Defender for Cloud, Sentinel e Defender XDR.",
+ "flashcards": [
+  {
+   "id": "msec-fc-1",
+   "topic": "Segurança de rede e cofre no Azure",
+   "front": "Network security groups (NSG)",
+   "back": "Regras de permitir ou negar tráfego por IP, porta e protocolo em sub-redes ou interfaces de VMs no Azure."
+  },
+  {
+   "id": "msec-fc-2",
+   "topic": "Segurança de rede e cofre no Azure",
+   "front": "Azure Firewall",
+   "back": "Firewall de rede gerenciado e stateful, com alta disponibilidade e escala na nuvem."
+  },
+  {
+   "id": "msec-fc-3",
+   "topic": "Segurança de rede e cofre no Azure",
+   "front": "Azure Bastion",
+   "back": "Acesso RDP e SSH às VMs pelo navegador, via TLS, sem IP público nas VMs."
+  },
+  {
+   "id": "msec-fc-4",
+   "topic": "Segurança de rede e cofre no Azure",
+   "front": "Azure DDoS Protection",
+   "back": "Proteção contra ataques de negação de serviço distribuída para recursos com IP público no Azure."
+  },
+  {
+   "id": "msec-fc-5",
+   "topic": "Segurança de rede e cofre no Azure",
+   "front": "Azure Key Vault",
+   "back": "Cofre gerenciado para segredos, chaves de criptografia e certificados."
+  },
+  {
+   "id": "msec-fc-6",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "front": "Microsoft Defender for Cloud",
+   "back": "Plataforma de segurança de nuvem (CNAPP) com gestão de postura (CSPM) e proteção de workloads (CWP) para Azure, AWS e GCP."
+  },
+  {
+   "id": "msec-fc-7",
+   "topic": "Microsoft Sentinel: SIEM e SOAR",
+   "front": "Microsoft Sentinel",
+   "back": "SIEM e SOAR nativo de nuvem da Microsoft, operado no Microsoft Defender portal."
+  },
+  {
+   "id": "msec-fc-8",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "front": "Microsoft Defender for Office 365",
+   "back": "Proteção de e-mail e colaboração contra phishing, malware e comprometimento de e-mail empresarial."
+  },
+  {
+   "id": "msec-fc-9",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "front": "Microsoft Defender for Endpoint",
+   "back": "Plataforma de segurança de endpoints: prevenção, EDR, investigação e resposta automáticas."
+  },
+  {
+   "id": "msec-fc-10",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "front": "Microsoft Defender for Cloud Apps",
+   "back": "CASB da Microsoft: descobre e controla o uso de aplicativos SaaS e protege dados neles."
+  },
+  {
+   "id": "msec-fc-11",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "front": "Microsoft Defender portal",
+   "back": "O portal unificado de operações de segurança (security.microsoft.com)."
+  },
+  {
+   "id": "msec-fc-12",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "front": "Responsabilidade compartilhada",
+   "back": "Sempre do cliente: dados, dispositivos, contas e identidades."
+  },
+  {
+   "id": "msec-fc-13",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "front": "Defesa em profundidade (7 camadas)",
+   "back": "Física, identidade, perímetro, rede, computação, aplicação, dados."
+  },
+  {
+   "id": "msec-fc-14",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "front": "Tríade CIA",
+   "back": "Confidencialidade, Integridade, Disponibilidade."
+  },
+  {
+   "id": "msec-fc-15",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "front": "GRC",
+   "back": "Governança, Risco, Compliance."
+  },
+  {
+   "id": "msec-fc-16",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "front": "CNAPP",
+   "back": "Plataforma de proteção de aplicações nativas de nuvem (CSPM + CWP)."
+  },
+  {
+   "id": "msec-fc-17",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "front": "Microsoft cloud security benchmark",
+   "back": "Padrão de recomendações de segurança da Microsoft usado no Defender for Cloud."
+  },
+  {
+   "id": "msec-fc-18",
+   "topic": "Microsoft Sentinel: SIEM e SOAR",
+   "front": "SIEM × SOAR",
+   "back": "Detectar correlacionando logs × automatizar a resposta."
+  },
+  {
+   "id": "msec-fc-19",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "front": "XDR",
+   "back": "Detecção e resposta estendidas entre domínios (e-mail, endpoint, identidade, apps)."
+  }
+ ],
+ "questions": [
+  {
+   "id": "msec-q-1",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "facil",
+   "question": "Em qualquer modelo de nuvem (IaaS, PaaS ou SaaS), quem é sempre responsável pelos dados e pelas identidades?",
+   "options": [
+    "Depende do contrato apenas",
+    "O provedor de nuvem",
+    "Ninguém",
+    "O cliente"
+   ],
+   "answer": 3,
+   "explanation": "Dados, dispositivos, contas e identidades: sempre do cliente.",
+   "wrong": {
+    "O provedor de nuvem": "O provedor cuida da infraestrutura conforme o modelo, não dos dados e contas do cliente.",
+    "Depende do contrato apenas": "O modelo de responsabilidade define isso.",
+    "Ninguém": "Sempre há um responsável: o cliente."
+   }
+  },
+  {
+   "id": "msec-q-2",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "medio",
+   "question": "Em IaaS, quem é responsável pelo sistema operacional das VMs?",
+   "options": [
+    "Compartilhado igualmente",
+    "O provedor",
+    "O fabricante do hardware",
+    "O cliente"
+   ],
+   "answer": 3,
+   "explanation": "Em PaaS, o SO passa para o provedor.",
+   "wrong": {
+    "O provedor": "Em IaaS o provedor vai até o hypervisor.",
+    "Compartilhado igualmente": "Em IaaS o SO é do cliente.",
+    "O fabricante do hardware": "Não."
+   }
+  },
+  {
+   "id": "msec-q-3",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "facil",
+   "question": "Qual camada da defesa em profundidade inclui MFA e Conditional Access?",
+   "options": [
+    "Dados",
+    "Perímetro",
+    "Identidade e acesso",
+    "Física"
+   ],
+   "answer": 2,
+   "explanation": "Camadas: físico, identidade, perímetro, rede, computação, aplicação, dados.",
+   "wrong": {
+    "Física": "Acesso ao datacenter.",
+    "Perímetro": "Proteção de borda (ex.: DDoS).",
+    "Dados": "Criptografia e classificação."
+   }
+  },
+  {
+   "id": "msec-q-4",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "medio",
+   "question": "Qual afirmação sobre hashing está correta?",
+   "options": [
+    "Sempre gera o mesmo resultado para senhas iguais, mesmo com salt",
+    "É uma função de mão única, usada para senhas e para verificar integridade",
+    "Pode ser revertido com a chave pública",
+    "É o mesmo que criptografia simétrica"
+   ],
+   "answer": 1,
+   "explanation": "Mão única; salt evita hashes iguais.",
+   "wrong": {
+    "Pode ser revertido com a chave pública": "Hash não usa chaves e não é reversível.",
+    "É o mesmo que criptografia simétrica": "Criptografia é reversível.",
+    "Sempre gera o mesmo resultado para senhas iguais, mesmo com salt": "O salt torna os resultados diferentes."
+   }
+  },
+  {
+   "id": "msec-q-5",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "medio",
+   "question": "Qual tipo de criptografia usa um par de chaves (pública e privada)?",
+   "options": [
+    "Assimétrica",
+    "Hashing",
+    "Simétrica",
+    "Codificação Base64"
+   ],
+   "answer": 0,
+   "explanation": "Usada em TLS e assinaturas digitais.",
+   "wrong": {
+    "Simétrica": "Usa a mesma chave para cifrar e decifrar.",
+    "Hashing": "Não usa chaves.",
+    "Codificação Base64": "Não é criptografia."
+   }
+  },
+  {
+   "id": "msec-q-6",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "medio",
+   "question": "O 'C' de GRC significa:",
+   "options": [
+    "Criptografia",
+    "Confidencialidade",
+    "Compliance: cumprir leis, normas e regulamentos",
+    "Controle de acesso"
+   ],
+   "answer": 2,
+   "explanation": "Governança, Risco e Compliance.",
+   "wrong": {
+    "Criptografia": "Não.",
+    "Controle de acesso": "Não.",
+    "Confidencialidade": "Isso é o C da tríade CIA."
+   }
+  },
+  {
+   "id": "msec-q-7",
+   "topic": "Conceitos base: responsabilidade, defesa em profundidade, criptografia e GRC",
+   "difficulty": "dificil",
+   "question": "Uma lei exige que dados de cidadãos fiquem armazenados dentro do país. Esse conceito é:",
+   "options": [
+    "Hashing",
+    "Responsabilidade compartilhada",
+    "Residência de dados (data residency)",
+    "Defesa em profundidade"
+   ],
+   "answer": 2,
+   "explanation": "Relacionado a soberania de dados e compliance.",
+   "wrong": {
+    "Defesa em profundidade": "São camadas de proteção.",
+    "Hashing": "Não tem relação.",
+    "Responsabilidade compartilhada": "Define papéis cliente/provedor."
+   }
+  },
+  {
+   "id": "msec-q-8",
+   "topic": "Segurança de rede e cofre no Azure",
+   "difficulty": "facil",
+   "question": "Qual serviço do Azure filtra tráfego por IP, porta e protocolo numa sub-rede ou interface de VM?",
+   "options": [
+    "Azure Key Vault",
+    "Network security group (NSG)",
+    "Azure Bastion",
+    "Microsoft Sentinel"
+   ],
+   "answer": 1,
+   "explanation": "Regras com prioridade, permitir/negar.",
+   "wrong": {
+    "Azure Bastion": "Dá acesso RDP/SSH seguro.",
+    "Azure Key Vault": "Guarda segredos.",
+    "Microsoft Sentinel": "É SIEM."
+   }
+  },
+  {
+   "id": "msec-q-9",
+   "topic": "Segurança de rede e cofre no Azure",
+   "difficulty": "medio",
+   "question": "Como acessar VMs por RDP/SSH sem dar IP público a elas?",
+   "options": [
+    "Azure DDoS Protection",
+    "Azure WAF",
+    "Azure Bastion",
+    "NSG liberando 3389 para a internet"
+   ],
+   "answer": 2,
+   "explanation": "RDP/SSH pelo portal via TLS.",
+   "wrong": {
+    "NSG liberando 3389 para a internet": "Expõe a VM.",
+    "Azure DDoS Protection": "Protege contra DDoS, não dá acesso.",
+    "Azure WAF": "Protege aplicações web."
+   }
+  },
+  {
+   "id": "msec-q-10",
+   "topic": "Segurança de rede e cofre no Azure",
+   "difficulty": "medio",
+   "question": "Qual serviço protege um site contra SQL injection e XSS?",
+   "options": [
+    "Azure DDoS Protection",
+    "Azure Bastion",
+    "NSG",
+    "Azure Web Application Firewall (WAF)"
+   ],
+   "answer": 3,
+   "explanation": "WAF no Application Gateway ou Front Door.",
+   "wrong": {
+    "NSG": "Não inspeciona o conteúdo HTTP.",
+    "Azure Bastion": "Acesso administrativo.",
+    "Azure DDoS Protection": "Foca em volume."
+   }
+  },
+  {
+   "id": "msec-q-11",
+   "topic": "Segurança de rede e cofre no Azure",
+   "difficulty": "medio",
+   "question": "Qual tier do Azure DDoS Protection inclui suporte de resposta rápida, proteção de custo e desconto no WAF?",
+   "options": [
+    "DDoS IP Protection",
+    "DDoS Network Protection",
+    "Azure DDoS infrastructure protection",
+    "Azure Firewall Basic"
+   ],
+   "answer": 1,
+   "explanation": "IP Protection é por IP, sem esses benefícios.",
+   "wrong": {
+    "DDoS IP Protection": "Não inclui esses extras.",
+    "Azure DDoS infrastructure protection": "É a proteção básica, gratuita e automática.",
+    "Azure Firewall Basic": "Não é tier de DDoS."
+   }
+  },
+  {
+   "id": "msec-q-12",
+   "topic": "Segurança de rede e cofre no Azure",
+   "difficulty": "medio",
+   "question": "Qual serviço centraliza o controle de saída para a internet por nome de domínio (FQDN) para várias VNets?",
+   "options": [
+    "NSG",
+    "Azure Firewall",
+    "Key Vault",
+    "Azure Bastion"
+   ],
+   "answer": 1,
+   "explanation": "Firewall gerenciado e stateful.",
+   "wrong": {
+    "NSG": "Trabalha com IPs/portas, não FQDN de aplicação.",
+    "Azure Bastion": "Acesso a VMs.",
+    "Key Vault": "Cofre de segredos."
+   }
+  },
+  {
+   "id": "msec-q-13",
+   "topic": "Segurança de rede e cofre no Azure",
+   "difficulty": "facil",
+   "question": "Onde guardar senhas, chaves de criptografia e certificados de aplicações no Azure?",
+   "options": [
+    "Azure Bastion",
+    "Arquivo appsettings.json",
+    "Azure Key Vault",
+    "NSG"
+   ],
+   "answer": 2,
+   "explanation": "Cofre com RBAC e logs.",
+   "wrong": {
+    "Arquivo appsettings.json": "Expõe os segredos.",
+    "NSG": "Não guarda segredos.",
+    "Azure Bastion": "Não guarda segredos."
+   }
+  },
+  {
+   "id": "msec-q-14",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "difficulty": "medio",
+   "question": "O que o CSPM (Cloud Security Posture Management) faz?",
+   "options": [
+    "Avalia a configuração dos recursos e gera recomendações e secure score",
+    "Executa playbooks de resposta",
+    "Guarda segredos",
+    "Bloqueia e-mails de phishing"
+   ],
+   "answer": 0,
+   "explanation": "Postura = configuração.",
+   "wrong": {
+    "Bloqueia e-mails de phishing": "Isso é Defender for Office 365.",
+    "Executa playbooks de resposta": "Isso é SOAR.",
+    "Guarda segredos": "Isso é Key Vault."
+   }
+  },
+  {
+   "id": "msec-q-15",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "difficulty": "medio",
+   "question": "Qual a diferença entre CSPM e CWP no Defender for Cloud?",
+   "options": [
+    "CSPM só funciona na AWS",
+    "São a mesma coisa",
+    "CWP é gratuito e CSPM é sempre pago",
+    "CSPM avalia postura/configuração; CWP gera alertas de ameaças contra workloads"
+   ],
+   "answer": 3,
+   "explanation": "Postura × proteção ativa.",
+   "wrong": {
+    "São a mesma coisa": "Têm focos diferentes.",
+    "CWP é gratuito e CSPM é sempre pago": "Há CSPM gratuito (Foundational); planos de CWP são pagos.",
+    "CSPM só funciona na AWS": "Funciona em Azure, AWS e GCP."
+   }
+  },
+  {
+   "id": "msec-q-16",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "difficulty": "medio",
+   "question": "Como se relacionam políticas, padrões (iniciativas) e recomendações no Defender for Cloud?",
+   "options": [
+    "Não há relação",
+    "Recomendações criam políticas automaticamente",
+    "Padrões são alertas de ataque",
+    "Políticas são regras, padrões agrupam políticas e recomendações mostram recursos que falharam e como corrigir"
+   ],
+   "answer": 3,
+   "explanation": "Melhora a postura de forma mensurável.",
+   "wrong": {
+    "Recomendações criam políticas automaticamente": "É o inverso.",
+    "Padrões são alertas de ataque": "Não.",
+    "Não há relação": "Há relação direta."
+   }
+  },
+  {
+   "id": "msec-q-17",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "difficulty": "facil",
+   "question": "Qual métrica do Defender for Cloud resume a postura (quanto maior, menor o risco)?",
+   "options": [
+    "Compliance score",
+    "CVSS",
+    "Risk score de usuário",
+    "Secure score"
+   ],
+   "answer": 3,
+   "explanation": "Agregado das recomendações.",
+   "wrong": {
+    "Compliance score": "É do Compliance Manager (Purview).",
+    "Risk score de usuário": "É do ID Protection.",
+    "CVSS": "Pontua vulnerabilidades individuais."
+   }
+  },
+  {
+   "id": "msec-q-18",
+   "topic": "Microsoft Defender for Cloud: CSPM e proteção de workloads",
+   "difficulty": "medio",
+   "question": "O Defender for Cloud pode avaliar recursos de outras nuvens?",
+   "options": [
+    "Sim, conectando contas AWS e projetos GCP",
+    "Só servidores on-premises",
+    "Não, só Azure",
+    "Só se migrar para o Azure"
+   ],
+   "answer": 0,
+   "explanation": "CNAPP multicloud.",
+   "wrong": {
+    "Não, só Azure": "Suporta multicloud.",
+    "Só se migrar para o Azure": "Não precisa migrar.",
+    "Só servidores on-premises": "Também nuvens."
+   }
+  },
+  {
+   "id": "msec-q-19",
+   "topic": "Microsoft Sentinel: SIEM e SOAR",
+   "difficulty": "facil",
+   "question": "Qual a diferença entre SIEM e SOAR?",
+   "options": [
+    "São sinônimos",
+    "SIEM coleta e correlaciona eventos para detectar; SOAR automatiza e orquestra a resposta",
+    "SIEM é antivírus e SOAR é firewall",
+    "SOAR só guarda logs"
+   ],
+   "answer": 1,
+   "explanation": "O Sentinel faz os dois.",
+   "wrong": {
+    "São sinônimos": "São funções diferentes.",
+    "SIEM é antivírus e SOAR é firewall": "Não.",
+    "SOAR só guarda logs": "Não."
+   }
+  },
+  {
+   "id": "msec-q-20",
+   "topic": "Microsoft Sentinel: SIEM e SOAR",
+   "difficulty": "medio",
+   "question": "No Microsoft Sentinel, o que automatiza a resposta a um incidente (ex.: desativar a conta)?",
+   "options": [
+    "Workbooks",
+    "Data connectors",
+    "Hunting queries",
+    "Playbooks (Logic Apps) acionados por regras de automação"
+   ],
+   "answer": 3,
+   "explanation": "SOAR do Sentinel.",
+   "wrong": {
+    "Workbooks": "São painéis de visualização.",
+    "Data connectors": "Coletam dados.",
+    "Hunting queries": "Buscam ameaças proativamente."
+   }
+  },
+  {
+   "id": "msec-q-21",
+   "topic": "Microsoft Sentinel: SIEM e SOAR",
+   "difficulty": "medio",
+   "question": "Qual recurso do Sentinel serve para caçar ameaças proativamente com consultas KQL?",
+   "options": [
+    "Hunting",
+    "Data connectors",
+    "Compliance Manager",
+    "Playbooks"
+   ],
+   "answer": 0,
+   "explanation": "Também notebooks para investigação avançada.",
+   "wrong": {
+    "Playbooks": "Automatizam respostas.",
+    "Data connectors": "Ingestão.",
+    "Compliance Manager": "É do Purview."
+   }
+  },
+  {
+   "id": "msec-q-22",
+   "topic": "Microsoft Sentinel: SIEM e SOAR",
+   "difficulty": "medio",
+   "question": "Onde o Microsoft Sentinel passa a ser operado depois de 31/03/2027?",
+   "options": [
+    "Num aplicativo desktop",
+    "Só no Azure portal",
+    "No Microsoft Purview portal",
+    "No Microsoft Defender portal"
+   ],
+   "answer": 3,
+   "explanation": "Operações de segurança unificadas.",
+   "wrong": {
+    "Só no Azure portal": "A experiência do Azure portal será encerrada.",
+    "No Microsoft Purview portal": "Não.",
+    "Num aplicativo desktop": "Não."
+   }
+  },
+  {
+   "id": "msec-q-23",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "facil",
+   "question": "Qual componente do Defender XDR protege contra links e anexos maliciosos em e-mails?",
+   "options": [
+    "Defender for Cloud",
+    "Defender for Identity",
+    "Defender for Endpoint",
+    "Microsoft Defender for Office 365"
+   ],
+   "answer": 3,
+   "explanation": "Safe Links e Safe Attachments.",
+   "wrong": {
+    "Defender for Endpoint": "Protege dispositivos.",
+    "Defender for Identity": "Protege o AD local.",
+    "Defender for Cloud": "Protege workloads de nuvem."
+   }
+  },
+  {
+   "id": "msec-q-24",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "facil",
+   "question": "Qual componente oferece EDR e isolamento remoto de computadores?",
+   "options": [
+    "Defender for Cloud Apps",
+    "Azure Firewall",
+    "Microsoft Defender for Endpoint",
+    "Defender for Office 365"
+   ],
+   "answer": 2,
+   "explanation": "Endpoint detection and response.",
+   "wrong": {
+    "Defender for Office 365": "E-mail.",
+    "Defender for Cloud Apps": "SaaS/CASB.",
+    "Azure Firewall": "Rede."
+   }
+  },
+  {
+   "id": "msec-q-25",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "medio",
+   "question": "Qual serviço descobre shadow IT (apps SaaS não autorizados) e controla sessões em apps de nuvem?",
+   "options": [
+    "Defender for Identity",
+    "Microsoft Defender for Cloud Apps",
+    "Defender Vulnerability Management",
+    "Azure Bastion"
+   ],
+   "answer": 1,
+   "explanation": "CASB da Microsoft.",
+   "wrong": {
+    "Defender for Identity": "AD local.",
+    "Azure Bastion": "Acesso a VMs.",
+    "Defender Vulnerability Management": "Vulnerabilidades."
+   }
+  },
+  {
+   "id": "msec-q-26",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "medio",
+   "question": "Qual solução detecta ataques ao AD local como Kerberoasting e DCSync?",
+   "options": [
+    "Defender for Office 365",
+    "Defender for Cloud",
+    "Microsoft Defender for Identity",
+    "Microsoft Purview DLP"
+   ],
+   "answer": 2,
+   "explanation": "Sensores nos DCs.",
+   "wrong": {
+    "Defender for Office 365": "E-mail.",
+    "Defender for Cloud": "Nuvem.",
+    "Microsoft Purview DLP": "Proteção de dados."
+   }
+  },
+  {
+   "id": "msec-q-27",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "medio",
+   "question": "Qual solução prioriza vulnerabilidades e configurações inseguras por risco e acompanha a correção?",
+   "options": [
+    "Compliance Manager",
+    "Microsoft Defender Vulnerability Management",
+    "Microsoft Sentinel",
+    "Azure Key Vault"
+   ],
+   "answer": 1,
+   "explanation": "Inventário + priorização + remediação.",
+   "wrong": {
+    "Microsoft Sentinel": "SIEM.",
+    "Compliance Manager": "Compliance.",
+    "Azure Key Vault": "Cofre."
+   }
+  },
+  {
+   "id": "msec-q-28",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "medio",
+   "question": "Onde ficam hoje as capacidades do Microsoft Threat Intelligence (perfis de atores, threat analytics)?",
+   "options": [
+    "No portal standalone do Microsoft Defender Threat Intelligence",
+    "No Microsoft Defender portal",
+    "No Azure Bastion",
+    "No Microsoft Purview portal"
+   ],
+   "answer": 1,
+   "explanation": "Integradas ao Defender XDR e ao Sentinel.",
+   "wrong": {
+    "No portal standalone do Microsoft Defender Threat Intelligence": "Foi aposentado em 01/08/2026.",
+    "No Microsoft Purview portal": "Não.",
+    "No Azure Bastion": "Não."
+   }
+  },
+  {
+   "id": "msec-q-29",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "dificil",
+   "question": "Qual o principal benefício do XDR em relação a ferramentas isoladas?",
+   "options": [
+    "Ser mais barato que antivírus",
+    "Substituir o MFA",
+    "Eliminar a necessidade de logs",
+    "Correlacionar sinais de e-mail, endpoint, identidade e apps num único incidente e responder de forma coordenada"
+   ],
+   "answer": 3,
+   "explanation": "Visão do ataque completo.",
+   "wrong": {
+    "Substituir o MFA": "Não substitui.",
+    "Eliminar a necessidade de logs": "Precisa de telemetria.",
+    "Ser mais barato que antivírus": "Não é o benefício principal."
+   }
+  },
+  {
+   "id": "msec-q-30",
+   "topic": "Microsoft Defender XDR e o Microsoft Defender portal",
+   "difficulty": "dificil",
+   "question": "Quais componentes fazem parte do Microsoft Defender XDR?",
+   "options": [
+    "Azure Key Vault",
+    "Microsoft Purview Compliance Manager",
+    "Defender for Endpoint",
+    "Defender for Cloud Apps",
+    "Defender for Office 365"
+   ],
+   "answer": [
+    2,
+    4,
+    3
+   ],
+   "explanation": "Também Defender for Identity.",
+   "wrong": {
+    "Azure Key Vault": "Serviço de cofre, não XDR.",
+    "Microsoft Purview Compliance Manager": "É do Purview (compliance), não do Defender XDR."
+   }
+  }
+ ]
+}

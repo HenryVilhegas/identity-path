@@ -75,7 +75,7 @@
       [
        "SC-900",
        "Fundamentos",
-       "1, 2, 6, 10"
+       "1, 2, 6, 10, 11, 12 + 🎓 Simulado SC-900"
       ],
       [
        "SC-300",
@@ -96,6 +96,226 @@
     },
     {
      "warn": "Datas e conteúdos de prova mudam. Confira sempre a página oficial (Microsoft Learn, AWS Training) antes de agendar."
+    }
+   ]
+  },
+  {
+   "title": "Nomes oficiais em inglês (como na prova)",
+   "blocks": [
+    {
+     "analogy": "É como uma cidade que trocou o nome das ruas: o mapa novo (a prova) usa os nomes novos, mesmo que todo mundo ainda fale os antigos."
+    },
+    {
+     "table": [
+      [
+       "Nome oficial (EN)",
+       "O que é",
+       "Nome antigo / confusão comum"
+      ],
+      [
+       "Microsoft Entra ID",
+       "Provedor de identidade em nuvem da Microsoft",
+       "Azure Active Directory (Azure AD)"
+      ],
+      [
+       "Microsoft Entra Connect / Microsoft Entra Cloud Sync",
+       "Sincronização do AD local com o Entra ID",
+       "Azure AD Connect / Azure AD Connect cloud sync"
+      ],
+      [
+       "Microsoft Entra ID Protection",
+       "Risco de usuário e de entrada",
+       "Azure AD Identity Protection"
+      ],
+      [
+       "Microsoft Entra Privileged Identity Management (PIM)",
+       "Papéis privilegiados just-in-time",
+       "Azure AD PIM"
+      ],
+      [
+       "Microsoft Entra ID Governance",
+       "Access reviews, entitlement management, lifecycle workflows",
+       "Azure AD Identity Governance"
+      ],
+      [
+       "Microsoft Entra External ID",
+       "Identidades externas: convidados (B2B) e clientes (CIAM)",
+       "Azure AD B2B / Azure AD B2C"
+      ],
+      [
+       "Microsoft Entra Domain Services",
+       "Domínio gerenciado com LDAP/Kerberos na nuvem",
+       "Azure AD Domain Services"
+      ],
+      [
+       "Microsoft Entra application proxy",
+       "Publicar apps web internos sem VPN",
+       "Azure AD Application Proxy"
+      ],
+      [
+       "Microsoft Entra Private Access / Internet Access (Global Secure Access)",
+       "ZTNA e proteção de acesso à internet",
+       "—"
+      ],
+      [
+       "Microsoft Entra admin center",
+       "Portal de administração de identidade (entra.microsoft.com)",
+       "Azure AD portal"
+      ],
+      [
+       "Conditional Access",
+       "Políticas SE/ENTÃO de acesso",
+       "Acesso condicional (nome em português na interface)"
+      ],
+      [
+       "Security defaults",
+       "Configuração gratuita e fixa de MFA e bloqueio de legado",
+       "—"
+      ],
+      [
+       "Microsoft Defender XDR",
+       "Detecção e resposta estendidas (e-mail, endpoint, identidade, apps)",
+       "Microsoft 365 Defender"
+      ],
+      [
+       "Microsoft Defender portal",
+       "Portal unificado de operações de segurança (security.microsoft.com)",
+       "Microsoft 365 Defender portal"
+      ],
+      [
+       "Microsoft Defender for Endpoint",
+       "EDR e proteção de dispositivos",
+       "Microsoft Defender ATP"
+      ],
+      [
+       "Microsoft Defender for Office 365",
+       "Proteção de e-mail e colaboração",
+       "Office 365 ATP"
+      ],
+      [
+       "Microsoft Defender for Identity",
+       "Detecção de ataques ao AD local",
+       "Azure ATP"
+      ],
+      [
+       "Microsoft Defender for Cloud Apps",
+       "CASB: shadow IT, controle de sessão",
+       "Microsoft Cloud App Security (MCAS)"
+      ],
+      [
+       "Microsoft Defender for Cloud",
+       "CSPM + CWP (CNAPP) para Azure, AWS e GCP",
+       "Azure Security Center / Azure Defender"
+      ],
+      [
+       "Microsoft Defender Vulnerability Management",
+       "Gestão de vulnerabilidades priorizada por risco",
+       "Threat & Vulnerability Management (TVM)"
+      ],
+      [
+       "Microsoft Threat Intelligence",
+       "Inteligência de ameaças no Defender portal",
+       "Microsoft Defender Threat Intelligence (MDTI) standalone"
+      ],
+      [
+       "Microsoft Sentinel",
+       "SIEM e SOAR na nuvem",
+       "Azure Sentinel"
+      ],
+      [
+       "Microsoft Security Copilot",
+       "Assistente de IA para operações de segurança",
+       "Microsoft Copilot for Security"
+      ],
+      [
+       "Microsoft Secure Score",
+       "Nota de postura de segurança do Microsoft 365",
+       "—"
+      ],
+      [
+       "Azure Firewall",
+       "Firewall de rede gerenciado",
+       "—"
+      ],
+      [
+       "Azure Web Application Firewall (WAF)",
+       "Proteção de aplicações web (camada 7)",
+       "—"
+      ],
+      [
+       "Azure DDoS Protection",
+       "Proteção contra DDoS (Network Protection / IP Protection)",
+       "Azure DDoS Protection Standard"
+      ],
+      [
+       "Network security group (NSG)",
+       "Regras de permitir/negar por IP e porta",
+       "Grupo de segurança de rede"
+      ],
+      [
+       "Azure Bastion",
+       "RDP/SSH sem IP público",
+       "—"
+      ],
+      [
+       "Azure Key Vault",
+       "Cofre de segredos, chaves e certificados",
+       "—"
+      ],
+      [
+       "Microsoft Purview portal",
+       "Portal de governança e compliance de dados",
+       "Microsoft 365 compliance center / Microsoft Purview compliance portal"
+      ],
+      [
+       "Microsoft Purview Compliance Manager",
+       "Avaliações regulatórias e compliance score",
+       "Microsoft Compliance Manager"
+      ],
+      [
+       "Microsoft Purview Information Protection",
+       "Classificação e sensitivity labels",
+       "Azure Information Protection (AIP)"
+      ],
+      [
+       "Microsoft Purview Data Loss Prevention (DLP)",
+       "Impedir que dados sensíveis saiam",
+       "—"
+      ],
+      [
+       "Microsoft Purview Data Lifecycle Management / Records Management",
+       "Retenção, descarte e registros",
+       "Information governance"
+      ],
+      [
+       "Microsoft Purview Insider Risk Management",
+       "Risco de pessoas internas",
+       "—"
+      ],
+      [
+       "Microsoft Purview eDiscovery",
+       "Preservar e exportar conteúdo para investigações e processos",
+       "Core eDiscovery / Advanced eDiscovery"
+      ],
+      [
+       "Microsoft Purview Audit (Standard / Premium)",
+       "Log unificado de auditoria",
+       "Basic / Advanced Audit"
+      ],
+      [
+       "Service Trust Portal",
+       "Relatórios de auditoria e compliance da Microsoft",
+       "—"
+      ],
+      [
+       "Microsoft Intune",
+       "Gerenciamento de dispositivos e apps (MDM/MAM)",
+       "Microsoft Endpoint Manager"
+      ]
+     ]
+    },
+    {
+     "tip": "Na prova em português, os nomes de produtos continuam em inglês. Treine reconhecer o nome exato: Microsoft Defender for Cloud ≠ Microsoft Defender for Cloud Apps."
     }
    ]
   }

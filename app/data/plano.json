@@ -2,6 +2,247 @@
  "level": "Plano",
  "name": "0 · Plano e Mapa",
  "description": "Como estudar gestão de identidade e acesso com este app, ordem e certificações.",
- "flashcards": [],
+ "flashcards": [
+  {
+   "id": "plano-fc-1",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra ID",
+   "back": "Provedor de identidade em nuvem da Microsoft. Nome antigo: Azure Active Directory (Azure AD)."
+  },
+  {
+   "id": "plano-fc-2",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra Connect / Microsoft Entra Cloud Sync",
+   "back": "Sincronização do AD local com o Entra ID. Nome antigo: Azure AD Connect / Azure AD Connect cloud sync."
+  },
+  {
+   "id": "plano-fc-3",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra ID Protection",
+   "back": "Risco de usuário e de entrada. Nome antigo: Azure AD Identity Protection."
+  },
+  {
+   "id": "plano-fc-4",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra Privileged Identity Management (PIM)",
+   "back": "Papéis privilegiados just-in-time. Nome antigo: Azure AD PIM."
+  },
+  {
+   "id": "plano-fc-5",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra ID Governance",
+   "back": "Access reviews, entitlement management, lifecycle workflows. Nome antigo: Azure AD Identity Governance."
+  },
+  {
+   "id": "plano-fc-6",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra External ID",
+   "back": "Identidades externas: convidados (B2B) e clientes (CIAM). Nome antigo: Azure AD B2B / Azure AD B2C."
+  },
+  {
+   "id": "plano-fc-7",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra Domain Services",
+   "back": "Domínio gerenciado com LDAP/Kerberos na nuvem. Nome antigo: Azure AD Domain Services."
+  },
+  {
+   "id": "plano-fc-8",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra application proxy",
+   "back": "Publicar apps web internos sem VPN. Nome antigo: Azure AD Application Proxy."
+  },
+  {
+   "id": "plano-fc-9",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra Private Access / Internet Access (Global Secure Access)",
+   "back": "ZTNA e proteção de acesso à internet."
+  },
+  {
+   "id": "plano-fc-10",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Entra admin center",
+   "back": "Portal de administração de identidade (entra.microsoft.com). Nome antigo: Azure AD portal."
+  },
+  {
+   "id": "plano-fc-11",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Conditional Access",
+   "back": "Políticas SE/ENTÃO de acesso. Nome antigo: Acesso condicional (nome em português na interface)."
+  },
+  {
+   "id": "plano-fc-12",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Security defaults",
+   "back": "Configuração gratuita e fixa de MFA e bloqueio de legado."
+  },
+  {
+   "id": "plano-fc-13",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender XDR",
+   "back": "Detecção e resposta estendidas (e-mail, endpoint, identidade, apps). Nome antigo: Microsoft 365 Defender."
+  },
+  {
+   "id": "plano-fc-14",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender portal",
+   "back": "Portal unificado de operações de segurança (security.microsoft.com). Nome antigo: Microsoft 365 Defender portal."
+  },
+  {
+   "id": "plano-fc-15",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender for Endpoint",
+   "back": "EDR e proteção de dispositivos. Nome antigo: Microsoft Defender ATP."
+  },
+  {
+   "id": "plano-fc-16",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender for Office 365",
+   "back": "Proteção de e-mail e colaboração. Nome antigo: Office 365 ATP."
+  },
+  {
+   "id": "plano-fc-17",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender for Identity",
+   "back": "Detecção de ataques ao AD local. Nome antigo: Azure ATP."
+  },
+  {
+   "id": "plano-fc-18",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender for Cloud Apps",
+   "back": "CASB: shadow IT, controle de sessão. Nome antigo: Microsoft Cloud App Security (MCAS)."
+  },
+  {
+   "id": "plano-fc-19",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender for Cloud",
+   "back": "CSPM + CWP (CNAPP) para Azure, AWS e GCP. Nome antigo: Azure Security Center / Azure Defender."
+  },
+  {
+   "id": "plano-fc-20",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Defender Vulnerability Management",
+   "back": "Gestão de vulnerabilidades priorizada por risco. Nome antigo: Threat & Vulnerability Management (TVM)."
+  },
+  {
+   "id": "plano-fc-21",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Threat Intelligence",
+   "back": "Inteligência de ameaças no Defender portal. Nome antigo: Microsoft Defender Threat Intelligence (MDTI) standalone."
+  },
+  {
+   "id": "plano-fc-22",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Sentinel",
+   "back": "SIEM e SOAR na nuvem. Nome antigo: Azure Sentinel."
+  },
+  {
+   "id": "plano-fc-23",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Security Copilot",
+   "back": "Assistente de IA para operações de segurança. Nome antigo: Microsoft Copilot for Security."
+  },
+  {
+   "id": "plano-fc-24",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Secure Score",
+   "back": "Nota de postura de segurança do Microsoft 365."
+  },
+  {
+   "id": "plano-fc-25",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Azure Firewall",
+   "back": "Firewall de rede gerenciado."
+  },
+  {
+   "id": "plano-fc-26",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Azure Web Application Firewall (WAF)",
+   "back": "Proteção de aplicações web (camada 7)."
+  },
+  {
+   "id": "plano-fc-27",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Azure DDoS Protection",
+   "back": "Proteção contra DDoS (Network Protection / IP Protection). Nome antigo: Azure DDoS Protection Standard."
+  },
+  {
+   "id": "plano-fc-28",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Network security group (NSG)",
+   "back": "Regras de permitir/negar por IP e porta. Nome antigo: Grupo de segurança de rede."
+  },
+  {
+   "id": "plano-fc-29",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Azure Bastion",
+   "back": "RDP/SSH sem IP público."
+  },
+  {
+   "id": "plano-fc-30",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Azure Key Vault",
+   "back": "Cofre de segredos, chaves e certificados."
+  },
+  {
+   "id": "plano-fc-31",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview portal",
+   "back": "Portal de governança e compliance de dados. Nome antigo: Microsoft 365 compliance center / Microsoft Purview compliance portal."
+  },
+  {
+   "id": "plano-fc-32",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview Compliance Manager",
+   "back": "Avaliações regulatórias e compliance score. Nome antigo: Microsoft Compliance Manager."
+  },
+  {
+   "id": "plano-fc-33",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview Information Protection",
+   "back": "Classificação e sensitivity labels. Nome antigo: Azure Information Protection (AIP)."
+  },
+  {
+   "id": "plano-fc-34",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview Data Loss Prevention (DLP)",
+   "back": "Impedir que dados sensíveis saiam."
+  },
+  {
+   "id": "plano-fc-35",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview Data Lifecycle Management / Records Management",
+   "back": "Retenção, descarte e registros. Nome antigo: Information governance."
+  },
+  {
+   "id": "plano-fc-36",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview Insider Risk Management",
+   "back": "Risco de pessoas internas."
+  },
+  {
+   "id": "plano-fc-37",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview eDiscovery",
+   "back": "Preservar e exportar conteúdo para investigações e processos. Nome antigo: Core eDiscovery / Advanced eDiscovery."
+  },
+  {
+   "id": "plano-fc-38",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Purview Audit (Standard / Premium)",
+   "back": "Log unificado de auditoria. Nome antigo: Basic / Advanced Audit."
+  },
+  {
+   "id": "plano-fc-39",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Service Trust Portal",
+   "back": "Relatórios de auditoria e compliance da Microsoft."
+  },
+  {
+   "id": "plano-fc-40",
+   "topic": "Nomes oficiais em inglês (como na prova)",
+   "front": "Microsoft Intune",
+   "back": "Gerenciamento de dispositivos e apps (MDM/MAM). Nome antigo: Microsoft Endpoint Manager."
+  }
+ ],
  "questions": []
 }

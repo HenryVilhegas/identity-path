@@ -1,0 +1,52 @@
+[
+ {
+  "id": "purv-p-1",
+  "type": "match",
+  "title": "Situação → solução Purview",
+  "intro": "Ligue a situação à solução.",
+  "pairs": [
+   [
+    "Relatório SOC 2 da Microsoft",
+    "Service Trust Portal"
+   ],
+   [
+    "Progresso rumo à LGPD",
+    "Compliance Manager"
+   ],
+   [
+    "Criptografar arquivo confidencial onde ele for",
+    "Sensitivity label"
+   ],
+   [
+    "Bloquear envio de cartões para fora",
+    "DLP"
+   ],
+   [
+    "Guardar contratos por 10 anos",
+    "Retention label (record)"
+   ],
+   [
+    "Preservar provas para processo",
+    "eDiscovery (hold)"
+   ],
+   [
+    "Quem apagou a pasta?",
+    "Audit"
+   ]
+  ],
+  "why": "Cada necessidade tem uma solução clara."
+ },
+ {
+  "id": "purv-p-2",
+  "type": "order",
+  "title": "Proteção de dados",
+  "intro": "Ordene as etapas da proteção de informação.",
+  "items": [
+   "Conhecer os dados (classificar, explorers)",
+   "Proteger (sensitivity labels)",
+   "Prevenir perda (DLP)",
+   "Governar (retenção e records)"
+  ],
+  "why": "Know → protect → prevent → govern."
+ }
+]

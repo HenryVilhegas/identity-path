@@ -1,0 +1,578 @@
+{
+ "level": "Módulo 12",
+ "name": "12 · Compliance com Purview (SC-900)",
+ "description": "Service Trust Portal, privacidade, Compliance Manager, rótulos, DLP, retenção, insider risk, eDiscovery e Audit.",
+ "flashcards": [
+  {
+   "id": "purv-fc-1",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "front": "Microsoft Purview Compliance Manager",
+   "back": "Mede e organiza o compliance da empresa com avaliações por regulamentação e ações de melhoria pontuadas."
+  },
+  {
+   "id": "purv-fc-2",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "front": "Sensitivity labels",
+   "back": "Rótulos que classificam e protegem documentos, e-mails, sites e grupos, com criptografia e marcações que acompanham o conteúdo."
+  },
+  {
+   "id": "purv-fc-3",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "front": "Microsoft Purview DLP",
+   "back": "Políticas de prevenção de perda de dados que detectam conteúdo sensível e aplicam ações em vários locais."
+  },
+  {
+   "id": "purv-fc-4",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "front": "Microsoft Purview eDiscovery",
+   "back": "Identifica, preserva, coleta, revisa e exporta conteúdo do Microsoft 365 para investigações e processos."
+  },
+  {
+   "id": "purv-fc-5",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "front": "Microsoft Purview Audit",
+   "back": "Log unificado de auditoria das ações de usuários e administradores nos serviços da Microsoft."
+  },
+  {
+   "id": "purv-fc-6",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "front": "Insider risk management",
+   "back": "Detecta e investiga atividades de risco de pessoas internas usando sinais do Microsoft 365, endpoints e RH, com proteção de privacidade."
+  },
+  {
+   "id": "purv-fc-7",
+   "topic": "Service Trust Portal e princípios de privacidade",
+   "front": "Princípios de privacidade (6)",
+   "back": "Controle, transparência, segurança, fortes proteções legais, sem direcionamento por conteúdo, benefícios para você."
+  },
+  {
+   "id": "purv-fc-8",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "front": "Ações: Microsoft × suas",
+   "back": "As da Microsoft já vêm implementadas; as suas você implementa e evidencia."
+  },
+  {
+   "id": "purv-fc-9",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "front": "Tipos de ação",
+   "back": "Obrigatória/discricionária; preventiva/detectiva/corretiva."
+  },
+  {
+   "id": "purv-fc-10",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "front": "SIT",
+   "back": "Sensitive information type: padrão de dado sensível (CPF, cartão)."
+  },
+  {
+   "id": "purv-fc-11",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "front": "Content × Activity explorer",
+   "back": "Onde estão os dados × o que fazem com eles."
+  },
+  {
+   "id": "purv-fc-12",
+   "topic": "Retenção e records management",
+   "front": "Retention policy × label",
+   "back": "Locais inteiros × itens específicos."
+  },
+  {
+   "id": "purv-fc-13",
+   "topic": "Retenção e records management",
+   "front": "Record × regulatory record",
+   "back": "Restrito × mais restrito (nem o admin altera)."
+  },
+  {
+   "id": "purv-fc-14",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "front": "Audit Standard × Premium",
+   "back": "180 dias × até 1 ano (10 com add-on), MailItemsAccessed."
+  },
+  {
+   "id": "purv-fc-15",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "front": "Hold",
+   "back": "Preservação de conteúdo num caso de eDiscovery."
+  }
+ ],
+ "questions": [
+  {
+   "id": "purv-q-1",
+   "topic": "Service Trust Portal e princípios de privacidade",
+   "difficulty": "facil",
+   "question": "Onde baixar relatórios de auditoria independentes (SOC, ISO) sobre os serviços de nuvem da Microsoft?",
+   "options": [
+    "Microsoft Sentinel",
+    "Service Trust Portal",
+    "Compliance Manager",
+    "Microsoft Entra admin center"
+   ],
+   "answer": 1,
+   "explanation": "Equivalente ao AWS Artifact.",
+   "wrong": {
+    "Compliance Manager": "Mede o seu compliance, não entrega os relatórios da Microsoft.",
+    "Microsoft Sentinel": "SIEM.",
+    "Microsoft Entra admin center": "Identidade."
+   }
+  },
+  {
+   "id": "purv-q-2",
+   "topic": "Service Trust Portal e princípios de privacidade",
+   "difficulty": "medio",
+   "question": "Qual NÃO é um dos princípios de privacidade da Microsoft?",
+   "options": [
+    "Controle",
+    "Uso do conteúdo do cliente para anúncios direcionados",
+    "Fortes proteções legais",
+    "Transparência"
+   ],
+   "answer": 1,
+   "explanation": "Ao contrário: 'sem direcionamento baseado em conteúdo'.",
+   "wrong": {
+    "Controle": "É um princípio.",
+    "Transparência": "É um princípio.",
+    "Fortes proteções legais": "É um princípio."
+   }
+  },
+  {
+   "id": "purv-q-3",
+   "topic": "Service Trust Portal e princípios de privacidade",
+   "difficulty": "medio",
+   "question": "O princípio de privacidade 'controle' significa:",
+   "options": [
+    "A Microsoft controla os dados do cliente",
+    "Os dados ficam sempre nos EUA",
+    "O cliente decide sobre seus dados e como são usados",
+    "Só administradores acessam a nuvem"
+   ],
+   "answer": 2,
+   "explanation": "Inclui exportar e excluir.",
+   "wrong": {
+    "A Microsoft controla os dados do cliente": "É o oposto.",
+    "Só administradores acessam a nuvem": "Não.",
+    "Os dados ficam sempre nos EUA": "Não."
+   }
+  },
+  {
+   "id": "purv-q-4",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "difficulty": "medio",
+   "question": "Qual ferramenta cria avaliações a partir de modelos regulatórios e acompanha ações de melhoria?",
+   "options": [
+    "eDiscovery",
+    "Microsoft Purview Compliance Manager",
+    "Defender for Cloud",
+    "Service Trust Portal"
+   ],
+   "answer": 1,
+   "explanation": "Assessments, templates, improvement actions.",
+   "wrong": {
+    "Service Trust Portal": "Só documentos da Microsoft.",
+    "Defender for Cloud": "Postura de segurança de nuvem.",
+    "eDiscovery": "Investigações e processos."
+   }
+  },
+  {
+   "id": "purv-q-5",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "difficulty": "medio",
+   "question": "No Compliance Manager, como as ações contribuem para o compliance score?",
+   "options": [
+    "Cada ação vale pontos conforme o tipo (obrigatória/discricionária e preventiva/detectiva/corretiva)",
+    "O score é definido pelo auditor",
+    "Todas valem o mesmo",
+    "Só ações da Microsoft contam"
+   ],
+   "answer": 0,
+   "explanation": "Ações obrigatórias e preventivas tendem a valer mais.",
+   "wrong": {
+    "Todas valem o mesmo": "Têm pesos diferentes.",
+    "Só ações da Microsoft contam": "Ações suas e da Microsoft contam.",
+    "O score é definido pelo auditor": "É calculado pela ferramenta."
+   }
+  },
+  {
+   "id": "purv-q-6",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "difficulty": "dificil",
+   "question": "Um compliance score de 100% garante que a empresa está legalmente em conformidade com a LGPD?",
+   "options": [
+    "Não, o score só mede segurança de rede",
+    "Sim, se as ações da Microsoft estiverem concluídas",
+    "Sim, é uma certificação oficial",
+    "Não: é uma medida de progresso com base nas ações; a conformidade legal depende de avaliação jurídica e da operação real"
+   ],
+   "answer": 3,
+   "explanation": "Guia, não garantia.",
+   "wrong": {
+    "Sim, é uma certificação oficial": "Não é certificação.",
+    "Sim, se as ações da Microsoft estiverem concluídas": "As suas também importam e não é garantia legal.",
+    "Não, o score só mede segurança de rede": "Mede ações de compliance."
+   }
+  },
+  {
+   "id": "purv-q-7",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "difficulty": "facil",
+   "question": "Qual o nome oficial do portal unificado de governança e compliance de dados da Microsoft?",
+   "options": [
+    "Microsoft Defender portal",
+    "Entra admin center",
+    "Azure Bastion",
+    "Microsoft Purview portal"
+   ],
+   "answer": 3,
+   "explanation": "purview.microsoft.com.",
+   "wrong": {
+    "Microsoft Defender portal": "Operações de segurança.",
+    "Entra admin center": "Identidade.",
+    "Azure Bastion": "Acesso a VMs."
+   }
+  },
+  {
+   "id": "purv-q-8",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "medio",
+   "question": "Qual recurso mostra ONDE estão os itens com dados sensíveis ou rotulados?",
+   "options": [
+    "Compliance score",
+    "Content explorer",
+    "eDiscovery hold",
+    "Activity explorer"
+   ],
+   "answer": 1,
+   "explanation": "Content = onde; Activity = o que fizeram.",
+   "wrong": {
+    "Activity explorer": "Mostra as atividades realizadas com os itens.",
+    "Compliance score": "Mede progresso de compliance.",
+    "eDiscovery hold": "Preserva conteúdo de um caso."
+   }
+  },
+  {
+   "id": "purv-q-9",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "medio",
+   "question": "Qual recurso mostra as atividades com conteúdo sensível, como rótulo removido ou arquivo copiado para USB?",
+   "options": [
+    "Service Trust Portal",
+    "Content explorer",
+    "Retention policy",
+    "Activity explorer"
+   ],
+   "answer": 3,
+   "explanation": "Atividades e tendências.",
+   "wrong": {
+    "Content explorer": "Mostra onde estão os itens.",
+    "Service Trust Portal": "Documentos da Microsoft.",
+    "Retention policy": "Retenção."
+   }
+  },
+  {
+   "id": "purv-q-10",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "medio",
+   "question": "Um documento deve continuar criptografado mesmo se for encaminhado para fora da empresa. O que usar?",
+   "options": [
+    "Compliance Manager",
+    "Sensitivity label com criptografia",
+    "Audit",
+    "Retention label"
+   ],
+   "answer": 1,
+   "explanation": "O rótulo viaja com o arquivo.",
+   "wrong": {
+    "Retention label": "Controla tempo de retenção, não proteção.",
+    "Compliance Manager": "Não protege arquivos.",
+    "Audit": "Só registra."
+   }
+  },
+  {
+   "id": "purv-q-11",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "medio",
+   "question": "Como os sensitivity labels ficam disponíveis para os usuários?",
+   "options": [
+    "Publicados por meio de label policies",
+    "Por GPO do AD",
+    "Pelo Service Trust Portal",
+    "Automaticamente para todos ao criar"
+   ],
+   "answer": 0,
+   "explanation": "A política define quem vê quais rótulos e o padrão.",
+   "wrong": {
+    "Automaticamente para todos ao criar": "Precisam ser publicados.",
+    "Pelo Service Trust Portal": "Não.",
+    "Por GPO do AD": "Não é o mecanismo."
+   }
+  },
+  {
+   "id": "purv-q-12",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "facil",
+   "question": "Qual solução impede que dados sensíveis (ex.: números de cartão) sejam enviados para fora da organização?",
+   "options": [
+    "eDiscovery",
+    "Data loss prevention (DLP)",
+    "Compliance Manager",
+    "Azure Bastion"
+   ],
+   "answer": 1,
+   "explanation": "Detecta e bloqueia, com policy tips.",
+   "wrong": {
+    "eDiscovery": "Preserva e exporta para investigações.",
+    "Compliance Manager": "Mede compliance.",
+    "Azure Bastion": "Acesso a VMs."
+   }
+  },
+  {
+   "id": "purv-q-13",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "medio",
+   "question": "O que é um classificador treinável (trainable classifier)?",
+   "options": [
+    "Uma política de retenção",
+    "Um modelo que aprende a reconhecer tipos de conteúdo a partir de exemplos (ex.: currículos, contratos)",
+    "Uma expressão regular de CPF",
+    "Um analista de compliance"
+   ],
+   "answer": 1,
+   "explanation": "Para conteúdo sem padrão fixo.",
+   "wrong": {
+    "Uma expressão regular de CPF": "Isso é um tipo de informação sensível (SIT).",
+    "Uma política de retenção": "Não.",
+    "Um analista de compliance": "Não."
+   }
+  },
+  {
+   "id": "purv-q-14",
+   "topic": "Classificação, sensitivity labels e DLP",
+   "difficulty": "dificil",
+   "question": "Qual a diferença entre sensitivity label e retention label?",
+   "options": [
+    "São a mesma coisa",
+    "Retention criptografa e sensitivity apaga",
+    "Sensitivity é para e-mail e retention para Teams",
+    "Sensitivity classifica e protege (criptografia, marcas); retention define quanto tempo guardar ou quando apagar"
+   ],
+   "answer": 3,
+   "explanation": "Proteção × ciclo de vida.",
+   "wrong": {
+    "São a mesma coisa": "Têm finalidades diferentes.",
+    "Sensitivity é para e-mail e retention para Teams": "Não é a diferença.",
+    "Retention criptografa e sensitivity apaga": "É o oposto."
+   }
+  },
+  {
+   "id": "purv-q-15",
+   "topic": "Retenção e records management",
+   "difficulty": "medio",
+   "question": "Para guardar TODOS os e-mails da empresa por 7 anos, o mais adequado é:",
+   "options": [
+    "Uma sensitivity label",
+    "Uma retention policy aplicada ao Exchange",
+    "Um retention label em cada e-mail",
+    "Um hold do eDiscovery permanente"
+   ],
+   "answer": 1,
+   "explanation": "Política = locais inteiros.",
+   "wrong": {
+    "Um retention label em cada e-mail": "Trabalhoso; a política cobre o local inteiro.",
+    "Uma sensitivity label": "Não controla retenção.",
+    "Um hold do eDiscovery permanente": "Hold é para casos específicos."
+   }
+  },
+  {
+   "id": "purv-q-16",
+   "topic": "Retenção e records management",
+   "difficulty": "medio",
+   "question": "Qual tipo de registro não permite que nem o administrador remova o rótulo ou altere o item?",
+   "options": [
+    "Retention policy",
+    "Record",
+    "Sensitivity label",
+    "Regulatory record"
+   ],
+   "answer": 3,
+   "explanation": "Use só quando a lei exigir.",
+   "wrong": {
+    "Retention policy": "Não declara registro.",
+    "Record": "É restritivo, mas o regulatório é o mais restritivo.",
+    "Sensitivity label": "Não é de retenção."
+   }
+  },
+  {
+   "id": "purv-q-17",
+   "topic": "Retenção e records management",
+   "difficulty": "medio",
+   "question": "Quando uma retention policy diz 'reter 5 anos' e outra diz 'apagar após 1 ano' para o mesmo item, o que vale?",
+   "options": [
+    "Vale a criada por último",
+    "Exclusão vence",
+    "O item é duplicado",
+    "Retenção vence exclusão: o item é retido pelos 5 anos"
+   ],
+   "answer": 3,
+   "explanation": "Princípios da retenção.",
+   "wrong": {
+    "Exclusão vence": "Pelos princípios de retenção, reter vence apagar.",
+    "Vale a criada por último": "Não há esse critério.",
+    "O item é duplicado": "Não."
+   }
+  },
+  {
+   "id": "purv-q-18",
+   "topic": "Retenção e records management",
+   "difficulty": "medio",
+   "question": "O que é disposition review?",
+   "options": [
+    "Análise de vulnerabilidades",
+    "Revisão de acesso de convidados",
+    "Revisão de rótulos de sensibilidade",
+    "Revisão por uma pessoa antes do descarte de itens no fim do período de retenção"
+   ],
+   "answer": 3,
+   "explanation": "Parte do records management.",
+   "wrong": {
+    "Revisão de rótulos de sensibilidade": "Não.",
+    "Revisão de acesso de convidados": "Isso é access review do Entra.",
+    "Análise de vulnerabilidades": "Não."
+   }
+  },
+  {
+   "id": "purv-q-19",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "difficulty": "medio",
+   "question": "Um funcionário que pediu demissão está baixando grandes volumes de arquivos. Qual solução detecta esse padrão?",
+   "options": [
+    "Azure DDoS Protection",
+    "Service Trust Portal",
+    "Insider risk management",
+    "Compliance Manager"
+   ],
+   "answer": 2,
+   "explanation": "Modelo 'roubo de dados por usuários que estão saindo'.",
+   "wrong": {
+    "Compliance Manager": "Mede compliance.",
+    "Service Trust Portal": "Documentos.",
+    "Azure DDoS Protection": "Rede."
+   }
+  },
+  {
+   "id": "purv-q-20",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "difficulty": "medio",
+   "question": "Por que o insider risk management usa pseudonimização por padrão?",
+   "options": [
+    "Para esconder os alertas",
+    "Porque não sabe quem é o usuário",
+    "Para proteger a privacidade dos usuários até que haja motivo para identificá-los",
+    "Para cumprir o SIEM"
+   ],
+   "answer": 2,
+   "explanation": "Privacidade por design.",
+   "wrong": {
+    "Para esconder os alertas": "Não.",
+    "Porque não sabe quem é o usuário": "Sabe, mas oculta por padrão.",
+    "Para cumprir o SIEM": "Sem relação."
+   }
+  },
+  {
+   "id": "purv-q-21",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "difficulty": "facil",
+   "question": "Para preservar e-mails e documentos de pessoas envolvidas num processo judicial, o que usar?",
+   "options": [
+    "DLP",
+    "eDiscovery com hold",
+    "Activity explorer",
+    "Sensitivity labels"
+   ],
+   "answer": 1,
+   "explanation": "Hold preserva o conteúdo do caso.",
+   "wrong": {
+    "DLP": "Impede saída de dados.",
+    "Sensitivity labels": "Protegem conteúdo.",
+    "Activity explorer": "Mostra atividades."
+   }
+  },
+  {
+   "id": "purv-q-22",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "difficulty": "medio",
+   "question": "Qual a retenção padrão do Audit (Standard) no Microsoft Purview?",
+   "options": [
+    "7 dias",
+    "10 anos",
+    "180 dias",
+    "1 ano"
+   ],
+   "answer": 2,
+   "explanation": "Desde outubro de 2023.",
+   "wrong": {
+    "7 dias": "Muito menor.",
+    "1 ano": "É o padrão do Audit (Premium).",
+    "10 anos": "Exige add-on no Premium."
+   }
+  },
+  {
+   "id": "purv-q-23",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "difficulty": "dificil",
+   "question": "Para saber quais e-mails um atacante leu numa caixa comprometida, qual recurso ajuda?",
+   "options": [
+    "Retention policy",
+    "Compliance score",
+    "Audit (Premium) com o evento MailItemsAccessed",
+    "Content explorer"
+   ],
+   "answer": 2,
+   "explanation": "Evento de alto valor do Audit Premium.",
+   "wrong": {
+    "Compliance score": "Não registra acessos.",
+    "Content explorer": "Mostra onde estão dados sensíveis.",
+    "Retention policy": "Guarda conteúdo, não registra leitura."
+   }
+  },
+  {
+   "id": "purv-q-24",
+   "topic": "Insider risk, eDiscovery e Audit",
+   "difficulty": "medio",
+   "question": "Qual solução de eDiscovery oferece custodiantes, review sets e análises avançadas?",
+   "options": [
+    "Content search",
+    "Audit (Standard)",
+    "eDiscovery (Standard)",
+    "eDiscovery (Premium)"
+   ],
+   "answer": 3,
+   "explanation": "Fluxo de ponta a ponta.",
+   "wrong": {
+    "Content search": "Busca e exportação básica.",
+    "eDiscovery (Standard)": "Casos, holds e exportação, sem os recursos avançados.",
+    "Audit (Standard)": "É auditoria."
+   }
+  },
+  {
+   "id": "purv-q-25",
+   "topic": "Microsoft Purview portal, Compliance Manager e compliance score",
+   "difficulty": "dificil",
+   "question": "Quais soluções ficam no Microsoft Purview?",
+   "options": [
+    "Microsoft Sentinel",
+    "Azure Bastion",
+    "Compliance Manager",
+    "eDiscovery",
+    "Data loss prevention"
+   ],
+   "answer": [
+    2,
+    4,
+    3
+   ],
+   "explanation": "Purview = governança, proteção de dados e compliance.",
+   "wrong": {
+    "Microsoft Sentinel": "É SIEM (Microsoft Defender portal).",
+    "Azure Bastion": "É de rede do Azure."
+   }
+  }
+ ]
+}

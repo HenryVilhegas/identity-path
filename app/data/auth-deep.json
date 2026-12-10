@@ -277,7 +277,7 @@
         "Usuários: papéis de administrador.",
         "Grant: <b>Require authentication strength</b> → Phishing-resistant MFA."
        ],
-       "ex": "Todo administrador do tenant precisa de passkey ou Windows Hello para abrir o portal do Entra.",
+       "ex": "Todo administrador do tenant precisa de passkey ou Windows Hello para abrir o Microsoft Entra admin center.",
        "vs": [
         [
          "Require MFA",

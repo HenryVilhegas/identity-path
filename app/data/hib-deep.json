@@ -6,7 +6,7 @@
    "blocks": [
     {
      "scene": {
-      "story": "O RH alterou o cargo de 50 pessoas direto no portal do Entra ID. No dia seguinte, os cargos antigos voltaram.",
+      "story": "O RH alterou o cargo de 50 pessoas direto no Microsoft Entra admin center. No dia seguinte, os cargos antigos voltaram.",
       "ask": "Por quê?",
       "answer": "Esses usuários são <b>sincronizados do AD</b>: o AD é a fonte de autoridade. A sincronização sobrescreveu o Entra com os valores do AD. A mudança precisa ser feita no AD (ou no sistema de RH que alimenta o AD)."
      }

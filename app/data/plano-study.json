@@ -25,6 +25,7 @@
       "<b>4 Active Directory</b> + <b>5 Ataque e defesa no AD</b>, intercalados com os labs 1 a 5 (2 semanas).",
       "<b>6 Entra ID</b> + <b>7 Híbrido</b>, com os labs 6 a 9 e o simulador de Conditional Access (2 semanas).",
       "<b>8 AWS e outras nuvens</b> (você já tem a base da Cloud Practitioner), <b>9 PAM e governança</b> e <b>10 Zero Trust</b> (1–2 semanas).",
+      "Indo para a SC-900? Depois dos módulos 1, 2, 6 e 10, estude o <b>11 · Segurança Microsoft</b> e o <b>12 · Compliance (Purview)</b> e faça o <b>🎓 Simulado SC-900</b> até passar de 800.",
       "Feche com 2–3 <b>Simulados Gerais</b> e o caderno de erros."
      ]
     }
@@ -35,11 +36,24 @@
    "blocks": [
     {
      "list": [
-      "<b>SC-900</b> (Microsoft Security, Compliance, and Identity Fundamentals): entrada, cobre conceitos de identidade e Zero Trust (módulos 1, 2, 6, 10).",
+      "<b>SC-900</b> (Microsoft Security, Compliance, and Identity Fundamentals): entrada. Cobre conceitos, Microsoft Entra, segurança Microsoft (Defender, Sentinel, rede do Azure) e compliance (Purview): módulos 1, 2, 6, 10, <b>11</b> e <b>12</b>. Use o <b>🎓 Simulado SC-900</b>, no peso oficial da prova.",
       "<b>SC-300</b> (Microsoft Identity and Access Administrator): a principal certificação de identidade da Microsoft; segue ativa e cobre Entra ID, CA, PIM, governança (módulos 6, 7, 9).",
       "Windows Server: a AZ-800/AZ-801 foi aposentada em 30/09/2026 e substituída pela <b>AZ-802</b> (Windows Server). Útil se você for focar em AD on-premises.",
       "Outras: <b>AWS Certified Security – Specialty</b> (identidade na AWS e muito mais), certificações da Okta, e o domínio 5 (IAM) do <b>CISSP</b> para mais adiante.",
       "Cargos comuns: Analista de IAM, Engenheiro de Identidade, Especialista em PAM, Analista de IGA, Analista de SOC focado em identidade. Este app cobre o que costuma cair nas entrevistas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nomes oficiais em inglês (como na prova)",
+   "blocks": [
+    {
+     "list": [
+      "A prova usa os <b>nomes oficiais em inglês</b> dos produtos, mesmo na versão em português. Os nomes mudaram muito: material antigo e questões de internet ainda usam os nomes velhos.",
+      "Regra de bolso: o que era <b>Azure AD</b> virou <b>Microsoft Entra</b>; o que era <b>Microsoft 365 Defender</b> virou <b>Microsoft Defender XDR</b>; o que era <b>compliance center</b> virou <b>Microsoft Purview</b>.",
+      "Abra os <b>flashcards</b> deste módulo para treinar os 40 nomes (frente: nome oficial; verso: o que é e o nome antigo).",
+      "Se uma alternativa usa um nome antigo e outra o nome atual do mesmo produto, a atual é a que a Microsoft espera."
      ]
     }
    ]
