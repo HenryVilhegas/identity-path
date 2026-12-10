@@ -1,0 +1,64 @@
+[
+ {
+  "id": "prot-p-1",
+  "type": "match",
+  "title": "Protocolo → uso",
+  "intro": "Ligue o protocolo ao uso típico.",
+  "pairs": [
+   [
+    "Kerberos",
+    "Logon no domínio e acesso a file server pelo nome"
+   ],
+   [
+    "NTLM",
+    "Fallback ao acessar por IP"
+   ],
+   [
+    "LDAP",
+    "Consultar usuários e grupos do diretório"
+   ],
+   [
+    "SAML 2.0",
+    "SSO em SaaS corporativo com assertion XML"
+   ],
+   [
+    "OIDC",
+    "'Entrar com a conta Microsoft/Google' em app moderno"
+   ],
+   [
+    "OAuth 2.0",
+    "App acessar a API de e-mails em seu nome"
+   ]
+  ],
+  "why": "Autenticação, consulta, federação e autorização delegada."
+ },
+ {
+  "id": "prot-p-2",
+  "type": "order",
+  "title": "Kerberos na ordem",
+  "intro": "Coloque as mensagens na ordem.",
+  "items": [
+   "AS-REQ (pede TGT com pré-autenticação)",
+   "AS-REP (recebe TGT)",
+   "TGS-REQ (pede ticket do SPN)",
+   "TGS-REP (recebe ticket do serviço)",
+   "AP-REQ (apresenta ao serviço)"
+  ],
+  "why": "Bilheteria → brinquedo."
+ },
+ {
+  "id": "prot-p-3",
+  "type": "order",
+  "title": "Authorization code + PKCE",
+  "intro": "Ordene o fluxo OAuth/OIDC.",
+  "items": [
+   "App gera code_verifier e code_challenge",
+   "Redireciona o usuário ao /authorize",
+   "Usuário faz login e consente",
+   "App recebe o authorization code",
+   "App troca code + code_verifier por tokens no /token",
+   "App chama a API com o access token"
+  ],
+  "why": "O verifier prova que quem troca o código é quem começou."
+ }
+]

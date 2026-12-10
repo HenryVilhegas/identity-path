@@ -1,0 +1,81 @@
+{
+ "level": "Módulo 2",
+ "sections": [
+  {
+   "title": "Senhas, hashes e ataques a senha",
+   "blocks": [
+    {
+     "list": [
+      "Sistemas sérios não guardam a senha, guardam um <b>hash</b> (resultado de mão única). No login, calculam o hash do que você digitou e comparam.",
+      "<b>Salt</b> (valor aleatório por usuário) faz senhas iguais gerarem hashes diferentes. Algoritmos lentos (bcrypt, scrypt, Argon2, PBKDF2) dificultam a quebra.",
+      "O <b>NT hash</b> do Windows não tem salt e é rápido: por isso vale ouro para o atacante (Pass-the-Hash, quebra offline).",
+      "Ataques: <b>força bruta</b>, <b>dicionário</b>, <b>password spray</b> (poucas senhas em muitas contas), <b>credential stuffing</b> (senhas vazadas de outros sites).",
+      "Regras modernas (NIST 800-63B): senha longa, sem troca periódica obrigatória, bloqueio de senhas vazadas/fracas e MFA. Troca só quando houver suspeita.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Entra Password Protection, Smart lockout, SSPR. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "MFA: tipos e força",
+   "blocks": [
+    {
+     "list": [
+      "Nem todo MFA é igual. Do mais fraco ao mais forte: <b>SMS/voz</b> → <b>push simples</b> → <b>push com number matching</b> / <b>TOTP</b> → <b>FIDO2/passkey, Windows Hello for Business, certificado</b>.",
+      "<b>MFA fatigue</b> (bombardeio de push): o atacante com a senha manda dezenas de pedidos até a vítima aprovar. Number matching e contexto resolvem.",
+      "<b>SIM swap</b>: o golpista transfere seu número para outro chip e recebe os SMS.",
+      "<b>AiTM</b> (adversary-in-the-middle): site falso que repassa tudo ao site real em tempo real e rouba o <b>cookie de sessão</b> depois do MFA. Só MFA <b>resistente a phishing</b> barra.",
+      "Resistente a phishing = a credencial está presa ao domínio verdadeiro (FIDO2, Windows Hello, certificado). Códigos digitados (SMS, TOTP) não são.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Authenticator, Authentication strengths. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Passwordless e passkeys",
+   "blocks": [
+    {
+     "list": [
+      "<b>Passwordless</b>: entrar sem senha, com algo que você tem + biometria/PIN local.",
+      "<b>FIDO2/WebAuthn</b>: o dispositivo cria um par de chaves por site. A chave privada nunca sai do aparelho; o site guarda só a pública.",
+      "Por que barra phishing: a chave é amarrada ao <b>domínio</b> (origin). No site falso, o navegador nem oferece a credencial.",
+      "<b>Passkey</b> = credencial FIDO2 no celular/computador (pode sincronizar) ou numa chave física (device-bound).",
+      "<b>Windows Hello for Business</b>: PIN/biometria desbloqueiam uma chave no TPM do computador. O PIN só vale naquele aparelho.",
+      "<b>Temporary Access Pass (TAP)</b>: código temporário para o primeiro cadastro de passkey (onboarding sem senha) ou recuperação.",
+      "🧰 <b>Ferramentas desta seção</b>: Chaves de segurança FIDO2 e passkeys, Windows Hello for Business, Temporary Access Pass. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Certificados e PKI",
+   "blocks": [
+    {
+     "list": [
+      "<b>Criptografia de chave pública</b>: um par de chaves. O que a chave privada assina, a pública confere.",
+      "<b>Certificado</b> = documento que liga uma identidade (pessoa, servidor, dispositivo) a uma chave pública, assinado por uma <b>CA</b>.",
+      "<b>PKI</b>: a hierarquia de CAs (raiz offline + subordinadas), as políticas, a emissão e a <b>revogação</b> (CRL, OCSP).",
+      "Usos em identidade: smart card/PIV, login por certificado no Entra (CBA), Wi-Fi 802.1X, VPN, LDAPS, Windows Hello (certificate trust).",
+      "<b>AD CS</b> (Active Directory Certificate Services) é a PKI da Microsoft. Mal configurada, é um caminho direto para virar admin do domínio (ver módulo 5).",
+      "🧰 <b>Ferramentas desta seção</b>: Active Directory Certificate Services, Autenticação baseada em certificado. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sessões, SSO e roubo de token",
+   "blocks": [
+    {
+     "list": [
+      "Depois do login, você não se autentica de novo a cada clique: recebe um <b>cookie de sessão</b> ou <b>tokens</b>. Quem rouba isso entra como você, sem senha nem MFA.",
+      "<b>SSO</b>: um login no IdP vale para vários apps até a sessão expirar.",
+      "Roubo de sessão acontece por AiTM, malware que lê cookies do navegador (infostealer) ou tokens em arquivos/logs.",
+      "Defesas: MFA resistente a phishing, dispositivos gerenciados, <b>Continuous Access Evaluation (CAE)</b>, <b>sign-in frequency</b>, <b>token protection</b> e revogação de sessão.",
+      "Sessões longas = conveniência; sessões curtas = segurança. Ajuste por risco (admins e apps sensíveis com sessão curta).",
+      "🧰 <b>Ferramentas desta seção</b>: Continuous Access Evaluation, Revogar sessões. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  }
+ ]
+}

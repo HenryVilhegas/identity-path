@@ -1,0 +1,829 @@
+{
+ "level": "Módulo 6",
+ "sections": [
+  {
+   "title": "Tenant, usuários e grupos",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Toda semana o helpdesk adiciona e remove pessoas manualmente do grupo 'Vendas-CRM', e sempre há atraso e esquecimento.",
+      "ask": "O que automatizaria isso?",
+      "answer": "Um <b>grupo dinâmico</b> com a regra user.department -eq 'Vendas', alimentado pelo RH (fonte autoritativa). Quem entra em Vendas ganha acesso; quem sai, perde, sem chamado."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Entra admin center",
+       "what": "O portal web (entra.microsoft.com) para administrar usuários, grupos, apps, autenticação e políticas.",
+       "simple": "O 'painel de controle' do Entra ID.",
+       "analogy": "É a sala de administração do condomínio.",
+       "problem": [
+        "Sem um painel central, cada configuração exigiria scripts.",
+        "Tudo num lugar: identidades, Conditional Access, logs, governança."
+       ],
+       "does": [
+        "entra.microsoft.com.",
+        "Menus: Identity (usuários, grupos, apps), Protection (CA, métodos), Identity governance, Monitoring (logs)."
+       ],
+       "how": [
+        "Entre com uma conta admin (de preferência com PIM e passkey).",
+        "Use o menor papel necessário para cada tarefa."
+       ],
+       "ex": "O helpdesk com papel 'Helpdesk Administrator' reseta senhas de usuários comuns, mas não de admins.",
+       "vs": [
+        [
+         "Portal do Azure",
+         "O portal do Azure administra recursos (VMs, storage) e também mostra o Entra; o Entra admin center é focado em identidade."
+        ]
+       ],
+       "terms": [
+        [
+         "autenticação",
+         "Provar que você é quem diz ser (senha, MFA, certificado). Pergunta: 'quem é você?'."
+        ],
+        [
+         "passkey",
+         "Credencial sem senha baseada em FIDO2, guardada no celular, no computador ou numa chave física."
+        ],
+        [
+         "PIM",
+         "Privileged Identity Management: papéis de admin ativados só quando precisa (just-in-time), com aprovação e prazo."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ]
+       ],
+       "group": "Portal e automação"
+      },
+      {
+       "name": "Microsoft Graph PowerShell",
+       "what": "Módulo de PowerShell que administra o Entra ID e o Microsoft 365 pela API Microsoft Graph.",
+       "simple": "O jeito moderno de automatizar o Entra por script (substitui os módulos AzureAD e MSOnline, já aposentados).",
+       "analogy": "É o controle remoto universal da Microsoft 365.",
+       "problem": [
+        "Scripts antigos com AzureAD/MSOnline pararam de funcionar em 2025.",
+        "Comandos Get-Mg*/New-Mg*/Update-Mg* com escopos de permissão mínimos."
+       ],
+       "does": [
+        "Connect-MgGraph -Scopes ... (pede só as permissões necessárias).",
+        "Também existe o módulo Microsoft Entra PowerShell (mais parecido com o antigo AzureAD).",
+        "Pode autenticar com certificado/managed identity em automações."
+       ],
+       "how": [
+        "Install-Module Microsoft.Graph -Scope CurrentUser",
+        "Connect-MgGraph -Scopes \"User.Read.All\""
+       ],
+       "ex": "Relatório de todos os usuários convidados criados nos últimos 30 dias.",
+       "vs": [
+        [
+         "Módulo ActiveDirectory",
+         "Administra o AD local; o Graph administra o Entra/M365."
+        ],
+        [
+         "AzureAD / MSOnline",
+         "Aposentados em 2025; migre para Graph ou Entra PowerShell."
+        ]
+       ],
+       "code": "Connect-MgGraph -Scopes \"User.Read.All\"\nGet-MgUser -Filter \"userType eq 'Guest'\" -All |\n  Select-Object DisplayName, Mail, CreatedDateTime",
+       "exam": "Automação do Entra hoje = Microsoft Graph (API ou PowerShell).",
+       "terms": [
+        [
+         "managed identity",
+         "Identidade gerenciada pelo Azure para um recurso (VM, Function); sem senha para guardar."
+        ],
+        [
+         "PowerShell",
+         "Linguagem e terminal de automação da Microsoft; usado para administrar AD e Entra."
+        ],
+        [
+         "Microsoft Graph",
+         "A API única da Microsoft 365/Entra; também tem um módulo de PowerShell."
+        ],
+        [
+         "certificado",
+         "Documento digital assinado que liga uma identidade a uma chave pública."
+        ]
+       ],
+       "group": "Portal e automação"
+      }
+     ]
+    },
+    {
+     "analogy": "O tenant é o seu condomínio dentro de uma grande administradora (Microsoft). Os moradores são membros; os visitantes cadastrados são convidados; os grupos dinâmicos são listas que se atualizam sozinhas ('todos do bloco B')."
+    },
+    {
+     "h": "Grupos dinâmicos"
+    },
+    {
+     "code": "Regra de associação dinâmica (exemplo)\n(user.department -eq \"Financeiro\") -and (user.accountEnabled -eq true)\n\nQuem tiver department = Financeiro entra; mudou de área, sai sozinho."
+    },
+    {
+     "table": [
+      [
+       "Licença",
+       "Destaques para identidade"
+      ],
+      [
+       "Free",
+       "Usuários, grupos, SSO básico, MFA via security defaults"
+      ],
+      [
+       "P1",
+       "Conditional Access, grupos dinâmicos, SSPR com writeback, App Proxy"
+      ],
+      [
+       "P2",
+       "Identity Protection (risco), PIM, access reviews básicas"
+      ],
+      [
+       "Entra ID Governance",
+       "Lifecycle workflows, entitlement management avançado, revisões"
+      ],
+      [
+       "Entra Suite",
+       "Governance + Private Access/Internet Access (SSE) + Verified ID"
+      ]
+     ]
+    },
+    {
+     "tip": "'Grupo que se atualiza sozinho pelo departamento' = grupo dinâmico (P1). 'Delegar admin só para uma filial' = administrative unit."
+    },
+    {
+     "warn": "Grupos dinâmicos baseados em atributos que o próprio usuário consegue alterar são um risco: alguém muda o próprio atributo e entra num grupo privilegiado."
+    }
+   ]
+  },
+  {
+   "title": "Papéis de administrador e Azure RBAC",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Para 'agilizar', todos os 12 analistas de TI são Global Administrators permanentes.",
+      "ask": "Quais os riscos e o que fazer?",
+      "answer": "Cada uma das 12 contas é uma chave mestra: um phishing bem-sucedido entrega o tenant inteiro. Atribua papéis específicos (Helpdesk, User Admin...), deixe no máximo 2–4 Global Admins via <b>PIM</b> (ativação just-in-time) com MFA resistente a phishing, e crie 2 contas break-glass."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Contas break-glass (acesso de emergência)",
+       "what": "Duas contas administrativas de emergência, fora das políticas normais, para quando tudo mais falhar.",
+       "simple": "A 'chave reserva' do tenant, para o dia em que uma política errada ou falha de MFA tranca todos os admins.",
+       "analogy": "É a chave de emergência do prédio guardada num cofre lacrado: quebrou o lacre, todo mundo fica sabendo.",
+       "problem": [
+        "Uma política de Conditional Access mal configurada bloqueia todos os admins e ninguém consegue desfazer.",
+        "Com a break-glass, alguém entra e corrige; o uso dispara alerta."
+       ],
+       "does": [
+        "Cloud-only, no domínio onmicrosoft.com, sem licença necessária.",
+        "Global Administrator permanente (exceção ao PIM).",
+        "Método forte (FIDO2 guardada em local seguro) e senha longa dividida.",
+        "Alerta em qualquer sign-in dessas contas."
+       ],
+       "how": [
+        "Crie as 2 contas, documente o procedimento, guarde as credenciais separadas.",
+        "Exclua-as das políticas de CA de risco/local (mantendo MFA resistente a phishing).",
+        "Teste a cada trimestre."
+       ],
+       "ex": "A sexta-feira em que uma nova política exigiu dispositivo compliant para admins e nenhum notebook de admin estava compliant: a break-glass resolveu em 10 minutos.",
+       "vs": [
+        [
+         "Global Admin comum",
+         "O GA comum passa pelas políticas normais e pelo PIM; a break-glass é exceção controlada."
+        ]
+       ],
+       "exam": "Recomendação Microsoft: pelo menos 2 contas de acesso de emergência.",
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "FIDO2",
+         "Padrão de autenticação com chave criptográfica (chave física ou passkey), resistente a phishing."
+        ],
+        [
+         "phishing",
+         "Golpe que engana a pessoa para entregar senha, código ou aprovar um login."
+        ],
+        [
+         "tenant",
+         "A instância do Entra ID da sua organização, com seus usuários, apps e políticas."
+        ],
+        [
+         "PIM",
+         "Privileged Identity Management: papéis de admin ativados só quando precisa (just-in-time), com aprovação e prazo."
+        ],
+        [
+         "compliant",
+         "Dispositivo que cumpre as regras (criptografia, antivírus, atualização)."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ]
+       ],
+       "group": "Papéis"
+      }
+     ]
+    },
+    {
+     "analogy": "Papéis do Entra são os cargos da administração do condomínio (síndico, porteiro-chefe). Azure RBAC são as chaves dos apartamentos e da garagem (recursos), em níveis: prédio, andar, apartamento."
+    },
+    {
+     "h": "Escolha o menor papel"
+    },
+    {
+     "table": [
+      [
+       "Tarefa",
+       "Papel adequado (não Global Admin)"
+      ],
+      [
+       "Resetar senha de usuários comuns",
+       "Helpdesk Administrator"
+      ],
+      [
+       "Criar usuários e grupos",
+       "User Administrator"
+      ],
+      [
+       "Criar/editar Conditional Access",
+       "Conditional Access Administrator"
+      ],
+      [
+       "Registrar e configurar apps",
+       "Application Administrator"
+      ],
+      [
+       "Ver alertas e configurar segurança",
+       "Security Administrator / Security Reader"
+      ],
+      [
+       "Atribuir papéis a outros",
+       "Privileged Role Administrator"
+      ]
+     ]
+    },
+    {
+     "h": "Contas break-glass"
+    },
+    {
+     "list": [
+      "2 contas cloud-only (sem sincronizar do AD), com senha longa no cofre e/ou chave FIDO2 guardada.",
+      "Excluídas de políticas de CA que poderiam trancar todo mundo (mas com MFA resistente a phishing e alerta a cada uso).",
+      "Testadas periodicamente; qualquer login gera alerta imediato."
+     ]
+    },
+    {
+     "red": [
+      "Um Global Admin sincronizado do AD: quem compromete o AD vira dono da nuvem também.",
+      "Apps/service principals com papéis privilegiados raramente são revisados."
+     ],
+     "blue": [
+      "Admins da nuvem como contas cloud-only (não sincronizadas).",
+      "PIM para todos os papéis privilegiados.",
+      "Revisar quem tem Owner/User Access Administrator no Azure."
+     ]
+    },
+    {
+     "tip": "Owner × Contributor: o Contributor faz tudo, MENOS conceder acesso a outros. Quem pode dar acesso: Owner e User Access Administrator."
+    }
+   ]
+  },
+  {
+   "title": "Conditional Access",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um diretor viaja e tenta abrir o e-mail de um hotel no exterior, num computador do hotel. A empresa quer impedir isso, mas permitir o acesso pelo celular corporativo.",
+      "ask": "Que política resolve?",
+      "answer": "Uma política de CA para o Exchange Online/Office 365: <b>exigir dispositivo compliant</b> (ou app aprovado no celular). O computador do hotel não é gerenciado, então é bloqueado; o celular corporativo, gerenciado pelo Intune, passa. Teste no <b>What If</b> e em report-only antes."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "What If (Conditional Access)",
+       "what": "Simula um login e mostra quais políticas de CA se aplicariam e qual seria o resultado.",
+       "simple": "Você responde 'quem, de onde, em qual app, com qual dispositivo' e ele diz 'bloqueado' ou 'liberado com MFA'.",
+       "analogy": "É ensaiar a cena antes da estreia.",
+       "problem": [
+        "Políticas novas trancam pessoas ou deixam brechas sem ninguém perceber.",
+        "Você prevê o efeito e ajusta antes de ativar."
+       ],
+       "does": [
+        "Informa usuário, app, IP/país, plataforma, risco, app cliente.",
+        "Mostra políticas aplicadas e não aplicadas (com o motivo)."
+       ],
+       "how": [
+        "Entra → Conditional Access → Policies → <b>What If</b>.",
+        "Preencha o cenário e clique em What If."
+       ],
+       "ex": "Antes de ativar 'bloquear fora do Brasil', o What If mostra que a break-glass também seria bloqueada: você corrige a exclusão.",
+       "vs": [
+        [
+         "Report-only",
+         "What If simula um cenário; report-only mostra o efeito nos logins reais sem bloquear."
+        ],
+        [
+         "Simulador do app",
+         "O 🕹️ Simulador de CA deste app ensina a mesma lógica de forma interativa."
+        ]
+       ],
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ],
+        [
+         "break-glass",
+         "Conta de emergência, excluída das políticas normais, usada só se todo o resto falhar."
+        ]
+       ],
+       "group": "Políticas"
+      },
+      {
+       "name": "Named locations",
+       "what": "Cadastro de IPs/países confiáveis ou bloqueados para usar como condição no Conditional Access.",
+       "simple": "Uma lista de 'lugares': o escritório (IPs), países onde a empresa atua, países bloqueados.",
+       "analogy": "É a lista de endereços conhecidos da portaria.",
+       "problem": [
+        "Sem locais definidos, não dá para dizer 'bloquear logins de fora do país' nem 'pedir menos MFA no escritório'.",
+        "Políticas usam esses locais como condição ou exclusão."
+       ],
+       "does": [
+        "Locais por faixa de IP (pode marcar como confiável).",
+        "Locais por país (por IP ou GPS no Authenticator).",
+        "Usados também pelo Identity Protection."
+       ],
+       "how": [
+        "Entra → Conditional Access → Named locations → + IP ranges / Countries."
+       ],
+       "ex": "Política: bloquear logins de países onde a empresa não opera, exceto break-glass.",
+       "vs": [
+        [
+         "Compliant device",
+         "Local é sinal fraco (VPN muda IP); dispositivo compliant é sinal mais forte."
+        ]
+       ],
+       "exam": "Local confiável não deveria dispensar MFA de admins.",
+       "terms": [
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "break-glass",
+         "Conta de emergência, excluída das políticas normais, usada só se todo o resto falhar."
+        ]
+       ],
+       "group": "Políticas"
+      }
+     ]
+    },
+    {
+     "analogy": "O Conditional Access é o porteiro com uma prancheta de regras: 'se é visitante, vindo de fora do país, querendo entrar na sala do cofre: barrar. Se é funcionário, no notebook da empresa: pode entrar mostrando o crachá (MFA)'."
+    },
+    {
+     "svg": "<svg viewBox=\"0 0 640 170\" role=\"img\" aria-label=\"Conditional Access: sinais (usuário, app, local, dispositivo, risco) entram na política, que decide bloquear, liberar ou liberar exigindo controles como MFA\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"sans-serif\" font-size=\"13\">\n<rect x=\"10\" y=\"20\" width=\"190\" height=\"130\" rx=\"12\" fill=\"#1f2937\" stroke=\"#79c0ff\"/><text x=\"105\" y=\"42\" fill=\"#79c0ff\" text-anchor=\"middle\" font-weight=\"bold\">SINAIS (SE...)</text>\n<text x=\"25\" y=\"65\" fill=\"#e6edf3\">usuário / grupo / papel</text><text x=\"25\" y=\"85\" fill=\"#e6edf3\">app de destino</text><text x=\"25\" y=\"105\" fill=\"#e6edf3\">local / IP / país</text><text x=\"25\" y=\"125\" fill=\"#e6edf3\">dispositivo · risco</text>\n<rect x=\"250\" y=\"55\" width=\"140\" height=\"60\" rx=\"12\" fill=\"#1f2937\" stroke=\"#a371f7\"/><text x=\"320\" y=\"90\" fill=\"#e6edf3\" text-anchor=\"middle\">Política de CA</text>\n<rect x=\"440\" y=\"20\" width=\"190\" height=\"130\" rx=\"12\" fill=\"#1f2937\" stroke=\"#3fb950\"/><text x=\"535\" y=\"42\" fill=\"#3fb950\" text-anchor=\"middle\" font-weight=\"bold\">DECISÃO (ENTÃO...)</text>\n<text x=\"455\" y=\"65\" fill=\"#f85149\">Bloquear</text><text x=\"455\" y=\"85\" fill=\"#e6edf3\">Liberar exigindo:</text><text x=\"465\" y=\"105\" fill=\"#e6edf3\">MFA / força de MFA</text><text x=\"465\" y=\"125\" fill=\"#e6edf3\">dispositivo compliant</text>\n<g stroke=\"#e3b341\" stroke-width=\"2\"><path d=\"M200 85 L250 85\"/><path d=\"M390 85 L440 85\"/></g>\n</svg>"
+    },
+    {
+     "h": "Políticas base recomendadas"
+    },
+    {
+     "table": [
+      [
+       "Política",
+       "Atribuição",
+       "Controle"
+      ],
+      [
+       "Bloquear autenticação legada",
+       "Todos; apps clientes 'Exchange ActiveSync' e 'Outros clientes'",
+       "Bloquear"
+      ],
+      [
+       "MFA para todos",
+       "Todos os usuários (exceto break-glass)",
+       "Exigir MFA"
+      ],
+      [
+       "MFA resistente a phishing para admins",
+       "Papéis de administrador",
+       "Authentication strength: phishing-resistant"
+      ],
+      [
+       "Proteger o registro de MFA",
+       "Ação: registrar informações de segurança",
+       "Exigir local confiável ou TAP/MFA"
+      ],
+      [
+       "Risco de entrada médio/alto",
+       "Todos",
+       "Exigir MFA (P2)"
+      ],
+      [
+       "Risco de usuário alto",
+       "Todos",
+       "Exigir troca segura de senha (P2)"
+      ],
+      [
+       "Dispositivo compliant para dados sensíveis",
+       "Apps críticos",
+       "Exigir dispositivo compliant/híbrido"
+      ],
+      [
+       "Bloquear device code flow",
+       "Todos (exceto quem precisa)",
+       "Bloquear (condição authentication flows)"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Autenticação legada (IMAP, POP, SMTP AUTH básico) não suporta MFA: era a porta favorita para spray.",
+      "Exclusões amplas ('todos exceto o grupo TI') viram o alvo: o atacante procura quem está excluído."
+     ],
+     "blue": [
+      "Exclusões mínimas e revisadas; report-only antes de ativar.",
+      "Monitorar mudanças em políticas de CA (audit log).",
+      "Usar o What If para testar cenários."
+     ]
+    },
+    {
+     "tip": "CA é avaliado após a primeira etapa de autenticação. Se várias políticas se aplicam, todas valem: um 'Block' em qualquer uma vence."
+    },
+    {
+     "warn": "Nunca ative uma política 'bloquear tudo' sem excluir as contas break-glass: você pode se trancar para fora do tenant."
+    }
+   ]
+  },
+  {
+   "title": "Identity Protection e riscos",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A senha da Ana aparece num pacote de credenciais vazadas. Ela usava a mesma senha num site de receitas.",
+      "ask": "Como o Entra pode reagir sozinho?",
+      "answer": "O Identity Protection marca <b>risco de usuário alto</b> ('leaked credentials'). Uma política de CA de risco de usuário exige que ela faça MFA e troque a senha com segurança no próximo login, o que zera o risco."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Entra ID Protection",
+       "what": "Detecta riscos de login e de usuário e permite automatizar respostas via Conditional Access.",
+       "simple": "O 'antifraude' do login: percebe quando algo parece ataque e reage.",
+       "analogy": "É o banco que percebe a compra estranha e bloqueia antes de você notar.",
+       "problem": [
+        "Senhas vazadas e logins de IPs maliciosos passam como logins normais.",
+        "Risco calculado em tempo real e em análise posterior, com respostas automáticas."
+       ],
+       "does": [
+        "Relatórios: risky users, risky sign-ins, risk detections.",
+        "Políticas de risco no Conditional Access (recomendado).",
+        "Exporta para Sentinel/SIEM."
+       ],
+       "how": [
+        "Licença P2 para quem será protegido.",
+        "Crie políticas de CA com condição 'User risk' e 'Sign-in risk'.",
+        "Habilite o registro de MFA antes para os usuários conseguirem se remediar."
+       ],
+       "ex": "Login vindo de um IP do Tor às 3h: risco alto, MFA exigido; o atacante, sem o segundo fator, para ali.",
+       "vs": [
+        [
+         "Defender for Identity",
+         "MDI protege o AD local; ID Protection protege logins no Entra."
+        ]
+       ],
+       "exam": "Risco de usuário = conta comprometida; risco de entrada = login suspeito.",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "SIEM",
+         "Sistema que centraliza logs para detectar e investigar ataques (ex.: Microsoft Sentinel, Splunk)."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ]
+       ],
+       "group": "Risco"
+      }
+     ]
+    },
+    {
+     "analogy": "É o sistema antifraude do cartão de crédito: compra num país estranho às 3h = 'confirme por SMS' (risco de entrada). Cartão clonado encontrado à venda = 'bloquear e trocar o cartão' (risco de usuário)."
+    },
+    {
+     "table": [
+      [
+       "Tipo",
+       "Exemplos de detecção",
+       "Resposta típica"
+      ],
+      [
+       "Sign-in risk",
+       "Anonymous IP, atypical travel, malicious IP, password spray, anomalous token, unfamiliar sign-in properties",
+       "Exigir MFA (médio/alto)"
+      ],
+      [
+       "User risk",
+       "Leaked credentials, Microsoft Entra threat intelligence, possible attempt to access PRT",
+       "Exigir troca segura de senha (alto) ou bloquear"
+      ]
+     ]
+    },
+    {
+     "red": "Atacantes usam proxies residenciais no mesmo país da vítima para parecer 'normais' e evitar detecção por localização.",
+     "blue": "Combine risco com dispositivo compliant e MFA resistente a phishing; risco sozinho não pega tudo."
+    },
+    {
+     "tip": "Credenciais vazadas = risco de USUÁRIO. Viagem impossível/atípica = risco de ENTRADA."
+    }
+   ]
+  },
+  {
+   "title": "Apps, service principals e managed identities",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma Azure Function precisa ler segredos do Key Vault. O desenvolvedor colocou o client secret de um app registration no arquivo de configuração.",
+      "ask": "Qual a alternativa segura?",
+      "answer": "Ativar a <b>managed identity</b> da Function e dar a ela só o papel necessário no Key Vault (ex.: Key Vault Secrets User). Sem segredo para vazar ou renovar."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Managed identities (Azure)",
+       "what": "Identidades automáticas para recursos do Azure acessarem outros serviços sem credenciais no código.",
+       "simple": "O recurso do Azure 'tem um login próprio' que o Azure cuida sozinho.",
+       "analogy": "É o crachá automático do robô: emitido e recolhido pelo prédio.",
+       "problem": [
+        "Segredos de app em arquivos de configuração vazam e expiram, derrubando o sistema.",
+        "O código pede um token ao endpoint local do Azure e usa com o serviço de destino."
+       ],
+       "does": [
+        "System-assigned: ligada ao ciclo de vida do recurso.",
+        "User-assigned: recurso independente, pode ser usada por vários.",
+        "Recebe papéis via Azure RBAC (ex.: Storage Blob Data Reader)."
+       ],
+       "how": [
+        "No recurso (VM, Function): Identity → System assigned → On.",
+        "No destino: Access control (IAM) → atribuir papel à identidade."
+       ],
+       "ex": "A VM de relatórios lê um container de storage com a managed identity dela; não existe chave de acesso no servidor.",
+       "vs": [
+        [
+         "gMSA",
+         "É o equivalente on-premises para serviços Windows."
+        ],
+        [
+         "IAM role da AWS para EC2",
+         "É o equivalente na AWS: o recurso assume uma role sem chave no código."
+        ]
+       ],
+       "code": "# Dentro do código (SDK) a credencial é obtida sozinha:\n# DefaultAzureCredential() → usa a managed identity quando roda no Azure",
+       "exam": "Sem credencial no código no Azure = managed identity.",
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ],
+        [
+         "RBAC",
+         "Role-Based Access Control: acesso dado por papel/cargo (ex.: 'Financeiro')."
+        ],
+        [
+         "managed identity",
+         "Identidade gerenciada pelo Azure para um recurso (VM, Function); sem senha para guardar."
+        ]
+       ],
+       "group": "Identidades de workload"
+      },
+      {
+       "name": "Workload identity federation",
+       "what": "Permite que um workload externo (GitHub Actions, AWS, Kubernetes) troque o token do próprio provedor por um token do Entra, sem segredo.",
+       "simple": "O GitHub prova 'sou o pipeline do repositório X' e o Entra aceita, sem ninguém guardar senha.",
+       "analogy": "É o convênio entre empresas: o crachá de uma é aceito na outra para uma porta específica.",
+       "problem": [
+        "Pipelines guardam client secrets do Azure como 'secrets' do repositório; se vazarem, dão acesso à nuvem.",
+        "Confiança baseada em claims (repositório, branch, ambiente) e tokens de curta duração."
+       ],
+       "does": [
+        "Federated credential no app registration ou user-assigned managed identity.",
+        "Condição exata: issuer + subject (ex.: repo:empresa/app:environment:prod)."
+       ],
+       "how": [
+        "App registration → Certificates & secrets → Federated credentials → GitHub Actions.",
+        "No workflow, use azure/login com OIDC."
+       ],
+       "ex": "Só o branch main do repositório 'infra' consegue fazer deploy em produção, sem segredo armazenado.",
+       "vs": [
+        [
+         "Client secret no pipeline",
+         "Segredo fixo que pode vazar; a federação não tem segredo."
+        ],
+        [
+         "AWS: OIDC provider para GitHub",
+         "A AWS tem o mesmo conceito (IAM OIDC identity provider + role)."
+        ]
+       ],
+       "terms": [
+        [
+         "OIDC",
+         "OpenID Connect: camada de AUTENTICAÇÃO em cima do OAuth 2.0; adiciona o ID token."
+        ],
+        [
+         "managed identity",
+         "Identidade gerenciada pelo Azure para um recurso (VM, Function); sem senha para guardar."
+        ]
+       ],
+       "group": "Identidades de workload"
+      }
+     ]
+    },
+    {
+     "analogy": "Managed identity é o crachá que o prédio dá automaticamente ao robô de limpeza: ninguém precisa anotar senha em lugar nenhum, e o crachá some quando o robô é desligado."
+    },
+    {
+     "table": [
+      [
+       "Credencial do app",
+       "Risco",
+       "Recomendação"
+      ],
+      [
+       "Client secret",
+       "Vaza em código/config; geralmente longa validade",
+       "Evitar; se usar, validade curta e cofre"
+      ],
+      [
+       "Certificado",
+       "Chave privada precisa de proteção",
+       "Bom para apps fora do Azure"
+      ],
+      [
+       "Managed identity",
+       "Sem segredo exposto",
+       "Melhor opção para recursos no Azure"
+      ],
+      [
+       "Workload identity federation",
+       "Sem segredo; confia em token de outro IdP (GitHub, AWS, Kubernetes)",
+       "Melhor opção para CI/CD"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Atacante que vira dono de um app com permissão application alta adiciona um segredo novo ao app e passa a agir como ele, persistindo mesmo após resetarem senhas de usuários.",
+      "Client secrets esquecidos em repositórios públicos."
+     ],
+     "blue": [
+      "Inventário de service principals com permissões altas e de quem são os donos.",
+      "Alertas em 'Add service principal credentials' e em consentimentos de permissões altas.",
+      "Preferir managed identity e federação."
+     ]
+    },
+    {
+     "tip": "'Recurso do Azure acessar outro recurso sem guardar credencial' = managed identity. 'Pipeline do GitHub acessar o Azure sem segredo' = workload identity federation."
+    }
+   ]
+  },
+  {
+   "title": "Logs e monitoramento",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um usuário reclama: 'aparece que não tenho permissão para acessar' só quando está em casa.",
+      "ask": "Onde e o que olhar?",
+      "answer": "No <b>sign-in log</b> desse usuário: o erro deve ser <b>53003</b> e a aba Conditional Access mostra qual política bloqueou (ex.: exige dispositivo compliant e o notebook pessoal não é). A solução é usar o dispositivo corporativo ou ajustar a política conscientemente."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Diagnostic settings + Microsoft Sentinel",
+       "what": "Envio contínuo dos logs do Entra para um workspace Log Analytics, analisado pelo Sentinel (SIEM).",
+       "simple": "Guardar os logs por muito mais tempo e procurar ataques com consultas e regras automáticas.",
+       "analogy": "É gravar as câmeras num servidor central, em vez de o gravador apagar tudo em 7 dias.",
+       "problem": [
+        "Logs somem em 7–30 dias e não dá para correlacionar com outros sistemas.",
+        "Retenção longa, regras de detecção (analytics), playbooks de resposta."
+       ],
+       "does": [
+        "Entra → Monitoring → Diagnostic settings → escolher categorias (SignInLogs, AuditLogs, RiskyUsers...).",
+        "Destino: Log Analytics (Sentinel), storage, Event Hub (para outro SIEM)."
+       ],
+       "how": [
+        "Crie o workspace, habilite o Sentinel e o conector Microsoft Entra ID.",
+        "Ative as regras de analytics de identidade."
+       ],
+       "ex": "Regra do Sentinel: 'mais de 20 contas com 50126 do mesmo IP em 1h' abre incidente automaticamente.",
+       "vs": [
+        [
+         "Portal de logs do Entra",
+         "Bom para consultas rápidas; sem retenção longa nem correlação."
+        ]
+       ],
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ],
+        [
+         "SIEM",
+         "Sistema que centraliza logs para detectar e investigar ataques (ex.: Microsoft Sentinel, Splunk)."
+        ]
+       ],
+       "group": "Monitoramento"
+      }
+     ]
+    },
+    {
+     "analogy": "Sign-in logs são o livro de entrada da portaria (quem tentou entrar, quando, por onde, e se conseguiu). Audit logs são o livro de ocorrências da administração (quem mudou as regras)."
+    },
+    {
+     "code": "// KQL: possíveis sprays (muitas contas, mesma origem, falha 50126)\nSigninLogs\n| where TimeGenerated > ago(1h) and ResultType == \"50126\"\n| summarize Contas = dcount(UserPrincipalName) by IPAddress\n| where Contas > 20\n| order by Contas desc"
+    },
+    {
+     "red": "Atacantes com acesso de admin tentam desativar ou desviar os diagnostic settings para ficar invisíveis.",
+     "blue": "Alerta em mudanças de diagnostic settings e de políticas de CA; retenção longa no SIEM."
+    },
+    {
+     "tip": "53003 = Conditional Access bloqueou. 50126 = senha errada. 500121 = falha/negação de MFA (pode ser MFA fatigue sendo negado)."
+    }
+   ]
+  },
+  {
+   "title": "External ID: convidados e clientes",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma consultoria terminou o projeto há 1 ano, mas os 14 convidados dela ainda acessam o site do projeto no SharePoint.",
+      "ask": "Como evitar isso de forma contínua?",
+      "answer": "<b>Access reviews</b> recorrentes para convidados (o dono do projeto confirma ou remove) e, no entitlement management, pacotes de acesso com <b>data de expiração</b>. Convidados sem uso podem ser bloqueados e removidos automaticamente."
+     }
+    },
+    {
+     "analogy": "Convidado B2B é o crachá de visitante emitido mostrando o documento da empresa dele: você não cria senha para ele, confia no RG emitido lá."
+    },
+    {
+     "table": [
+      [
+       "Cenário",
+       "Recurso"
+      ],
+      [
+       "Consultor externo acessa o SharePoint de um projeto",
+       "B2B collaboration (convidado)"
+      ],
+      [
+       "Canal do Teams com outra empresa",
+       "B2B direct connect"
+      ],
+      [
+       "Clientes se cadastram no seu app",
+       "External ID para clientes (CIAM)"
+      ],
+      [
+       "Confiar no MFA do parceiro para não pedir de novo",
+       "Cross-tenant access settings (inbound trust)"
+      ]
+     ]
+    },
+    {
+     "red": "Convidados esquecidos com acesso a pastas sensíveis anos depois do fim do projeto.",
+     "blue": "Access reviews trimestrais para convidados, expiração automática e restrição de convite a quem precisa."
+    },
+    {
+     "tip": "Convidado B2B usa a identidade de origem; quando a empresa dele desativa a conta, ele não consegue mais autenticar, mas o objeto convidado continua no seu tenant até ser removido."
+    }
+   ]
+  }
+ ]
+}

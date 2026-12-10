@@ -1,0 +1,370 @@
+{
+ "level": "Módulo 7",
+ "name": "7 · Identidade híbrida",
+ "description": "Sincronização, PHS/PTA/federação, dispositivos e segurança da ponte AD ↔ nuvem.",
+ "flashcards": [
+  {
+   "id": "hib-fc-1",
+   "topic": "PHS, PTA ou federação",
+   "front": "Password Hash Synchronization (PHS)",
+   "back": "Sincroniza um hash derivado da senha do AD para o Entra ID validar o login na nuvem."
+  },
+  {
+   "id": "hib-fc-2",
+   "topic": "PHS, PTA ou federação",
+   "front": "Staged rollout",
+   "back": "Move grupos de usuários da federação/PTA para autenticação na nuvem (PHS) aos poucos."
+  },
+  {
+   "id": "hib-fc-3",
+   "topic": "Entra Connect Sync × Cloud Sync",
+   "front": "Microsoft Entra Connect Sync",
+   "back": "Ferramenta instalada localmente que sincroniza usuários, grupos e hashes do AD para o Entra ID."
+  },
+  {
+   "id": "hib-fc-4",
+   "topic": "Entra Connect Sync × Cloud Sync",
+   "front": "Microsoft Entra Cloud Sync",
+   "back": "Sincronização do AD para o Entra com agentes leves e configuração gerenciada na nuvem."
+  },
+  {
+   "id": "hib-fc-5",
+   "topic": "Dispositivos: joined, hybrid joined e registered",
+   "front": "dsregcmd /status",
+   "back": "Comando do Windows que mostra o estado de ingresso do dispositivo no Entra e no AD, e se há PRT."
+  },
+  {
+   "id": "hib-fc-6",
+   "topic": "Identidade híbrida: por que e quais peças",
+   "front": "Source of authority",
+   "back": "Onde o objeto é editado (AD para sincronizados)."
+  },
+  {
+   "id": "hib-fc-7",
+   "topic": "Identidade híbrida: por que e quais peças",
+   "front": "ms-DS-ConsistencyGuid",
+   "back": "Atributo usado como âncora entre AD e Entra."
+  },
+  {
+   "id": "hib-fc-8",
+   "topic": "PHS, PTA ou federação",
+   "front": "PHS × PTA × federação",
+   "back": "Entra valida × agentes validam no AD × servidor local emite token."
+  },
+  {
+   "id": "hib-fc-9",
+   "topic": "PHS, PTA ou federação",
+   "front": "Seamless SSO",
+   "back": "Login automático em máquinas do domínio na rede, via Kerberos (AZUREADSSOACC)."
+  },
+  {
+   "id": "hib-fc-10",
+   "topic": "Entra Connect Sync × Cloud Sync",
+   "front": "Ciclo de sync",
+   "back": "Delta a cada 30 min (Connect Sync); senha a cada ~2 min."
+  },
+  {
+   "id": "hib-fc-11",
+   "topic": "Dispositivos: joined, hybrid joined e registered",
+   "front": "Registered × joined × hybrid joined",
+   "back": "BYOD × corporativo só nuvem × corporativo AD + Entra."
+  },
+  {
+   "id": "hib-fc-12",
+   "topic": "Segurança do ambiente híbrido",
+   "front": "AZUREADSSOACC",
+   "back": "Conta de computador do Seamless SSO; troque a chave periodicamente."
+  }
+ ],
+ "questions": [
+  {
+   "id": "hib-q-1",
+   "topic": "Identidade híbrida: por que e quais peças",
+   "difficulty": "facil",
+   "question": "Num ambiente híbrido, onde se altera um usuário sincronizado do AD?",
+   "options": [
+    "No portal do Entra ID",
+    "No Microsoft 365 admin center",
+    "Em qualquer um, tanto faz",
+    "No AD local (fonte de autoridade)"
+   ],
+   "answer": 3,
+   "explanation": "Source of authority.",
+   "wrong": {
+    "No portal do Entra ID": "A sincronização sobrescreve.",
+    "No Microsoft 365 admin center": "Também é sobrescrito.",
+    "Em qualquer um, tanto faz": "A fonte é o AD."
+   }
+  },
+  {
+   "id": "hib-q-2",
+   "topic": "PHS, PTA ou federação",
+   "difficulty": "medio",
+   "question": "Qual método de autenticação híbrida mantém o login na nuvem funcionando se o datacenter local cair?",
+   "options": [
+    "Seamless SSO sozinho",
+    "Federação com AD FS",
+    "Pass-through Authentication",
+    "Password Hash Synchronization (PHS)"
+   ],
+   "answer": 3,
+   "explanation": "O Entra valida sozinho.",
+   "wrong": {
+    "Pass-through Authentication": "Depende dos agentes locais.",
+    "Federação com AD FS": "Depende do AD FS local.",
+    "Seamless SSO sozinho": "Não é método de validação de senha."
+   }
+  },
+  {
+   "id": "hib-q-3",
+   "topic": "PHS, PTA ou federação",
+   "difficulty": "medio",
+   "question": "O que o PHS envia para o Entra ID?",
+   "options": [
+    "O NT hash original",
+    "Nada, só o nome do usuário",
+    "Um hash derivado do hash da senha (com salt e iterações)",
+    "A senha em texto claro"
+   ],
+   "answer": 2,
+   "explanation": "Hash do hash, com salt e PBKDF2.",
+   "wrong": {
+    "A senha em texto claro": "Nunca.",
+    "O NT hash original": "É derivado, não o original.",
+    "Nada, só o nome do usuário": "Envia o hash derivado."
+   }
+  },
+  {
+   "id": "hib-q-4",
+   "topic": "PHS, PTA ou federação",
+   "difficulty": "medio",
+   "question": "Qual recurso do Identity Protection depende do PHS estar habilitado?",
+   "options": [
+    "Conditional Access",
+    "Grupos dinâmicos",
+    "Detecção de credenciais vazadas (leaked credentials)",
+    "Administrative units"
+   ],
+   "answer": 2,
+   "explanation": "A comparação usa os hashes sincronizados.",
+   "wrong": {
+    "Conditional Access": "Independe de PHS.",
+    "Grupos dinâmicos": "Independe.",
+    "Administrative units": "Independe."
+   }
+  },
+  {
+   "id": "hib-q-5",
+   "topic": "PHS, PTA ou federação",
+   "difficulty": "medio",
+   "question": "Como migrar gradualmente usuários do AD FS para a autenticação na nuvem?",
+   "options": [
+    "Desligar o AD FS numa sexta à noite",
+    "Recriar todos os usuários na nuvem",
+    "Staged rollout por grupos",
+    "Usar SCIM"
+   ],
+   "answer": 2,
+   "explanation": "Piloto, validação, ampliação.",
+   "wrong": {
+    "Desligar o AD FS numa sexta à noite": "Arriscado demais.",
+    "Recriar todos os usuários na nuvem": "Desnecessário.",
+    "Usar SCIM": "SCIM é provisionamento em apps."
+   }
+  },
+  {
+   "id": "hib-q-6",
+   "topic": "PHS, PTA ou federação",
+   "difficulty": "dificil",
+   "question": "Por que a federação com AD FS aumenta a superfície de ataque?",
+   "options": [
+    "Adiciona servidores Tier 0 cuja chave de assinatura permite forjar tokens (Golden SAML)",
+    "Porque não usa certificados",
+    "Porque impede o uso de MFA",
+    "Porque não funciona com Microsoft 365"
+   ],
+   "answer": 0,
+   "explanation": "Mais componentes críticos expostos.",
+   "wrong": {
+    "Porque impede o uso de MFA": "Não impede.",
+    "Porque não usa certificados": "Usa, e esse é o ponto sensível.",
+    "Porque não funciona com Microsoft 365": "Funciona."
+   }
+  },
+  {
+   "id": "hib-q-7",
+   "topic": "Entra Connect Sync × Cloud Sync",
+   "difficulty": "facil",
+   "question": "Qual comando força um ciclo de sincronização delta no Entra Connect Sync?",
+   "options": [
+    "gpupdate /force",
+    "Start-ADSyncSyncCycle -PolicyType Delta",
+    "dsregcmd /status",
+    "repadmin /syncall"
+   ],
+   "answer": 1,
+   "explanation": "Útil após uma mudança urgente no AD.",
+   "wrong": {
+    "gpupdate /force": "Aplica GPOs.",
+    "repadmin /syncall": "Replica entre DCs.",
+    "dsregcmd /status": "Mostra o estado do dispositivo."
+   }
+  },
+  {
+   "id": "hib-q-8",
+   "topic": "Entra Connect Sync × Cloud Sync",
+   "difficulty": "medio",
+   "question": "Qual a vantagem do Cloud Sync sobre o Connect Sync?",
+   "options": [
+    "Agentes leves, alta disponibilidade com vários agentes e suporte a florestas desconectadas",
+    "Substitui o AD",
+    "Não precisa de nenhum componente local",
+    "Mais regras de sincronização customizáveis"
+   ],
+   "answer": 0,
+   "explanation": "Motor na nuvem.",
+   "wrong": {
+    "Mais regras de sincronização customizáveis": "Isso é vantagem do Connect Sync.",
+    "Não precisa de nenhum componente local": "Precisa de agentes.",
+    "Substitui o AD": "Não substitui."
+   }
+  },
+  {
+   "id": "hib-q-9",
+   "topic": "Entra Connect Sync × Cloud Sync",
+   "difficulty": "medio",
+   "question": "Para que serve o staging mode do Entra Connect Sync?",
+   "options": [
+    "Testar senhas",
+    "Desativar a sincronização",
+    "Sincronizar duas vezes mais rápido",
+    "Ter um segundo servidor pronto para assumir, sem exportar mudanças"
+   ],
+   "answer": 3,
+   "explanation": "Contingência e testes de configuração.",
+   "wrong": {
+    "Sincronizar duas vezes mais rápido": "Não acelera.",
+    "Testar senhas": "Não é a função.",
+    "Desativar a sincronização": "Mantém o servidor sincronizando dados internamente."
+   }
+  },
+  {
+   "id": "hib-q-10",
+   "topic": "Dispositivos: joined, hybrid joined e registered",
+   "difficulty": "facil",
+   "question": "Um notebook corporativo sem AD local, ingressado direto na nuvem, é:",
+   "options": [
+    "Microsoft Entra joined",
+    "Hybrid joined",
+    "Workgroup",
+    "Entra registered"
+   ],
+   "answer": 0,
+   "explanation": "Login com conta Entra.",
+   "wrong": {
+    "Entra registered": "Registered é para dispositivos pessoais.",
+    "Hybrid joined": "Exige AD local.",
+    "Workgroup": "Não ingressado."
+   }
+  },
+  {
+   "id": "hib-q-11",
+   "topic": "Dispositivos: joined, hybrid joined e registered",
+   "difficulty": "medio",
+   "question": "Qual token emitido ao dispositivo ingressado dá SSO para apps do Entra?",
+   "options": [
+    "NT hash",
+    "TGT",
+    "SAML assertion",
+    "PRT (Primary Refresh Token)"
+   ],
+   "answer": 3,
+   "explanation": "Protegido pelo TPM.",
+   "wrong": {
+    "TGT": "É do Kerberos do AD.",
+    "SAML assertion": "É de federação SAML.",
+    "NT hash": "É hash de senha."
+   }
+  },
+  {
+   "id": "hib-q-12",
+   "topic": "Dispositivos: joined, hybrid joined e registered",
+   "difficulty": "medio",
+   "question": "Qual comando mostra se o computador está Entra joined/hybrid joined e se tem PRT?",
+   "options": [
+    "klist",
+    "dsregcmd /status",
+    "whoami /groups",
+    "ipconfig /all"
+   ],
+   "answer": 1,
+   "explanation": "Diagnóstico de ingresso.",
+   "wrong": {
+    "whoami /groups": "Mostra grupos do token de logon.",
+    "klist": "Tickets Kerberos.",
+    "ipconfig /all": "Rede."
+   }
+  },
+  {
+   "id": "hib-q-13",
+   "topic": "Segurança do ambiente híbrido",
+   "difficulty": "medio",
+   "question": "Qual prática evita que o comprometimento do AD dê controle do tenant?",
+   "options": [
+    "Usar a mesma senha no AD e na nuvem",
+    "Desativar o MFA dos admins",
+    "Sincronizar todos os Domain Admins",
+    "Administradores da nuvem como contas cloud-only (não sincronizadas), com PIM e MFA forte"
+   ],
+   "answer": 3,
+   "explanation": "Separa os planos de controle.",
+   "wrong": {
+    "Sincronizar todos os Domain Admins": "Aumenta o risco.",
+    "Usar a mesma senha no AD e na nuvem": "Facilita o ataque.",
+    "Desativar o MFA dos admins": "Piora."
+   }
+  },
+  {
+   "id": "hib-q-14",
+   "topic": "Segurança do ambiente híbrido",
+   "difficulty": "dificil",
+   "question": "Quais componentes híbridos devem ser tratados como Tier 0?",
+   "options": [
+    "Agentes PTA",
+    "Servidor do Entra Connect",
+    "Estações dos usuários",
+    "Servidor de impressão",
+    "Servidores AD FS"
+   ],
+   "answer": [
+    1,
+    4,
+    0
+   ],
+   "explanation": "Todos tocam credenciais ou emitem tokens.",
+   "wrong": {
+    "Estações dos usuários": "Tier 2.",
+    "Servidor de impressão": "Tier 1 (no máximo)."
+   }
+  },
+  {
+   "id": "hib-q-15",
+   "topic": "Segurança do ambiente híbrido",
+   "difficulty": "medio",
+   "question": "Por que filtrar a sincronização para não levar contas Tier 0 do AD ao Entra?",
+   "options": [
+    "Porque quebra o Kerberos",
+    "Reduz a superfície: credenciais privilegiadas do AD não ficam expostas a ataques na nuvem",
+    "Para economizar licenças apenas",
+    "Porque o Entra não aceita contas admin"
+   ],
+   "answer": 1,
+   "explanation": "Menos caminhos entre os mundos.",
+   "wrong": {
+    "Porque o Entra não aceita contas admin": "Aceita.",
+    "Para economizar licenças apenas": "Não é o motivo principal.",
+    "Porque quebra o Kerberos": "Não quebra."
+   }
+  }
+ ]
+}

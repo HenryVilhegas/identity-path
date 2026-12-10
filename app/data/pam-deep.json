@@ -1,0 +1,534 @@
+{
+ "level": "Módulo 9",
+ "sections": [
+  {
+   "title": "PAM: proteger contas privilegiadas",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um auditor pede: 'mostre quem usou a conta de administrador do banco de dados no último trimestre e o que fez'. Hoje 6 pessoas sabem a mesma senha.",
+      "ask": "O que falta e como resolver?",
+      "answer": "Falta <b>rastreabilidade</b>: com senha compartilhada, não dá para saber quem foi. Um <b>PAM</b> guarda a senha no cofre, libera por pessoa com justificativa, grava a sessão e troca a senha após o uso. O relatório para o auditor sai do próprio PAM."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "CyberArk / BeyondTrust / Delinea (PAM corporativo)",
+       "what": "Plataformas de mercado que guardam, rotacionam e controlam o uso de credenciais privilegiadas, com gravação de sessão.",
+       "simple": "Um 'cofre inteligente' que empresta a senha de admin só para quem pode, pelo tempo certo, e grava tudo.",
+       "analogy": "É o guarda-chaves do banco com livro de registro e câmera.",
+       "problem": [
+        "Senhas de admin compartilhadas em planilha, sem saber quem usou nem o que fez.",
+        "Acesso por pessoa, com aprovação, sessão gravada e senha trocada depois."
+       ],
+       "does": [
+        "Cofre de credenciais com rotação automática.",
+        "Proxy de sessão (RDP/SSH) sem revelar a senha ao usuário.",
+        "Fluxos de aprovação e integração com ITSM (chamados).",
+        "Descoberta de contas privilegiadas."
+       ],
+       "how": [
+        "Inventarie contas privilegiadas.",
+        "Cadastre no cofre e ative rotação.",
+        "Obrigue o acesso a servidores críticos pelo proxy do PAM."
+       ],
+       "ex": "O DBA pede acesso ao banco de produção vinculado ao chamado CHG-1023; o gestor aprova; a sessão é gravada; a senha é trocada no fim.",
+       "vs": [
+        [
+         "Entra PIM",
+         "PIM controla papéis no Entra/Azure (JIT); PAMs corporativos também cuidam de servidores, bancos e equipamentos de rede."
+        ],
+        [
+         "Gerenciador de senhas pessoal",
+         "Guarda senhas, mas não aprova, grava sessão nem rotaciona."
+        ]
+       ],
+       "exam": "Senha compartilhada sem rastreabilidade → PAM com cofre, aprovação e gravação.",
+       "terms": [
+        [
+         "PAM",
+         "Privileged Access Management: proteger, controlar e monitorar contas e acessos privilegiados."
+        ]
+       ],
+       "group": "Ferramentas PAM"
+      }
+     ]
+    },
+    {
+     "analogy": "O PAM é o cofre do banco com controle de chaves: o gerente pede a chave, justifica, alguém aprova, a câmera grava o que ele fez lá dentro, e a combinação muda depois que ele sai."
+    },
+    {
+     "h": "Funções de um PAM"
+    },
+    {
+     "table": [
+      [
+       "Função",
+       "O que resolve"
+      ],
+      [
+       "Descoberta",
+       "Achar contas privilegiadas esquecidas (admins locais, contas de serviço)"
+      ],
+      [
+       "Cofre (vaulting)",
+       "Ninguém sabe a senha de verdade; ela fica guardada e é injetada na sessão"
+      ],
+      [
+       "Rotação",
+       "Senha muda após cada uso ou periodicamente"
+      ],
+      [
+       "JIT / aprovação",
+       "Acesso só quando precisa, com justificativa"
+      ],
+      [
+       "Gravação de sessão",
+       "Evidência do que foi feito (RDP/SSH gravados)"
+      ],
+      [
+       "Análise de comportamento",
+       "Alerta em comandos ou horários anômalos"
+      ]
+     ]
+    },
+    {
+     "red": "O próprio PAM vira alvo nº 1: quem controla o cofre tem todas as chaves. Ele precisa ser Tier 0 com MFA forte.",
+     "blue": "Comece pelas contas de maior impacto (Tier 0, cloud admins), depois servidores e contas de serviço."
+    },
+    {
+     "tip": "'Zero standing privilege' e 'just-in-time' = o admin não tem o poder o tempo todo; ele ativa quando precisa."
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Entra PIM",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Às 3h, a conta de um Global Administrator é comprometida por phishing com roubo de sessão.",
+      "ask": "Qual a diferença entre o papel ser permanente ou elegível no PIM?",
+      "answer": "Permanente: o atacante já tem Global Admin. Elegível: ele precisaria <b>ativar</b> o papel, o que exige MFA de novo (idealmente resistente a phishing via authentication context), justificativa e talvez aprovação, e dispara alerta. A janela de ataque cai drasticamente."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Entra Privileged Identity Management (PIM)",
+       "what": "Gerencia papéis privilegiados com ativação just-in-time, aprovação e auditoria.",
+       "simple": "O admin não é admin o tempo todo: ele ativa o poder por algumas horas quando precisa.",
+       "analogy": "É pegar a chave do cofre no balcão, assinar o livro e devolver no fim do turno.",
+       "problem": [
+        "Dezenas de Global Admins permanentes: cada phishing é uma catástrofe.",
+        "Poder só durante a ativação, com MFA, justificativa, aprovação e registro."
+       ],
+       "does": [
+        "Papéis do Entra, papéis do Azure (recursos) e grupos (PIM for Groups).",
+        "Configurações por papel: duração, MFA/authentication context, aprovação, notificação.",
+        "Access reviews integradas e alertas."
+       ],
+       "how": [
+        "Entra → Identity governance → Privileged Identity Management.",
+        "Roles → Settings do papel: defina duração, MFA, aprovação.",
+        "Assignments: troque atribuições ativas por elegíveis.",
+        "O admin ativa em My roles → Activate."
+       ],
+       "ex": "O analista ativa 'User Administrator' por 2 horas informando o chamado INC-4521; a ativação aparece no log e expira sozinha.",
+       "vs": [
+        [
+         "PAM corporativo (CyberArk etc.)",
+         "PIM é focado em papéis Microsoft; PAMs cobrem servidores, bancos e rede."
+        ],
+        [
+         "AWS: acesso temporário",
+         "Na AWS, o equivalente usa Identity Center com aprovação temporária (TEAM) ou ferramentas de terceiros."
+        ]
+       ],
+       "exam": "JIT para Global Admin = PIM com atribuição elegível.",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "PIM",
+         "Privileged Identity Management: papéis de admin ativados só quando precisa (just-in-time), com aprovação e prazo."
+        ]
+       ],
+       "group": "Just-in-time"
+      }
+     ]
+    },
+    {
+     "analogy": "Atribuição elegível é ter o direito de pedir a chave do cofre; ativação é pegar a chave por algumas horas, depois de justificar e alguém aprovar."
+    },
+    {
+     "table": [
+      [
+       "",
+       "Permanente (ativo)",
+       "Elegível com PIM"
+      ],
+      [
+       "Poder disponível",
+       "24h por dia",
+       "Só durante a ativação"
+      ],
+      [
+       "Phishing do admin às 3h",
+       "Atacante já é Global Admin",
+       "Atacante precisa ativar (MFA, aprovação, alerta)"
+      ],
+      [
+       "Auditoria",
+       "Difícil saber quando usou",
+       "Registro de cada ativação e justificativa"
+      ]
+     ]
+    },
+    {
+     "red": "Atribuições permanentes 'temporárias' que viram eternas; papéis atribuídos direto, fora do PIM.",
+     "blue": "Todos os papéis privilegiados elegíveis (exceto break-glass), aprovação para Global Admin e Privileged Role Admin, alertas do PIM ligados."
+    },
+    {
+     "tip": "PIM = just-in-time + time-bound + aprovação + auditoria para papéis privilegiados. Licença: Entra ID P2 (ou ID Governance)."
+    }
+   ]
+  },
+  {
+   "title": "IGA: governança do ciclo de vida",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Para cada novo projeto, a TI recebe 15 chamados: um para o Teams, outro para o SharePoint, outro para o app de BI... e nunca remove nada no fim do projeto.",
+      "ask": "Como o IGA resolveria?",
+      "answer": "Um <b>access package</b> 'Projeto X' com todos os recursos, solicitado pelo portal My Access, aprovado pelo líder do projeto e com <b>expiração</b> na data de fim. Renovação exige nova aprovação; sem ela, os acessos saem sozinhos."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Entitlement management (access packages)",
+       "what": "Agrupa acessos em pacotes que as pessoas solicitam, com aprovação, expiração e revisão.",
+       "simple": "Um 'combo' de acessos que a pessoa pede de uma vez e que expira sozinho.",
+       "analogy": "É o kit de boas-vindas do projeto, devolvido no fim do contrato.",
+       "problem": [
+        "Dezenas de chamados por pessoa e acessos que nunca são removidos.",
+        "Um pedido, uma aprovação, prazo de validade e remoção automática."
+       ],
+       "does": [
+        "Catálogos (conjuntos de recursos) com donos delegados.",
+        "Políticas: quem pode pedir (internos/externos), aprovação em estágios, expiração, revisões.",
+        "Portal do usuário: myaccess.microsoft.com."
+       ],
+       "how": [
+        "Identity governance → Entitlement management → Catalogs → crie e adicione recursos.",
+        "Access packages → New: recursos, política de solicitação, aprovação, ciclo de vida."
+       ],
+       "ex": "Consultores externos pedem o pacote 'Auditoria 2026', o sócio aprova e o acesso expira em 90 dias.",
+       "vs": [
+        [
+         "Grupo dinâmico",
+         "Grupo dinâmico dá acesso por atributo, sem pedido; access package é por solicitação e aprovação."
+        ]
+       ],
+       "terms": [],
+       "group": "Governança"
+      },
+      {
+       "name": "Lifecycle workflows",
+       "what": "Automatiza tarefas de entrada, mudança e saída a partir dos atributos do usuário (ex.: data de admissão).",
+       "simple": "Coisas que acontecem sozinhas no primeiro e no último dia da pessoa.",
+       "analogy": "É o checklist do RH executado por um robô no dia certo.",
+       "problem": [
+        "Contas criadas sem TAP, sem grupos certos; desligamentos feitos dias depois.",
+        "No dia D: gerar TAP, enviar e-mail ao gestor, adicionar a grupos; na saída: desativar, remover de grupos e licenças."
+       ],
+       "does": [
+        "Gatilhos por atributo (employeeHireDate, employeeLeaveDateTime).",
+        "Tarefas prontas e extensões com Logic Apps.",
+        "Exige licença Entra ID Governance."
+       ],
+       "how": [
+        "Identity governance → Lifecycle workflows → modelo 'Onboard new hire employee'.",
+        "Defina escopo (ex.: department) e tarefas."
+       ],
+       "ex": "Três dias antes da admissão o gestor recebe o TAP; no último dia de trabalho a conta é desativada às 18h.",
+       "vs": [
+        [
+         "SCIM / provisionamento do RH",
+         "O provisionamento cria e atualiza a conta; os lifecycle workflows executam as tarefas em volta disso."
+        ]
+       ],
+       "terms": [],
+       "group": "Governança"
+      }
+     ]
+    },
+    {
+     "analogy": "O IGA é o RH dos acessos: admissão (joiner), transferência (mover), desligamento (leaver), pedidos de 'ferramentas' (solicitações) e a auditoria anual do inventário (revisões)."
+    },
+    {
+     "table": [
+      [
+       "Necessidade",
+       "Recurso no Entra ID Governance"
+      ],
+      [
+       "Criar conta e mandar TAP no primeiro dia; desativar no último",
+       "Lifecycle workflows"
+      ],
+      [
+       "Pedir acesso ao 'Projeto X' (Teams + SharePoint + app) com aprovação do gestor e prazo de 6 meses",
+       "Access package (entitlement management)"
+      ],
+      [
+       "Gestor confirmar a cada trimestre quem ainda precisa",
+       "Access reviews"
+      ],
+      [
+       "Externos pedirem acesso e saírem sozinhos ao fim do contrato",
+       "Access package com política para usuários externos + expiração"
+      ]
+     ]
+    },
+    {
+     "red": "Sem governança, acessos só aumentam: nada remove o que ninguém lembra que existe.",
+     "blue": "Tudo que é concedido nasce com dono e prazo; o que expira sem renovação é removido automaticamente."
+    },
+    {
+     "tip": "'Pacote de acessos com aprovação e expiração' = access package (entitlement management)."
+    }
+   ]
+  },
+  {
+   "title": "Revisões de acesso, SoD e auditoria",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Na revisão trimestral, um gestor aprova os 80 acessos do time em 40 segundos.",
+      "ask": "Qual o problema e como melhorar?",
+      "answer": "<b>Rubber stamping</b>: aprovar sem olhar. Use recomendações (marcar quem não usa há 30 dias), peça justificativa para aprovar acessos sensíveis, divida a revisão por recurso (dono do recurso revisa) e meça a taxa de remoção."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Access reviews (Entra ID)",
+       "what": "Campanhas de revisão de membros de grupos, apps, papéis e convidados, com decisões auditáveis.",
+       "simple": "O sistema pergunta ao gestor 'essa pessoa ainda precisa disso?' e aplica a resposta.",
+       "analogy": "É o inventário do almoxarifado com assinatura de cada chefe.",
+       "problem": [
+        "Acessos acumulam por anos; auditorias pedem evidências que ninguém tem.",
+        "Decisões registradas, recomendações automáticas e remoção automática do que for negado."
+       ],
+       "does": [
+        "Escopo: grupos, apps, papéis (via PIM), access packages, convidados.",
+        "Revisores: gestor, dono do grupo, o próprio usuário, revisores específicos.",
+        "Recorrência, recomendações (inatividade), auto-apply."
+       ],
+       "how": [
+        "Identity governance → Access reviews → New.",
+        "Escolha escopo, revisores, recorrência e o que fazer com quem não for revisado."
+       ],
+       "ex": "Revisão trimestral de todos os convidados: os não confirmados são bloqueados e removidos em 30 dias.",
+       "vs": [
+        [
+         "PIM",
+         "PIM controla a ativação; access reviews confirmam se a elegibilidade ainda faz sentido."
+        ],
+        [
+         "SailPoint/Saviynt",
+         "IGAs de mercado fazem revisões também em sistemas fora da Microsoft (SAP, bancos, mainframe)."
+        ]
+       ],
+       "exam": "Recertificação periódica com remoção automática = access reviews com auto-apply.",
+       "terms": [
+        [
+         "PIM",
+         "Privileged Identity Management: papéis de admin ativados só quando precisa (just-in-time), com aprovação e prazo."
+        ]
+       ],
+       "group": "Revisões"
+      }
+     ]
+    },
+    {
+     "analogy": "É o inventário anual do almoxarifado: cada chefe confere 'esse funcionário ainda precisa dessa ferramenta?'. O que não for confirmado, volta para o estoque."
+    },
+    {
+     "table": [
+      [
+       "Erro comum",
+       "Consequência",
+       "Correção"
+      ],
+      [
+       "Revisor aprova tudo ('rubber stamping')",
+       "Revisão vira formalidade",
+       "Recomendações automáticas, amostragem, métricas"
+      ],
+      [
+       "Revisão manual em planilha",
+       "Sem evidência confiável",
+       "Ferramenta com trilha (Access Reviews, IGA)"
+      ],
+      [
+       "Remoção depende de chamado posterior",
+       "Nada é removido",
+       "Auto-apply"
+      ],
+      [
+       "Revisar só humanos",
+       "Contas de serviço e convidados escapam",
+       "Incluir convidados, apps e papéis privilegiados"
+      ]
+     ]
+    },
+    {
+     "tip": "Access review com 'auto-apply' remove sozinho o acesso negado ou não revisado (se configurado)."
+    }
+   ]
+  },
+  {
+   "title": "Segredos de máquinas e cofres",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um desenvolvedor sobe para um repositório público um arquivo .env com a senha do banco de produção e uma chave da nuvem.",
+      "ask": "Qual a resposta e como prevenir?",
+      "answer": "Resposta: <b>revogar/rotacionar</b> imediatamente a senha e a chave (apagar o commit não basta: o histórico e os robôs já viram), checar os logs de uso e investigar. Prevenção: secret scanning com push protection, segredos no cofre acessados por identidade de workload."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Azure Key Vault",
+       "what": "Cofre gerenciado para segredos, chaves de criptografia e certificados no Azure.",
+       "simple": "O lugar seguro onde as aplicações buscam senhas e chaves, em vez de guardá-las no código.",
+       "analogy": "É o cofre do gerente do banco: só entrega a quem tem o crachá certo.",
+       "problem": [
+        "Senhas em arquivos de configuração e chaves espalhadas por servidores.",
+        "Segredos centralizados, acesso por managed identity, versões, rotação e logs."
+       ],
+       "does": [
+        "Modelo de acesso por Azure RBAC (recomendado).",
+        "Soft delete e purge protection contra exclusão.",
+        "Integra com App Service, Functions, AKS e pipelines."
+       ],
+       "how": [
+        "Crie o Key Vault com RBAC e purge protection.",
+        "Dê à managed identity do app o papel Key Vault Secrets User.",
+        "No código, leia o segredo pelo SDK."
+       ],
+       "ex": "A API lê a connection string do banco no Key Vault usando a própria managed identity; nenhum dev sabe a senha.",
+       "vs": [
+        [
+         "AWS Secrets Manager",
+         "Equivalente na AWS, com rotação nativa para bancos."
+        ],
+        [
+         "HashiCorp Vault",
+         "Multicloud e segredos dinâmicos."
+        ]
+       ],
+       "code": "az keyvault secret set --vault-name kv-loja-prod --name db-senha --value \"<gerada>\"\naz role assignment create --assignee <id-da-managed-identity> \\\n  --role \"Key Vault Secrets User\" --scope <id-do-key-vault>",
+       "terms": [
+        [
+         "RBAC",
+         "Role-Based Access Control: acesso dado por papel/cargo (ex.: 'Financeiro')."
+        ],
+        [
+         "managed identity",
+         "Identidade gerenciada pelo Azure para um recurso (VM, Function); sem senha para guardar."
+        ],
+        [
+         "role",
+         "Papel/identidade que se assume temporariamente (AWS) ou papel com permissões (Entra/Azure RBAC)."
+        ]
+       ],
+       "group": "Cofres"
+      },
+      {
+       "name": "HashiCorp Vault",
+       "what": "Cofre de segredos multicloud, com segredos dinâmicos, PKI e criptografia como serviço.",
+       "simple": "Um cofre que, além de guardar senhas, cria credenciais temporárias na hora para cada aplicação.",
+       "analogy": "É o hotel que gera um cartão de quarto novo para cada hóspede e cancela no check-out.",
+       "problem": [
+        "Uma senha de banco compartilhada por 30 aplicações por anos.",
+        "Cada app recebe credencial própria e curta; vazou, expira sozinha."
+       ],
+       "does": [
+        "Secrets engines: KV, database (dinâmico), PKI, cloud (AWS/Azure/GCP).",
+        "Auth methods: Kubernetes, AWS IAM, Azure, OIDC, AppRole.",
+        "Políticas granulares e auditoria."
+       ],
+       "how": [
+        "Suba um Vault de laboratório: vault server -dev (só para estudo).",
+        "Habilite o engine database e configure uma role com TTL curto."
+       ],
+       "ex": "Cada pod do Kubernetes recebe um usuário de banco válido por 1 hora.",
+       "vs": [
+        [
+         "Key Vault / Secrets Manager",
+         "Nativos de cada nuvem; o Vault atende várias nuvens e on-premises."
+        ]
+       ],
+       "code": "vault server -dev   # apenas laboratório\nvault kv put secret/app/db senha=\"teste\"\nvault kv get secret/app/db",
+       "terms": [
+        [
+         "OIDC",
+         "OpenID Connect: camada de AUTENTICAÇÃO em cima do OAuth 2.0; adiciona o ID token."
+        ],
+        [
+         "role",
+         "Papel/identidade que se assume temporariamente (AWS) ou papel com permissões (Entra/Azure RBAC)."
+        ],
+        [
+         "PKI",
+         "Public Key Infrastructure: o sistema de autoridades certificadoras que emite e revoga certificados."
+        ]
+       ],
+       "group": "Cofres"
+      }
+     ]
+    },
+    {
+     "analogy": "Em vez de colar a senha do cofre na porta da geladeira (código), a aplicação pede ao gerente (cofre de segredos), que confere o crachá dela (identidade de workload) e entrega uma senha que muda com frequência."
+    },
+    {
+     "table": [
+      [
+       "Cofre",
+       "Destaque"
+      ],
+      [
+       "Azure Key Vault",
+       "Segredos, chaves e certificados; acesso por RBAC/managed identity"
+      ],
+      [
+       "AWS Secrets Manager",
+       "Rotação automática nativa para RDS e outros"
+      ],
+      [
+       "HashiCorp Vault",
+       "Multicloud, segredos dinâmicos, PKI e criptografia como serviço"
+      ],
+      [
+       "CyberArk Conjur / Secrets Hub",
+       "Integra segredos de apps ao PAM corporativo"
+      ]
+     ]
+    },
+    {
+     "red": "Robôs varrem o GitHub público 24h por dia atrás de chaves; uma chave da nuvem vazada costuma ser usada em minutos.",
+     "blue": "Secret scanning no repositório (com push protection), cofre + identidade de workload, rotação e revogação rápida."
+    },
+    {
+     "tip": "Segredo no código = incidente esperando para acontecer. Resposta certa: cofre + identidade de workload + rotação."
+    }
+   ]
+  }
+ ]
+}

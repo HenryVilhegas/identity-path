@@ -1,0 +1,905 @@
+{
+ "level": "Módulo 2",
+ "sections": [
+  {
+   "title": "Senhas, hashes e ataques a senha",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Em uma hora, o log mostra 1 tentativa de login falha em 600 contas diferentes, todas com a senha 'Empresa@2026', vindas de vários IPs.",
+      "ask": "Que ataque é esse e por que o bloqueio de conta não disparou?",
+      "answer": "<b>Password spray</b>. Cada conta teve só uma tentativa, abaixo do limite de bloqueio. Defesa: MFA, lista de senhas proibidas com o nome da empresa e detecção por volume de falhas distribuídas (Entra ID Protection, SIEM)."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Entra Password Protection",
+       "what": "Bloqueia senhas fracas e conhecidas (lista global da Microsoft + lista personalizada da empresa), na nuvem e no AD local.",
+       "simple": "Impede que alguém escolha uma senha fácil de adivinhar, como 'Empresa@2026'.",
+       "analogy": "É o porteiro que recusa chaves com segredo '1234' antes de você instalar na porta.",
+       "problem": [
+        "Metade da empresa usa variações do nome da empresa + ano. Um spray acerta dezenas de contas.",
+        "Essas senhas são recusadas na hora da troca, tanto no Entra quanto no AD local (com agentes nos DCs)."
+       ],
+       "does": [
+        "Lista global de senhas banidas (mantida pela Microsoft).",
+        "Lista personalizada: nome da empresa, produtos, cidade.",
+        "Agente nos DCs para valer também no AD local.",
+        "Normaliza variações (E→3, a→@) e soma pontos por partes da senha."
+       ],
+       "how": [
+        "Entra ID → Protection → Authentication methods → <b>Password protection</b>.",
+        "Adicione os termos da lista personalizada.",
+        "Para o AD: instale o proxy e o agente de DC e comece em modo Audit, depois Enforced."
+       ],
+       "ex": "A lista personalizada tem 'olos', 'contoso', 'saopaulo'. Quem tenta 'Olos@2026!' recebe 'senha não permitida'.",
+       "vs": [
+        [
+         "Política de senha do AD (GPO)",
+         "A GPO controla tamanho/complexidade; não bloqueia senhas conhecidas."
+        ],
+        [
+         "Smart lockout",
+         "Smart lockout limita tentativas; Password Protection impede a senha fraca de existir."
+        ]
+       ],
+       "exam": "'Impedir senhas que contenham o nome da empresa' = lista personalizada do Password Protection.",
+       "terms": [
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ]
+       ],
+       "group": "Proteger senhas"
+      },
+      {
+       "name": "Smart lockout",
+       "what": "Bloqueio inteligente de tentativas no Entra ID: barra o atacante sem trancar o usuário legítimo.",
+       "simple": "Depois de várias senhas erradas, bloqueia por um tempo, mas sabe diferenciar o seu login conhecido de um atacante.",
+       "analogy": "É o cofre que trava após muitas tentativas, mas reconhece a mão do dono.",
+       "problem": [
+        "Bloqueio comum tranca o usuário legítimo (o atacante consegue até negar o serviço trancando todo mundo).",
+        "O Entra conta tentativas de locais desconhecidos separadamente das do usuário."
+       ],
+       "does": [
+        "Padrão: bloqueio após 10 falhas no Entra (configurável), com tempo crescente.",
+        "Não conta duas vezes a mesma senha errada repetida.",
+        "Em ambiente híbrido, alinhe o limite do Entra para ser menor que o do AD."
+       ],
+       "how": [
+        "Entra ID → Authentication methods → Password protection → <b>Lockout threshold</b> e <b>duration</b>."
+       ],
+       "ex": "Um robô tenta 10 senhas em ana@empresa.com; o robô é bloqueado, mas a Ana entra normalmente do notebook dela.",
+       "vs": [
+        [
+         "Account lockout do AD",
+         "O lockout do AD tranca a conta para todos; o smart lockout diferencia origens."
+        ]
+       ],
+       "terms": [],
+       "group": "Proteger senhas"
+      },
+      {
+       "name": "SSPR (redefinição de senha self-service)",
+       "what": "Permite que o usuário redefina a própria senha com verificação (MFA), sem ligar para o suporte.",
+       "simple": "Esqueceu a senha? Prova quem é pelo celular e troca sozinho.",
+       "analogy": "É o caixa eletrônico que troca a senha do cartão se você provar que é o dono pelo app do banco.",
+       "problem": [
+        "O helpdesk reseta senhas por telefone e o atacante se passa pelo funcionário (engenharia social).",
+        "O usuário se autentica com métodos fortes e troca sozinho; com writeback, a senha nova vai também para o AD."
+       ],
+       "does": [
+        "Exige 1 ou 2 métodos (app, chave, telefone, e-mail).",
+        "Password writeback (via Entra Connect/Cloud Sync) grava no AD local.",
+        "Registro combinado de MFA e SSPR."
+       ],
+       "how": [
+        "Entra ID → Password reset → habilite para um grupo.",
+        "Escolha os métodos e quantos são exigidos.",
+        "Ative o writeback se for híbrido."
+       ],
+       "ex": "Às 22h a Ana esquece a senha, valida pelo Authenticator e volta a trabalhar sem abrir chamado.",
+       "vs": [
+        [
+         "Reset pelo helpdesk",
+         "Helpdesk por telefone é alvo de engenharia social (como em ataques de 2023 a grandes empresas)."
+        ],
+        [
+         "Temporary Access Pass",
+         "TAP é um código temporário emitido pelo admin para cadastrar métodos; SSPR é o usuário sozinho."
+        ]
+       ],
+       "exam": "'Reduzir chamados de senha e permitir reset seguro' = SSPR (com writeback para híbrido).",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "Entra Connect",
+         "Ferramenta que sincroniza usuários e grupos do AD local para o Entra ID."
+        ],
+        [
+         "Cloud Sync",
+         "Sincronização leve do AD para o Entra ID, com agentes e configuração na nuvem."
+        ]
+       ],
+       "group": "Recuperação"
+      }
+     ]
+    },
+    {
+     "analogy": "O hash é como moer um grão de café: fácil transformar grão em pó, impossível transformar o pó de volta em grão. Para descobrir qual grão gerou o pó, o atacante mói milhões de grãos e compara."
+    },
+    {
+     "h": "Ataques a senha"
+    },
+    {
+     "table": [
+      [
+       "Ataque",
+       "Como funciona",
+       "Defesa"
+      ],
+      [
+       "Força bruta",
+       "Tenta todas as combinações",
+       "Senha longa, bloqueio/limite de tentativas"
+      ],
+      [
+       "Dicionário",
+       "Tenta palavras comuns e variações (Empresa@2026)",
+       "Lista de senhas proibidas"
+      ],
+      [
+       "Password spray",
+       "1 ou 2 senhas comuns contra centenas de contas (não bloqueia ninguém)",
+       "MFA, lista proibida, detecção de spray, smart lockout"
+      ],
+      [
+       "Credential stuffing",
+       "Usa pares e-mail/senha vazados de outros sites",
+       "MFA, checar senhas vazadas, não reutilizar"
+      ],
+      [
+       "Quebra offline",
+       "Rouba os hashes e tenta adivinhar no próprio computador",
+       "Algoritmo lento + salt; proteger o banco de hashes (NTDS.dit)"
+      ]
+     ]
+    },
+    {
+     "h": "O que dizem as regras modernas"
+    },
+    {
+     "list": [
+      "NIST SP 800-63B (revisão 4, 2025): comprimento é o que importa (mínimo de 15 caracteres quando a senha é o único fator; 8 quando faz parte de MFA), aceitar frases longas e colar senha.",
+      "Não exigir troca periódica nem regras de composição ('1 maiúscula, 1 símbolo'), que geram senhas previsíveis (Verao2026!).",
+      "Checar a senha contra listas de vazadas e proibidas.",
+      "No Entra ID: <b>Password Protection</b> (lista global + personalizada, também para o AD local) e <b>smart lockout</b>."
+     ]
+    },
+    {
+     "red": [
+      "Password spray contra o Microsoft 365 com 'NomeDaEmpresa@2026' ainda funciona em muitas empresas.",
+      "Com o NTDS.dit (banco do AD) em mãos, o atacante quebra offline as senhas fracas em horas."
+     ],
+     "blue": [
+      "MFA para todos + bloquear autenticação legada (que não aceita MFA).",
+      "Lista de senhas proibidas com nomes da empresa, cidade e produtos.",
+      "Alertas de muitas falhas de login distribuídas entre contas (assinatura de spray)."
+     ]
+    },
+    {
+     "tip": "'Muitas contas, poucas tentativas por conta, senha comum' = password spray. 'Senha vazada em outro site testada aqui' = credential stuffing."
+    },
+    {
+     "warn": "Troca obrigatória a cada 90 dias NÃO é mais recomendação: gera senhas previsíveis. O certo é trocar quando há indício de comprometimento."
+    }
+   ]
+  },
+  {
+   "title": "MFA: tipos e força",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um diretor aprova uma notificação do Authenticator às 2h da manhã 'só para parar de apitar'. Minutos depois, a caixa de e-mail dele envia boletos falsos para clientes.",
+      "ask": "Que ataque foi esse e qual configuração teria barrado?",
+      "answer": "<b>MFA fatigue</b>: o atacante já tinha a senha e bombardeou pedidos. <b>Number matching</b> (digitar o número mostrado na tela de login) e o contexto (app e local) tornam a aprovação 'às cegas' inútil. Para um diretor, o ideal é passkey/FIDO2."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Authenticator",
+       "what": "App de celular para aprovar logins (push com number matching), gerar códigos e guardar passkeys.",
+       "simple": "O app que pergunta 'é você entrando?' e pede o número que aparece na tela do computador.",
+       "analogy": "É o porteiro ligando para o seu celular e pedindo a senha que está escrita no crachá do visitante.",
+       "problem": [
+        "Com push simples, o usuário aprova sem pensar (MFA fatigue).",
+        "Com number matching, só aprova quem está vendo a tela real de login. Com passkey no app, vira resistente a phishing."
+       ],
+       "does": [
+        "Push com number matching e contexto (app, local).",
+        "Código TOTP offline.",
+        "Passkey (FIDO2) guardada no app.",
+        "Login sem senha por telefone."
+       ],
+       "how": [
+        "Entra ID → Authentication methods → Policies → Microsoft Authenticator: habilite para os grupos.",
+        "Usuário registra em aka.ms/mysecurityinfo."
+       ],
+       "ex": "Ana tenta entrar no Outlook; a tela mostra '47' e o celular pede para digitar o número. Se ela não está tentando entrar, nega e reporta.",
+       "vs": [
+        [
+         "SMS",
+         "SMS pode ser desviado (SIM swap); o app é amarrado ao aparelho."
+        ],
+        [
+         "Chave FIDO2",
+         "Chave física é o nível mais forte; o Authenticator com passkey chega perto."
+        ]
+       ],
+       "exam": "Number matching combate MFA fatigue; não combate AiTM.",
+       "terms": [
+        [
+         "FIDO2",
+         "Padrão de autenticação com chave criptográfica (chave física ou passkey), resistente a phishing."
+        ],
+        [
+         "passkey",
+         "Credencial sem senha baseada em FIDO2, guardada no celular, no computador ou numa chave física."
+        ],
+        [
+         "TOTP",
+         "Código de 6 dígitos que muda a cada 30 segundos, gerado por um app autenticador."
+        ]
+       ],
+       "group": "Métodos de autenticação"
+      },
+      {
+       "name": "Authentication strengths (força de autenticação)",
+       "what": "Recurso do Conditional Access que exige um TIPO específico de MFA (ex.: só resistente a phishing).",
+       "simple": "Em vez de 'qualquer MFA serve', você diz 'para este app, só passkey ou certificado'.",
+       "analogy": "É exigir carteira de motorista categoria D para dirigir ônibus, e não qualquer carteira.",
+       "problem": [
+        "O admin global entra com SMS e é vítima de SIM swap.",
+        "A política exige 'Phishing-resistant MFA' para papéis de admin; SMS não passa."
+       ],
+       "does": [
+        "Pré-definidas: MFA, Passwordless MFA, Phishing-resistant MFA.",
+        "Personalizadas (ex.: só FIDO2 de modelos aprovados por AAGUID).",
+        "Usadas como controle de concessão no Conditional Access."
+       ],
+       "how": [
+        "Entra ID → Conditional Access → nova política.",
+        "Usuários: papéis de administrador.",
+        "Grant: <b>Require authentication strength</b> → Phishing-resistant MFA."
+       ],
+       "ex": "Todo administrador do tenant precisa de passkey ou Windows Hello para abrir o portal do Entra.",
+       "vs": [
+        [
+         "Require MFA",
+         "'Require MFA' aceita qualquer método; strengths escolhem quais."
+        ]
+       ],
+       "exam": "'Exigir MFA resistente a phishing para admins' = Conditional Access + authentication strength.",
+       "terms": [
+        [
+         "autenticação",
+         "Provar que você é quem diz ser (senha, MFA, certificado). Pergunta: 'quem é você?'."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "FIDO2",
+         "Padrão de autenticação com chave criptográfica (chave física ou passkey), resistente a phishing."
+        ],
+        [
+         "passkey",
+         "Credencial sem senha baseada em FIDO2, guardada no celular, no computador ou numa chave física."
+        ],
+        [
+         "phishing",
+         "Golpe que engana a pessoa para entregar senha, código ou aprovar um login."
+        ],
+        [
+         "tenant",
+         "A instância do Entra ID da sua organização, com seus usuários, apps e políticas."
+        ],
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "certificado",
+         "Documento digital assinado que liga uma identidade a uma chave pública."
+        ]
+       ],
+       "group": "Métodos de autenticação"
+      }
+     ]
+    },
+    {
+     "analogy": "Código por SMS é uma senha que chega por carta: pode ser desviada. Passkey é uma chave que só gira na fechadura verdadeira: numa porta falsa, ela simplesmente não encaixa."
+    },
+    {
+     "h": "Ranking de métodos"
+    },
+    {
+     "table": [
+      [
+       "Método",
+       "Força",
+       "Ameaça que não resolve"
+      ],
+      [
+       "SMS / ligação",
+       "Fraco",
+       "SIM swap, phishing, interceptação"
+      ],
+      [
+       "Push simples (aprovar/negar)",
+       "Médio-fraco",
+       "MFA fatigue, phishing AiTM"
+      ],
+      [
+       "Push com number matching + contexto",
+       "Médio-forte",
+       "Phishing AiTM (o usuário ainda pode ser enganado)"
+      ],
+      [
+       "TOTP (código de 6 dígitos)",
+       "Médio",
+       "Phishing AiTM (o código é digitado no site falso)"
+      ],
+      [
+       "FIDO2 / passkey / Windows Hello / certificado (CBA)",
+       "Forte, resistente a phishing",
+       "Roubo do dispositivo + PIN/biometria (raro)"
+      ]
+     ]
+    },
+    {
+     "h": "Como funciona o AiTM"
+    },
+    {
+     "list": [
+      "Vítima clica num link e abre um site idêntico ao login da Microsoft (proxy do atacante).",
+      "Digita senha e aprova o MFA: o proxy repassa ao site real.",
+      "O site real devolve o cookie de sessão; o proxy guarda uma cópia.",
+      "O atacante importa o cookie e entra sem precisar de senha nem MFA.",
+      "Defesa: FIDO2/passkey (não funciona em domínio falso), Conditional Access com dispositivo compliant, token protection, detecção de sign-in arriscado."
+     ]
+    },
+    {
+     "red": [
+      "Kits de phishing AiTM prontos são vendidos como serviço; MFA por código não impede.",
+      "MFA fatigue: o atacante liga fingindo ser do suporte e pede 'aprove a notificação para testarmos'."
+     ],
+     "blue": [
+      "Number matching e contexto (app e local) no Authenticator.",
+      "Passkeys/FIDO2 obrigatórios para admins, usando força de autenticação (authentication strengths) no Conditional Access.",
+      "Desativar SMS/voz onde possível."
+     ]
+    },
+    {
+     "tip": "Se a pergunta diz 'resistente a phishing', a resposta é FIDO2/passkey, Windows Hello for Business ou certificado. Nunca SMS ou TOTP."
+    }
+   ]
+  },
+  {
+   "title": "Passwordless e passkeys",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A empresa adotou passkeys para todos, mas manteve 'SMS' como método alternativo. Um atacante faz SIM swap no celular de um gerente.",
+      "ask": "A passkey protegeu o gerente?",
+      "answer": "Não totalmente: o atacante escolhe o método mais fraco ainda permitido. É preciso remover SMS para quem tem passkey ou exigir <b>authentication strength</b> resistente a phishing nas políticas."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Chaves de segurança FIDO2 e passkeys",
+       "what": "Credenciais criptográficas (num dispositivo físico ou no celular) que substituem a senha e resistem a phishing.",
+       "simple": "Você entra encostando a chave USB/NFC ou usando o celular, e confirma com PIN ou digital.",
+       "analogy": "É uma chave de casa que só gira na sua porta: numa porta falsa, ela nem entra.",
+       "problem": [
+        "Senhas são roubadas por phishing, reutilizadas e quebradas em vazamentos.",
+        "Não existe segredo para digitar nem para vazar; o site guarda só a chave pública."
+       ],
+       "does": [
+        "Padrões WebAuthn (navegador) + CTAP (dispositivo).",
+        "Device-bound (chave física, Windows Hello) ou sincronizada (passkey na nuvem do celular).",
+        "Suportadas por Entra ID, Okta, Google, AWS (MFA do root/IAM)."
+       ],
+       "how": [
+        "Entra ID → Authentication methods → <b>Passkey (FIDO2)</b> → habilite.",
+        "Usuário registra em aka.ms/mysecurityinfo.",
+        "Para admins, exija pelo authentication strength."
+       ],
+       "ex": "Os 12 admins da empresa receberam duas chaves físicas cada (uma reserva no cofre) e não usam mais senha.",
+       "vs": [
+        [
+         "Microsoft Authenticator push",
+         "Push depende do usuário julgar; FIDO2 verifica o domínio automaticamente."
+        ],
+        [
+         "Windows Hello for Business",
+         "WHfB é a 'passkey' do próprio computador Windows."
+        ]
+       ],
+       "exam": "FIDO2 = resistente a phishing porque está ligado à origem (domínio).",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "FIDO2",
+         "Padrão de autenticação com chave criptográfica (chave física ou passkey), resistente a phishing."
+        ],
+        [
+         "passkey",
+         "Credencial sem senha baseada em FIDO2, guardada no celular, no computador ou numa chave física."
+        ],
+        [
+         "phishing",
+         "Golpe que engana a pessoa para entregar senha, código ou aprovar um login."
+        ]
+       ],
+       "group": "Sem senha"
+      },
+      {
+       "name": "Windows Hello for Business",
+       "what": "Login no Windows com PIN ou biometria que desbloqueia uma chave guardada no TPM do computador.",
+       "simple": "O PIN ou o rosto destravam uma chave secreta presa no chip do notebook. Funciona como um MFA embutido.",
+       "analogy": "É o cofre do quarto de hotel: o código só abre aquele cofre, naquele quarto.",
+       "problem": [
+        "Senhas de Windows digitadas o dia todo são capturadas por keyloggers e reaproveitadas em outras máquinas.",
+        "O PIN só vale naquele aparelho; a chave nunca sai do TPM. Conta como MFA resistente a phishing."
+       ],
+       "does": [
+        "Modelos de implantação: cloud Kerberos trust (recomendado para híbrido), key trust, certificate trust.",
+        "Dá SSO para recursos do AD e do Entra.",
+        "Gerenciado por Intune ou GPO."
+       ],
+       "how": [
+        "Intune → Windows Hello for Business: habilitar.",
+        "Para híbrido, configurar cloud Kerberos trust.",
+        "Usuário define PIN/biometria no primeiro login."
+       ],
+       "ex": "Ana abre o notebook com o rosto e já acessa o file server e o Microsoft 365 sem digitar senha.",
+       "vs": [
+        [
+         "Senha do Windows",
+         "Senha funciona em qualquer máquina; o PIN do Hello só naquela."
+        ]
+       ],
+       "exam": "O PIN do Windows Hello não é uma 'senha fraca': é local e protegido pelo TPM com antimartelamento.",
+       "terms": [
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Kerberos",
+         "Protocolo de autenticação por tickets usado pelo AD. Evita mandar a senha pela rede."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "SSO",
+         "Single sign-on: entrar uma vez e acessar vários sistemas sem digitar a senha de novo."
+        ],
+        [
+         "Intune",
+         "Serviço da Microsoft que gerencia dispositivos e diz se estão em conformidade (compliant)."
+        ]
+       ],
+       "group": "Sem senha"
+      },
+      {
+       "name": "Temporary Access Pass (TAP)",
+       "what": "Código temporário, emitido por um admin, para o usuário cadastrar métodos ou recuperar acesso.",
+       "simple": "Uma 'senha provisória' com prazo para o primeiro dia ou para quem perdeu o celular.",
+       "analogy": "É o crachá provisório da portaria no primeiro dia de trabalho.",
+       "problem": [
+        "Funcionário novo precisa de uma senha para cadastrar a passkey, e essa senha vira o elo fraco.",
+        "O TAP vale por pouco tempo (e pode ser de uso único); com ele o funcionário cadastra a passkey e nunca tem senha."
+       ],
+       "does": [
+        "Tempo de vida configurável (minutos a dias).",
+        "Pode ser de uso único.",
+        "Conta como autenticação forte para registrar métodos."
+       ],
+       "how": [
+        "Entra ID → Authentication methods → Temporary Access Pass → habilitar.",
+        "No usuário: Authentication methods → Add → TAP."
+       ],
+       "ex": "No primeiro dia, a Ana recebe um TAP de uso único após conferirem o documento dela, cadastra a passkey no celular e pronto.",
+       "vs": [
+        [
+         "SSPR",
+         "SSPR é o usuário trocando a senha sozinho; TAP é emitido pelo admin."
+        ]
+       ],
+       "terms": [
+        [
+         "autenticação",
+         "Provar que você é quem diz ser (senha, MFA, certificado). Pergunta: 'quem é você?'."
+        ],
+        [
+         "passkey",
+         "Credencial sem senha baseada em FIDO2, guardada no celular, no computador ou numa chave física."
+        ]
+       ],
+       "group": "Sem senha"
+      }
+     ]
+    },
+    {
+     "analogy": "A passkey é um carimbo único para cada loja: a loja guarda só a 'foto' do carimbo (chave pública). Numa loja falsa, o carimbo nem aparece, porque está gravado com o endereço da loja verdadeira."
+    },
+    {
+     "h": "FIDO2 passo a passo"
+    },
+    {
+     "list": [
+      "<b>Cadastro</b>: o site manda um desafio; o dispositivo cria um par de chaves para aquele domínio e devolve a chave pública.",
+      "<b>Login</b>: o site manda um novo desafio; o dispositivo pede biometria/PIN local e assina o desafio com a chave privada.",
+      "O site confere a assinatura com a chave pública. Nenhum segredo trafega; nada útil vaza se o site for invadido."
+     ]
+    },
+    {
+     "table": [
+      [
+       "",
+       "Senha",
+       "Passkey/FIDO2"
+      ],
+      [
+       "O que o servidor guarda",
+       "Hash da senha (pode ser quebrado)",
+       "Chave pública (inútil para o atacante)"
+      ],
+      [
+       "Phishing",
+       "Funciona",
+       "Não funciona (amarrada ao domínio)"
+      ],
+      [
+       "Reuso entre sites",
+       "Comum",
+       "Impossível (um par por site)"
+      ],
+      [
+       "O que o usuário lembra",
+       "Senha complexa",
+       "PIN/biometria local"
+      ]
+     ]
+    },
+    {
+     "red": "Contra passkey, o atacante volta para o elo fraco: métodos de recuperação (SMS, helpdesk) e login alternativo com senha ainda habilitado.",
+     "blue": "Ao adotar passkeys, desligue os métodos fracos para os mesmos usuários e proteja a recuperação (TAP emitido com verificação de identidade)."
+    },
+    {
+     "tip": "PIN do Windows Hello é mais seguro que senha porque só funciona naquele dispositivo (destrava a chave no TPM); não vale de outro computador."
+    }
+   ]
+  },
+  {
+   "title": "Certificados e PKI",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um usuário comum pede um certificado num template antigo do AD CS, escreve no campo 'nome alternativo' o UPN do administrador do domínio e o certificado sai na hora.",
+      "ask": "O que ele consegue fazer com isso?",
+      "answer": "Autenticar como o administrador (PKINIT no Kerberos) e assumir o domínio. Por isso templates que permitem o solicitante definir o SAN + EKU de autenticação + sem aprovação são críticos. Corrija o template e trate a CA como Tier 0."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Active Directory Certificate Services (AD CS)",
+       "what": "A autoridade certificadora da Microsoft integrada ao AD.",
+       "simple": "O 'cartório' interno que emite certificados para usuários, computadores e servidores do domínio.",
+       "analogy": "É a gráfica oficial que imprime crachás: se qualquer um puder pedir um crachá com o nome do diretor, acabou a segurança.",
+       "problem": [
+        "Sem PKI interna, não há LDAPS, Wi-Fi corporativo com certificado nem smart card.",
+        "Certificados emitidos automaticamente (autoenrollment) para máquinas e usuários, com renovação."
+       ],
+       "does": [
+        "CA corporativa (enterprise) integrada ao AD; templates controlam quem pede o quê.",
+        "Autoenrollment por GPO.",
+        "Revogação por CRL e OCSP."
+       ],
+       "how": [
+        "Instalar a função AD CS em servidor dedicado (Tier 0).",
+        "Raiz offline + subordinada emissora.",
+        "Publicar só os templates necessários e revisar permissões de enroll."
+       ],
+       "ex": "Todos os notebooks recebem certificado de máquina por autoenrollment e só eles conectam no Wi-Fi corporativo (802.1X).",
+       "vs": [
+        [
+         "AWS Private CA / ACM",
+         "Na AWS, a PKI privada gerenciada é a AWS Private CA."
+        ],
+        [
+         "Entra CBA",
+         "O Entra pode aceitar login por certificados emitidos pela sua PKI."
+        ]
+       ],
+       "code": "# Listar templates publicados e quem pode solicitar\ncertutil -CATemplates\n# Auditoria de configurações perigosas (ferramenta de defesa):\n# Locksmith ou PSPKIAudit",
+       "exam": "AD CS mal configurado (ESC1–ESC15) é uma das principais escaladas para Domain Admin.",
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Tier 0",
+         "O nível mais crítico: DCs, AD, Entra Connect, PKI e contas que os administram."
+        ],
+        [
+         "certificado",
+         "Documento digital assinado que liga uma identidade a uma chave pública."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ]
+       ],
+       "group": "PKI"
+      },
+      {
+       "name": "Autenticação baseada em certificado (Entra CBA)",
+       "what": "Login no Entra ID com certificado X.509 (smart card, certificado no dispositivo), sem AD FS.",
+       "simple": "Entrar no Microsoft 365 apresentando o certificado do crachá/smart card, com PIN.",
+       "analogy": "É mostrar a carteira funcional com chip na entrada, em vez de dizer uma senha.",
+       "problem": [
+        "Órgãos públicos com smart card precisavam manter AD FS só para isso.",
+        "O Entra valida o certificado direto contra as CAs cadastradas; conta como MFA resistente a phishing."
+       ],
+       "does": [
+        "Cadastre as CAs confiáveis e as URLs de CRL.",
+        "Regras de vinculação do certificado ao usuário (UPN, SKI, emissor+serial).",
+        "Pode ser fator único ou multifator."
+       ],
+       "how": [
+        "Entra ID → Security → Certificate authorities → upload.",
+        "Authentication methods → Certificate-based authentication → habilitar e configurar binding."
+       ],
+       "ex": "Servidores públicos entram no Microsoft 365 com o cartão PIV e PIN.",
+       "vs": [
+        [
+         "FIDO2",
+         "Os dois são resistentes a phishing; CBA aproveita a PKI existente."
+        ]
+       ],
+       "terms": [
+        [
+         "autenticação",
+         "Provar que você é quem diz ser (senha, MFA, certificado). Pergunta: 'quem é você?'."
+        ],
+        [
+         "AD FS",
+         "Active Directory Federation Services: servidor de federação local (SAML/WS-Fed) da Microsoft."
+        ],
+        [
+         "certificado",
+         "Documento digital assinado que liga uma identidade a uma chave pública."
+        ]
+       ],
+       "group": "PKI"
+      }
+     ]
+    },
+    {
+     "analogy": "O certificado é o RG digital: a CA é o órgão emissor. Quem confia no emissor aceita o RG. Se o emissor for desonesto ou relaxado, qualquer um ganha um RG falso perfeito."
+    },
+    {
+     "h": "Peças de uma PKI"
+    },
+    {
+     "table": [
+      [
+       "Peça",
+       "Papel"
+      ],
+      [
+       "CA raiz",
+       "Topo da confiança; fica offline e assina as subordinadas"
+      ],
+      [
+       "CA subordinada (emissora)",
+       "Emite os certificados do dia a dia"
+      ],
+      [
+       "Template de certificado",
+       "Modelo: quem pode pedir, para que serve (EKU), quem aprova"
+      ],
+      [
+       "CRL / OCSP",
+       "Listas e serviço de revogação"
+      ],
+      [
+       "HSM",
+       "Hardware que protege a chave privada da CA"
+      ]
+     ]
+    },
+    {
+     "red": "Se um template deixa o solicitante escolher o nome do certificado (SAN) e serve para autenticação, qualquer usuário pode pedir um certificado 'como' o administrador (ataque ESC1).",
+     "blue": "Revisar templates do AD CS, exigir aprovação de gerente para templates sensíveis, proteger a CA como Tier 0 e monitorar emissões."
+    },
+    {
+     "tip": "Smart card e login por certificado são MFA resistente a phishing (posse do cartão + PIN)."
+    },
+    {
+     "warn": "A CA corporativa do AD é <b>Tier 0</b>: quem controla a CA pode emitir certificados de login para qualquer conta."
+    }
+   ]
+  },
+  {
+   "title": "Sessões, SSO e roubo de token",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Depois de um phishing, a equipe troca a senha da vítima. Mesmo assim, o atacante continua lendo os e-mails por horas.",
+      "ask": "Por quê?",
+      "answer": "O atacante usava o <b>cookie de sessão/refresh token</b> roubado. Trocar a senha não invalida tudo na hora. É preciso <b>revogar as sessões</b>, conferir métodos de MFA e regras de encaminhamento adicionadas, e contar com CAE para derrubar tokens rapidamente."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Continuous Access Evaluation (CAE)",
+       "what": "Permite que apps compatíveis derrubem o acesso quase em tempo real quando algo crítico muda.",
+       "simple": "Se a conta é desativada ou a senha trocada, o Outlook e o Teams cortam o acesso em minutos, sem esperar o token vencer.",
+       "analogy": "É a balada que avisa os seguranças pelo rádio: 'pulseira 123 cancelada', em vez de esperar a pulseira expirar no fim da noite.",
+       "problem": [
+        "Tokens duram até cerca de 1 hora; um ex-funcionário desativado continuava acessando até o token expirar.",
+        "O app recebe o evento (desativação, troca de senha, risco alto, mudança de IP) e exige novo login."
+       ],
+       "does": [
+        "Eventos críticos: conta desativada/excluída, senha alterada, sessões revogadas, risco de usuário alto.",
+        "Também aplica políticas de local (IP) do Conditional Access quase em tempo real.",
+        "Apps: Exchange Online, SharePoint, Teams, Microsoft Graph."
+       ],
+       "how": [
+        "Ativo por padrão em tenants; ajuste em Conditional Access → Session → Customize continuous access evaluation."
+       ],
+       "ex": "A conta do diretor é desativada às 15h02; às 15h03 o Outlook dele pede login de novo e falha.",
+       "vs": [
+        [
+         "Sign-in frequency",
+         "Sign-in frequency força relogin por tempo; CAE reage a eventos."
+        ],
+        [
+         "Revoke sessions",
+         "Revoke é a ação do admin; CAE faz os apps reagirem rápido a ela."
+        ]
+       ],
+       "terms": [
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "Microsoft Graph",
+         "A API única da Microsoft 365/Entra; também tem um módulo de PowerShell."
+        ]
+       ],
+       "group": "Sessão"
+      },
+      {
+       "name": "Revogar sessões (Revoke sessions)",
+       "what": "Ação que invalida as sessões e refresh tokens de um usuário.",
+       "simple": "O botão que 'derruba' a pessoa de todos os lugares onde está logada.",
+       "analogy": "É trocar a fechadura E recolher todas as cópias da chave.",
+       "problem": [
+        "Trocar a senha deixa o atacante com o cookie/token roubado ainda funcionando.",
+        "Todas as sessões precisam ser autenticadas de novo."
+       ],
+       "does": [
+        "Pelo portal (usuário → Revoke sessions) ou Microsoft Graph PowerShell.",
+        "Combine com reset de senha e revisão de métodos MFA."
+       ],
+       "how": [
+        "Entra ID → Users → usuário → <b>Revoke sessions</b>."
+       ],
+       "ex": "Na resposta a um phishing: revogar sessões, resetar senha, remover o método MFA que o atacante cadastrou e apagar a regra de encaminhamento de e-mail.",
+       "vs": [
+        [
+         "Desativar a conta",
+         "Desativar impede novos logins; revogar derruba os existentes. Em incidente, faça os dois."
+        ]
+       ],
+       "code": "Connect-MgGraph -Scopes \"User.RevokeSessions.All\"\nRevoke-MgUserSignInSession -UserId ana@empresa.com",
+       "exam": "Conta comprometida: resetar senha + revogar sessões + revisar MFA.",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "phishing",
+         "Golpe que engana a pessoa para entregar senha, código ou aprovar um login."
+        ],
+        [
+         "PowerShell",
+         "Linguagem e terminal de automação da Microsoft; usado para administrar AD e Entra."
+        ],
+        [
+         "Microsoft Graph",
+         "A API única da Microsoft 365/Entra; também tem um módulo de PowerShell."
+        ]
+       ],
+       "group": "Sessão"
+      }
+     ]
+    },
+    {
+     "analogy": "O cookie de sessão é a pulseira do show: você mostrou o ingresso na entrada uma vez. Se alguém copia a sua pulseira, entra sem ingresso."
+    },
+    {
+     "h": "Controles de sessão no Entra"
+    },
+    {
+     "table": [
+      [
+       "Controle",
+       "O que faz"
+      ],
+      [
+       "Sign-in frequency",
+       "Obriga autenticar de novo após X horas"
+      ],
+      [
+       "Persistent browser session",
+       "Controla o 'manter conectado'"
+      ],
+      [
+       "Continuous Access Evaluation (CAE)",
+       "Apps compatíveis (Exchange, SharePoint, Teams, Graph) derrubam o token quase em tempo real se a conta for desativada, a senha trocada ou o IP mudar para um local bloqueado"
+      ],
+      [
+       "Token protection",
+       "Amarra o token ao dispositivo, impedindo usar o token roubado em outra máquina (para apps e plataformas suportados)"
+      ],
+      [
+       "Revoke sessions",
+       "Invalida refresh tokens e sessões do usuário"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Infostealers vendem pacotes de cookies de sessão em mercados criminosos: entrar com cookie é 'login sem login'.",
+      "Tokens de longa duração esquecidos em scripts e pipelines dão acesso persistente."
+     ],
+     "blue": [
+      "Acesso só de dispositivos gerenciados/compliant aos apps críticos.",
+      "CAE + revogação imediata na resposta a incidente.",
+      "Detecção de 'token anômalo' e 'impossible travel' (Identity Protection)."
+     ]
+    },
+    {
+     "tip": "Incidente com conta comprometida: trocar a senha NÃO basta. Revogue sessões/tokens e verifique métodos de MFA e regras de caixa de correio criados pelo atacante."
+    }
+   ]
+  }
+ ]
+}

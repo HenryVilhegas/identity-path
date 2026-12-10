@@ -1,0 +1,79 @@
+{
+ "level": "Módulo 7",
+ "sections": [
+  {
+   "title": "Identidade híbrida: por que e quais peças",
+   "blocks": [
+    {
+     "list": [
+      "<b>Identidade híbrida</b>: o mesmo usuário existe no AD local e no Entra ID, com o AD como <b>fonte de autoridade</b> (source of authority) para os objetos sincronizados.",
+      "Peças: <b>AD DS</b> (fonte) → ferramenta de sincronização (<b>Entra Connect Sync</b> ou <b>Cloud Sync</b>) → <b>Entra ID</b>; mais um método de autenticação (PHS, PTA ou federação).",
+      "Objetos sincronizados são editados no AD; no Entra eles ficam 'somente leitura' (salvo atributos com writeback).",
+      "Âncora (sourceAnchor/immutableId): liga o objeto do AD ao do Entra (normalmente ms-DS-ConsistencyGuid).",
+      "A Microsoft recomenda <b>PHS</b> como método principal (ou de reserva) e mover a autenticação para a nuvem sempre que possível."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PHS, PTA ou federação",
+   "blocks": [
+    {
+     "list": [
+      "<b>PHS</b> (Password Hash Synchronization): sincroniza um <b>hash do hash</b> da senha (com salt e milhares de iterações) para o Entra, que valida o login sozinho.",
+      "<b>PTA</b> (Pass-through Authentication): o Entra repassa a validação da senha para <b>agentes</b> instalados no ambiente local, que consultam o AD.",
+      "<b>Federação</b> (AD FS ou outro IdP): o Entra redireciona o login para o servidor de federação local, que emite um token.",
+      "<b>PHS</b> é o mais simples e resiliente (funciona mesmo com o AD local fora) e habilita a detecção de <b>credenciais vazadas</b>. PTA/federação dependem da infraestrutura local estar de pé.",
+      "<b>Seamless SSO</b> dá login automático em máquinas do domínio na rede corporativa; com dispositivos Entra joined/hybrid joined, o <b>PRT</b> já faz o SSO.",
+      "🧰 <b>Ferramentas desta seção</b>: Password Hash Synchronization, Staged rollout. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Entra Connect Sync × Cloud Sync",
+   "blocks": [
+    {
+     "list": [
+      "<b>Microsoft Entra Connect Sync</b>: aplicativo instalado num servidor local, com motor completo de sincronização (regras customizáveis, write-back amplo, Exchange híbrido). Mantenha sempre na versão suportada.",
+      "<b>Microsoft Entra Cloud Sync</b>: agentes leves; configuração e motor ficam na nuvem; suporta várias florestas desconectadas e alta disponibilidade com vários agentes. É a direção recomendada pela Microsoft quando atende aos requisitos.",
+      "<b>Staging mode</b> (Connect Sync): um segundo servidor pronto para assumir, sem exportar mudanças.",
+      "<b>Filtragem</b>: sincronize só as OUs necessárias (nada de contas de serviço e admins Tier 0 do AD indo para a nuvem).",
+      "Ciclo delta a cada 30 minutos (Connect Sync); senha (PHS) a cada ~2 minutos.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Entra Connect Sync, Microsoft Entra Cloud Sync. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dispositivos: joined, hybrid joined e registered",
+   "blocks": [
+    {
+     "list": [
+      "<b>Microsoft Entra registered</b>: dispositivo pessoal (BYOD) registrado; o usuário entra com a conta da empresa em apps.",
+      "<b>Microsoft Entra joined</b>: dispositivo corporativo ingressado direto no Entra (sem AD); login com a conta Entra; ideal para empresas cloud-first.",
+      "<b>Microsoft Entra hybrid joined</b>: ingressado no AD local <b>e</b> registrado no Entra; comum em empresas com AD e GPOs.",
+      "O dispositivo ingressado recebe um <b>PRT</b> (Primary Refresh Token), que dá SSO para apps do Entra e é sinal para Conditional Access.",
+      "Com <b>Intune</b>, o dispositivo pode ser marcado como <b>compliant</b> (criptografado, atualizado, com antivírus), outro sinal forte para CA.",
+      "<b>dsregcmd /status</b> mostra o estado do dispositivo (AzureAdJoined, DomainJoined, PRT).",
+      "🧰 <b>Ferramentas desta seção</b>: dsregcmd /status. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Segurança do ambiente híbrido",
+   "blocks": [
+    {
+     "list": [
+      "Em ambiente híbrido, os sistemas de sincronização e federação são <b>Tier 0</b>: Entra Connect/Cloud Sync, agentes PTA, AD FS e o objeto de computador do Seamless SSO (AZUREADSSOACC, troque a chave periodicamente).",
+      "Admins da nuvem devem ser <b>cloud-only</b>: se o AD for comprometido, o atacante não herda automaticamente os papéis do Entra.",
+      "<b>Não sincronize</b> contas privilegiadas do AD (Domain Admins etc.) para o Entra.",
+      "Cuidado com <b>soft match/hard match</b>: um objeto do AD pode 'assumir' um usuário existente na nuvem. A Microsoft bloqueia por padrão o casamento com contas que têm papéis administrativos; mantenha as proteções habilitadas.",
+      "Ataque comum: comprometer o AD e, a partir dele, chegar à nuvem (via sync, AD FS ou senhas iguais). E o caminho inverso também existe (writeback mal controlado)."
+     ]
+    }
+   ]
+  }
+ ]
+}

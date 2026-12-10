@@ -1,0 +1,407 @@
+{
+ "level": "Módulo 9",
+ "name": "9 · PAM e governança",
+ "description": "Acesso privilegiado, PIM, IGA, revisões, SoD e cofres de segredos.",
+ "flashcards": [
+  {
+   "id": "pam-fc-1",
+   "topic": "PAM: proteger contas privilegiadas",
+   "front": "CyberArk / BeyondTrust / Delinea (PAM corporativo)",
+   "back": "Plataformas de mercado que guardam, rotacionam e controlam o uso de credenciais privilegiadas, com gravação de sessão."
+  },
+  {
+   "id": "pam-fc-2",
+   "topic": "Microsoft Entra PIM",
+   "front": "Microsoft Entra Privileged Identity Management (PIM)",
+   "back": "Gerencia papéis privilegiados com ativação just-in-time, aprovação e auditoria."
+  },
+  {
+   "id": "pam-fc-3",
+   "topic": "IGA: governança do ciclo de vida",
+   "front": "Entitlement management (access packages)",
+   "back": "Agrupa acessos em pacotes que as pessoas solicitam, com aprovação, expiração e revisão."
+  },
+  {
+   "id": "pam-fc-4",
+   "topic": "IGA: governança do ciclo de vida",
+   "front": "Lifecycle workflows",
+   "back": "Automatiza tarefas de entrada, mudança e saída a partir dos atributos do usuário (ex.: data de admissão)."
+  },
+  {
+   "id": "pam-fc-5",
+   "topic": "Revisões de acesso, SoD e auditoria",
+   "front": "Access reviews (Entra ID)",
+   "back": "Campanhas de revisão de membros de grupos, apps, papéis e convidados, com decisões auditáveis."
+  },
+  {
+   "id": "pam-fc-6",
+   "topic": "Segredos de máquinas e cofres",
+   "front": "Azure Key Vault",
+   "back": "Cofre gerenciado para segredos, chaves de criptografia e certificados no Azure."
+  },
+  {
+   "id": "pam-fc-7",
+   "topic": "Segredos de máquinas e cofres",
+   "front": "HashiCorp Vault",
+   "back": "Cofre de segredos multicloud, com segredos dinâmicos, PKI e criptografia como serviço."
+  },
+  {
+   "id": "pam-fc-8",
+   "topic": "PAM: proteger contas privilegiadas",
+   "front": "PAM",
+   "back": "Descoberta, cofre, rotação, JIT, gravação de sessão de contas privilegiadas."
+  },
+  {
+   "id": "pam-fc-9",
+   "topic": "PAM: proteger contas privilegiadas",
+   "front": "Zero standing privilege",
+   "back": "Sem privilégio permanente."
+  },
+  {
+   "id": "pam-fc-10",
+   "topic": "Microsoft Entra PIM",
+   "front": "Elegível × ativo (PIM)",
+   "back": "Pode ativar quando precisar × já tem o papel."
+  },
+  {
+   "id": "pam-fc-11",
+   "topic": "Microsoft Entra PIM",
+   "front": "PIM for Groups",
+   "back": "JIT para associação a grupos."
+  },
+  {
+   "id": "pam-fc-12",
+   "topic": "IGA: governança do ciclo de vida",
+   "front": "IGA",
+   "back": "Ciclo de vida, solicitações, revisões, SoD e relatórios."
+  },
+  {
+   "id": "pam-fc-13",
+   "topic": "IGA: governança do ciclo de vida",
+   "front": "Catálogo (entitlement)",
+   "back": "Conjunto de recursos de onde saem os access packages."
+  },
+  {
+   "id": "pam-fc-14",
+   "topic": "Revisões de acesso, SoD e auditoria",
+   "front": "Recertificação",
+   "back": "Confirmação periódica de que o acesso ainda é necessário."
+  },
+  {
+   "id": "pam-fc-15",
+   "topic": "Segredos de máquinas e cofres",
+   "front": "Secret scanning",
+   "back": "Detecção de segredos em repositórios (com push protection)."
+  }
+ ],
+ "questions": [
+  {
+   "id": "pam-q-1",
+   "topic": "PAM: proteger contas privilegiadas",
+   "difficulty": "facil",
+   "question": "O que significa 'zero standing privilege'?",
+   "options": [
+    "Todos os admins têm o mesmo privilégio",
+    "Ninguém mantém privilégio permanente; ele é ativado sob demanda e por tempo limitado",
+    "Ninguém pode ser administrador",
+    "Privilégios nunca são auditados"
+   ],
+   "answer": 1,
+   "explanation": "JIT + time-bound.",
+   "wrong": {
+    "Ninguém pode ser administrador": "Ainda existem admins, mas sob demanda.",
+    "Todos os admins têm o mesmo privilégio": "Não é isso.",
+    "Privilégios nunca são auditados": "É o oposto."
+   }
+  },
+  {
+   "id": "pam-q-2",
+   "topic": "PAM: proteger contas privilegiadas",
+   "difficulty": "medio",
+   "question": "Seis pessoas usam a mesma senha de administrador do banco. Qual o principal problema?",
+   "options": [
+    "O banco fica mais lento",
+    "Nenhum, se a senha for longa",
+    "A senha fica mais forte com mais usuários",
+    "Falta de rastreabilidade: não dá para saber quem fez o quê"
+   ],
+   "answer": 3,
+   "explanation": "PAM: acesso individual, gravação, rotação.",
+   "wrong": {
+    "A senha fica mais forte com mais usuários": "Não.",
+    "O banco fica mais lento": "Sem relação.",
+    "Nenhum, se a senha for longa": "O problema é de responsabilização."
+   }
+  },
+  {
+   "id": "pam-q-3",
+   "topic": "PAM: proteger contas privilegiadas",
+   "difficulty": "medio",
+   "question": "Qual função de um PAM permite ver depois exatamente o que o administrador fez no servidor?",
+   "options": [
+    "Gravação de sessão",
+    "Rotação de senha",
+    "Descoberta de contas",
+    "SSO"
+   ],
+   "answer": 0,
+   "explanation": "Evidência para investigação e auditoria.",
+   "wrong": {
+    "Rotação de senha": "Troca a senha, não grava.",
+    "Descoberta de contas": "Encontra contas.",
+    "SSO": "Login único."
+   }
+  },
+  {
+   "id": "pam-q-4",
+   "topic": "Microsoft Entra PIM",
+   "difficulty": "facil",
+   "question": "No PIM, qual tipo de atribuição exige que o usuário ative o papel quando precisar?",
+   "options": [
+    "Elegível",
+    "Permanente direta",
+    "Convidado",
+    "Ativa"
+   ],
+   "answer": 0,
+   "explanation": "Elegível + ativação JIT.",
+   "wrong": {
+    "Ativa": "Ativa já está em vigor.",
+    "Permanente direta": "Sempre ativa.",
+    "Convidado": "Não é tipo de atribuição."
+   }
+  },
+  {
+   "id": "pam-q-5",
+   "topic": "Microsoft Entra PIM",
+   "difficulty": "medio",
+   "question": "Quais configurações de ativação do PIM aumentam a segurança de um papel crítico?",
+   "options": [
+    "Exigir MFA na ativação",
+    "Limitar a duração da ativação",
+    "Exigir aprovação",
+    "Ativação permanente",
+    "Dispensar justificativa"
+   ],
+   "answer": [
+    0,
+    2,
+    1
+   ],
+   "explanation": "MFA, aprovação, duração curta, justificativa.",
+   "wrong": {
+    "Ativação permanente": "Anula o JIT.",
+    "Dispensar justificativa": "Perde rastreabilidade."
+   }
+  },
+  {
+   "id": "pam-q-6",
+   "topic": "Microsoft Entra PIM",
+   "difficulty": "medio",
+   "question": "Qual licença é necessária para o Entra PIM?",
+   "options": [
+    "Entra ID Free",
+    "Microsoft Entra ID P2 (ou Entra ID Governance)",
+    "Entra ID P1",
+    "Nenhuma"
+   ],
+   "answer": 1,
+   "explanation": "PIM é recurso P2/Governance.",
+   "wrong": {
+    "Entra ID Free": "Não inclui PIM.",
+    "Entra ID P1": "P1 não inclui PIM.",
+    "Nenhuma": "Exige licença."
+   }
+  },
+  {
+   "id": "pam-q-7",
+   "topic": "Microsoft Entra PIM",
+   "difficulty": "dificil",
+   "question": "Para que serve o PIM for Groups?",
+   "options": [
+    "Criar grupos dinâmicos",
+    "Dar associação just-in-time a grupos (ex.: grupo que concede acesso administrativo a um app ou à AWS)",
+    "Sincronizar grupos do AD",
+    "Enviar e-mails para grupos"
+   ],
+   "answer": 1,
+   "explanation": "Estende o JIT além dos papéis do diretório.",
+   "wrong": {
+    "Criar grupos dinâmicos": "Isso é associação dinâmica.",
+    "Sincronizar grupos do AD": "Isso é o Entra Connect.",
+    "Enviar e-mails para grupos": "Não é a função."
+   }
+  },
+  {
+   "id": "pam-q-8",
+   "topic": "IGA: governança do ciclo de vida",
+   "difficulty": "medio",
+   "question": "Um 'pacote' de acessos (Teams + SharePoint + app) solicitado com aprovação e expiração é um:",
+   "options": [
+    "Conditional Access",
+    "Grupo dinâmico",
+    "Administrative unit",
+    "Access package (entitlement management)"
+   ],
+   "answer": 3,
+   "explanation": "Catálogo → pacote → política.",
+   "wrong": {
+    "Grupo dinâmico": "Não tem solicitação nem expiração por pedido.",
+    "Administrative unit": "Delegação administrativa.",
+    "Conditional Access": "Controla como se entra, não o que se recebe."
+   }
+  },
+  {
+   "id": "pam-q-9",
+   "topic": "IGA: governança do ciclo de vida",
+   "difficulty": "medio",
+   "question": "Qual recurso do Entra ID Governance executa tarefas automáticas no primeiro e no último dia do funcionário?",
+   "options": [
+    "PIM",
+    "Named locations",
+    "Lifecycle workflows",
+    "Access reviews"
+   ],
+   "answer": 2,
+   "explanation": "Gatilhos por atributos de admissão/saída.",
+   "wrong": {
+    "Access reviews": "Revisões periódicas.",
+    "PIM": "Papéis privilegiados.",
+    "Named locations": "Locais para CA."
+   }
+  },
+  {
+   "id": "pam-q-10",
+   "topic": "IGA: governança do ciclo de vida",
+   "difficulty": "facil",
+   "question": "Qual destas é uma ferramenta de IGA de mercado?",
+   "options": [
+    "Burp Suite",
+    "Wireshark",
+    "Nmap",
+    "SailPoint"
+   ],
+   "answer": 3,
+   "explanation": "Também Saviynt, Omada, One Identity.",
+   "wrong": {
+    "Wireshark": "Analisador de rede.",
+    "Nmap": "Scanner de rede.",
+    "Burp Suite": "Teste de aplicações web."
+   }
+  },
+  {
+   "id": "pam-q-11",
+   "topic": "Revisões de acesso, SoD e auditoria",
+   "difficulty": "medio",
+   "question": "O que é 'rubber stamping' numa revisão de acesso?",
+   "options": [
+    "Revisar só convidados",
+    "O revisor aprovar tudo sem analisar",
+    "Usar carimbo digital",
+    "Remover todos os acessos"
+   ],
+   "answer": 1,
+   "explanation": "Combata com recomendações e métricas.",
+   "wrong": {
+    "Remover todos os acessos": "É o oposto.",
+    "Usar carimbo digital": "Não é isso.",
+    "Revisar só convidados": "Não."
+   }
+  },
+  {
+   "id": "pam-q-12",
+   "topic": "Revisões de acesso, SoD e auditoria",
+   "difficulty": "medio",
+   "question": "Qual configuração faz a revisão de acesso remover sozinha os acessos negados?",
+   "options": [
+    "Staging mode",
+    "Smart lockout",
+    "Report-only",
+    "Auto-apply results to resource"
+   ],
+   "answer": 3,
+   "explanation": "Sem depender de chamado posterior.",
+   "wrong": {
+    "Report-only": "É do Conditional Access.",
+    "Staging mode": "É do Entra Connect.",
+    "Smart lockout": "É de senha."
+   }
+  },
+  {
+   "id": "pam-q-13",
+   "topic": "Revisões de acesso, SoD e auditoria",
+   "difficulty": "dificil",
+   "question": "Uma regra impede que a mesma pessoa tenha 'cadastrar fornecedor' e 'aprovar pagamento'. Isso é:",
+   "options": [
+    "Segregação de funções (SoD)",
+    "Menor privilégio",
+    "Zero Trust",
+    "Need-to-know"
+   ],
+   "answer": 0,
+   "explanation": "Evita fraude por uma pessoa só.",
+   "wrong": {
+    "Menor privilégio": "Relacionado, mas o conceito específico é SoD.",
+    "Zero Trust": "Mais amplo.",
+    "Need-to-know": "Relativo a informação."
+   }
+  },
+  {
+   "id": "pam-q-14",
+   "topic": "Segredos de máquinas e cofres",
+   "difficulty": "medio",
+   "question": "Um app no Azure precisa da senha do banco. Qual a forma recomendada?",
+   "options": [
+    "Senha no nome do servidor",
+    "Variável de ambiente digitada por um dev",
+    "Senha no appsettings.json",
+    "Guardar no Key Vault e o app ler com a própria managed identity"
+   ],
+   "answer": 3,
+   "explanation": "Cofre + identidade de workload.",
+   "wrong": {
+    "Senha no appsettings.json": "Fica exposta no código/servidor.",
+    "Variável de ambiente digitada por um dev": "Ainda exposta e sem rotação.",
+    "Senha no nome do servidor": "Absurdo."
+   }
+  },
+  {
+   "id": "pam-q-15",
+   "topic": "Segredos de máquinas e cofres",
+   "difficulty": "medio",
+   "question": "Uma chave de nuvem foi publicada num repositório público. Primeira ação?",
+   "options": [
+    "Revogar/rotacionar a chave imediatamente e checar o uso",
+    "Tornar o repositório privado e só",
+    "Esperar o alerta do provedor",
+    "Apagar o commit e seguir"
+   ],
+   "answer": 0,
+   "explanation": "Revogar antes de limpar.",
+   "wrong": {
+    "Apagar o commit e seguir": "O histórico e robôs já capturaram.",
+    "Tornar o repositório privado e só": "A chave continua válida.",
+    "Esperar o alerta do provedor": "Cada minuto conta."
+   }
+  },
+  {
+   "id": "pam-q-16",
+   "topic": "Segredos de máquinas e cofres",
+   "difficulty": "dificil",
+   "question": "O que são segredos dinâmicos (ex.: HashiCorp Vault)?",
+   "options": [
+    "Senhas que mudam de tamanho",
+    "Segredos guardados em memória RAM",
+    "Credenciais criadas sob demanda para cada consumidor, com validade curta, e revogadas depois",
+    "Senhas geradas pelo usuário"
+   ],
+   "answer": 2,
+   "explanation": "Reduz o impacto de vazamentos.",
+   "wrong": {
+    "Senhas que mudam de tamanho": "Não.",
+    "Segredos guardados em memória RAM": "Não é a definição.",
+    "Senhas geradas pelo usuário": "Não."
+   }
+  }
+ ]
+}

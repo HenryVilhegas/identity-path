@@ -1,0 +1,539 @@
+{
+ "level": "Módulo 3",
+ "name": "3 · Protocolos",
+ "description": "Kerberos, NTLM, LDAP, SAML, OAuth 2.0, OIDC e JWT.",
+ "flashcards": [
+  {
+   "id": "prot-fc-1",
+   "topic": "Kerberos passo a passo",
+   "front": "klist",
+   "back": "Comando do Windows que mostra (e apaga) os tickets Kerberos da sua sessão."
+  },
+  {
+   "id": "prot-fc-2",
+   "topic": "Kerberos passo a passo",
+   "front": "setspn",
+   "back": "Ferramenta para listar, criar e achar SPNs duplicados no AD."
+  },
+  {
+   "id": "prot-fc-3",
+   "topic": "SAML 2.0",
+   "front": "Enterprise application SAML (Entra ID)",
+   "back": "Cadastro de um app SaaS no Entra ID para SSO via SAML."
+  },
+  {
+   "id": "prot-fc-4",
+   "topic": "SAML 2.0",
+   "front": "SAML-tracer (extensão de navegador)",
+   "back": "Extensão que mostra as mensagens SAML trocadas no login."
+  },
+  {
+   "id": "prot-fc-5",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "front": "App registration (Entra ID)",
+   "back": "Registro de um aplicativo no Entra ID para que ele use OIDC/OAuth."
+  },
+  {
+   "id": "prot-fc-6",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "front": "Configurações de consentimento de usuário",
+   "back": "Controla se usuários podem autorizar apps a acessar dados em nome deles."
+  },
+  {
+   "id": "prot-fc-7",
+   "topic": "Kerberos passo a passo",
+   "front": "AS-REQ/AS-REP",
+   "back": "Pedido e entrega do TGT (event 4768)."
+  },
+  {
+   "id": "prot-fc-8",
+   "topic": "Kerberos passo a passo",
+   "front": "TGS-REQ/TGS-REP",
+   "back": "Pedido e entrega do ticket de serviço (event 4769)."
+  },
+  {
+   "id": "prot-fc-9",
+   "topic": "Kerberos passo a passo",
+   "front": "PAC",
+   "back": "Parte do ticket com os grupos/SIDs do usuário."
+  },
+  {
+   "id": "prot-fc-10",
+   "topic": "Kerberos passo a passo",
+   "front": "Porta do Kerberos",
+   "back": "88 (TCP/UDP)."
+  },
+  {
+   "id": "prot-fc-11",
+   "topic": "NTLM e por que está sendo desligado",
+   "front": "NTLM relay",
+   "back": "Repassar a autenticação NTLM da vítima para outro servidor."
+  },
+  {
+   "id": "prot-fc-12",
+   "topic": "NTLM e por que está sendo desligado",
+   "front": "LLMNR/NBT-NS",
+   "back": "Resolução de nomes por broadcast; facilita capturar hashes. Desative."
+  },
+  {
+   "id": "prot-fc-13",
+   "topic": "SAML 2.0",
+   "front": "ACS / Reply URL",
+   "back": "Endereço do SP que recebe a assertion."
+  },
+  {
+   "id": "prot-fc-14",
+   "topic": "SAML 2.0",
+   "front": "SP-initiated × IdP-initiated",
+   "back": "Começa no app × começa no portal do IdP."
+  },
+  {
+   "id": "prot-fc-15",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "front": "PKCE",
+   "back": "Prova que quem troca o código é quem o pediu."
+  },
+  {
+   "id": "prot-fc-16",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "front": "Delegated × application permission",
+   "back": "Em nome do usuário × do próprio app (sem usuário, exige admin)."
+  },
+  {
+   "id": "prot-fc-17",
+   "topic": "Tokens JWT e claims",
+   "front": "Partes do JWT",
+   "back": "header.payload.signature (Base64URL)."
+  },
+  {
+   "id": "prot-fc-18",
+   "topic": "Tokens JWT e claims",
+   "front": "aud",
+   "back": "Audiência: para qual API o token foi emitido."
+  }
+ ],
+ "questions": [
+  {
+   "id": "prot-q-1",
+   "topic": "Kerberos passo a passo",
+   "difficulty": "facil",
+   "question": "No Kerberos, qual ticket o usuário recebe no login e usa para pedir acesso a outros serviços?",
+   "options": [
+    "Ticket de serviço",
+    "TGT (Ticket-Granting Ticket)",
+    "ID token",
+    "NT hash"
+   ],
+   "answer": 1,
+   "explanation": "TGT é o 'passe' do dia.",
+   "wrong": {
+    "Ticket de serviço": "É obtido depois, com o TGT.",
+    "NT hash": "É um hash, não um ticket.",
+    "ID token": "É um token do OIDC."
+   }
+  },
+  {
+   "id": "prot-q-2",
+   "topic": "Kerberos passo a passo",
+   "difficulty": "medio",
+   "question": "O ticket de serviço (TGS) é cifrado com a chave de qual conta?",
+   "options": [
+    "Do krbtgt",
+    "Do usuário que pediu",
+    "Do administrador do domínio",
+    "Da conta que executa o serviço (dona do SPN)"
+   ],
+   "answer": 3,
+   "explanation": "Por isso senha fraca na conta de serviço permite Kerberoasting.",
+   "wrong": {
+    "Do usuário que pediu": "O TGT/sessão usa chaves do usuário, mas o ticket de serviço é para o serviço decifrar.",
+    "Do krbtgt": "O krbtgt assina o TGT.",
+    "Do administrador do domínio": "Não participa."
+   }
+  },
+  {
+   "id": "prot-q-3",
+   "topic": "Kerberos passo a passo",
+   "difficulty": "medio",
+   "question": "Qual a tolerância padrão de diferença de relógio no Kerberos do AD?",
+   "options": [
+    "5 minutos",
+    "1 hora",
+    "30 segundos",
+    "Não há limite"
+   ],
+   "answer": 0,
+   "explanation": "Relógio fora gera KRB_AP_ERR_SKEW.",
+   "wrong": {
+    "30 segundos": "Menor que o padrão.",
+    "1 hora": "Muito maior que o padrão.",
+    "Não há limite": "Há limite, por causa dos timestamps."
+   }
+  },
+  {
+   "id": "prot-q-4",
+   "topic": "Kerberos passo a passo",
+   "difficulty": "dificil",
+   "question": "Qual conta, se tiver o hash roubado, permite forjar TGTs para qualquer usuário (Golden Ticket)?",
+   "options": [
+    "Administrator",
+    "krbtgt",
+    "Guest",
+    "A conta de computador do DC"
+   ],
+   "answer": 1,
+   "explanation": "A chave do krbtgt assina todos os TGTs.",
+   "wrong": {
+    "Administrator": "Permite muito, mas não forjar TGTs por si só.",
+    "Guest": "Desativada e sem poder.",
+    "A conta de computador do DC": "Sua chave forja tickets de serviço do DC (Silver), não TGTs."
+   }
+  },
+  {
+   "id": "prot-q-5",
+   "topic": "Kerberos passo a passo",
+   "difficulty": "medio",
+   "question": "Qual Event ID no DC registra pedidos de ticket de serviço Kerberos (útil para detectar Kerberoasting)?",
+   "options": [
+    "4624",
+    "4769",
+    "4720",
+    "4625"
+   ],
+   "answer": 1,
+   "explanation": "4768 = TGT; 4769 = ticket de serviço.",
+   "wrong": {
+    "4624": "Logon bem-sucedido na máquina.",
+    "4625": "Falha de logon.",
+    "4720": "Criação de conta de usuário."
+   }
+  },
+  {
+   "id": "prot-q-6",
+   "topic": "Kerberos passo a passo",
+   "difficulty": "medio",
+   "question": "Ana foi adicionada a um grupo, mas ainda não acessa a pasta. O que resolve sem reiniciar o servidor?",
+   "options": [
+    "Recriar a pasta",
+    "Desativar o Kerberos",
+    "Fazer logoff/logon (ou limpar os tickets com klist purge) para receber um ticket com o PAC atualizado",
+    "Trocar a senha do krbtgt"
+   ],
+   "answer": 2,
+   "explanation": "Os grupos vêm no PAC do ticket.",
+   "wrong": {
+    "Trocar a senha do krbtgt": "Exagerado e sem relação.",
+    "Recriar a pasta": "O problema é o ticket antigo.",
+    "Desativar o Kerberos": "Pioraria a segurança."
+   }
+  },
+  {
+   "id": "prot-q-7",
+   "topic": "NTLM e por que está sendo desligado",
+   "difficulty": "facil",
+   "question": "Quando o Windows costuma usar NTLM em vez de Kerberos?",
+   "options": [
+    "Quando o relógio está certo",
+    "Quando o recurso é acessado por IP ou não há SPN/DC disponível",
+    "Sempre que o usuário é admin",
+    "Só em Linux"
+   ],
+   "answer": 1,
+   "explanation": "Acesso por IP força NTLM.",
+   "wrong": {
+    "Sempre que o usuário é admin": "Não depende de ser admin.",
+    "Só em Linux": "NTLM é do mundo Windows.",
+    "Quando o relógio está certo": "Relógio certo favorece o Kerberos."
+   }
+  },
+  {
+   "id": "prot-q-8",
+   "topic": "NTLM e por que está sendo desligado",
+   "difficulty": "medio",
+   "question": "Qual ataque reaproveita o hash NT sem descobrir a senha?",
+   "options": [
+    "Pass-the-Hash",
+    "Kerberoasting",
+    "Golden SAML",
+    "Password spray"
+   ],
+   "answer": 0,
+   "explanation": "NTLM aceita o hash como prova.",
+   "wrong": {
+    "Kerberoasting": "Quebra senhas de contas de serviço a partir de tickets.",
+    "Password spray": "Adivinha senhas.",
+    "Golden SAML": "Forja assertions SAML."
+   }
+  },
+  {
+   "id": "prot-q-9",
+   "topic": "NTLM e por que está sendo desligado",
+   "difficulty": "dificil",
+   "question": "Qual medida impede o relay de autenticação NTLM para servidores SMB?",
+   "options": [
+    "Usar RC4",
+    "Ativar LLMNR",
+    "Aumentar o tamanho da senha",
+    "Exigir assinatura SMB (SMB signing)"
+   ],
+   "answer": 3,
+   "explanation": "Assinatura amarra a sessão a quem autenticou.",
+   "wrong": {
+    "Aumentar o tamanho da senha": "Não impede o relay da resposta.",
+    "Ativar LLMNR": "Facilita a captura.",
+    "Usar RC4": "Sem relação; e é fraco."
+   }
+  },
+  {
+   "id": "prot-q-10",
+   "topic": "NTLM e por que está sendo desligado",
+   "difficulty": "medio",
+   "question": "Qual configuração de rede facilita capturar hashes NetNTLM com ferramentas como o Responder?",
+   "options": [
+    "LLMNR e NBT-NS habilitados",
+    "DNS funcionando corretamente",
+    "SMB signing obrigatório",
+    "Kerberos com AES"
+   ],
+   "answer": 0,
+   "explanation": "Desative LLMNR/NBT-NS por GPO.",
+   "wrong": {
+    "DNS funcionando corretamente": "DNS correto reduz o problema.",
+    "Kerberos com AES": "Sem relação com a captura.",
+    "SMB signing obrigatório": "Ajuda a impedir o relay."
+   }
+  },
+  {
+   "id": "prot-q-11",
+   "topic": "NTLM e por que está sendo desligado",
+   "difficulty": "medio",
+   "question": "Qual é a situação do NTLM segundo a Microsoft?",
+   "options": [
+    "Só é usado no Entra ID",
+    "É o protocolo recomendado para novos apps",
+    "Foi removido completamente em 2020",
+    "Está descontinuado e sendo desligado por padrão em fases; o NTLMv1 já foi removido das versões novas do Windows"
+   ],
+   "answer": 3,
+   "explanation": "Planeje auditar e eliminar dependências.",
+   "wrong": {
+    "É o protocolo recomendado para novos apps": "É o contrário.",
+    "Foi removido completamente em 2020": "Ainda existe e está em processo de desligamento.",
+    "Só é usado no Entra ID": "O Entra ID não usa NTLM."
+   }
+  },
+  {
+   "id": "prot-q-12",
+   "topic": "LDAP: assinatura e channel binding",
+   "difficulty": "medio",
+   "question": "O que o LDAP channel binding protege?",
+   "options": [
+    "Substitui o Kerberos",
+    "Acelera as consultas",
+    "Cifra o banco do AD",
+    "Impede repassar (relay) uma autenticação LDAP sobre TLS por outro canal"
+   ],
+   "answer": 3,
+   "explanation": "Amarra a autenticação ao canal TLS.",
+   "wrong": {
+    "Cifra o banco do AD": "Não é função dele.",
+    "Substitui o Kerberos": "Não substitui.",
+    "Acelera as consultas": "Não é o objetivo."
+   }
+  },
+  {
+   "id": "prot-q-13",
+   "topic": "SAML 2.0",
+   "difficulty": "facil",
+   "question": "No SAML, quem emite a assertion assinada?",
+   "options": [
+    "O navegador",
+    "O IdP (provedor de identidade)",
+    "O DNS",
+    "O SP (aplicação)"
+   ],
+   "answer": 1,
+   "explanation": "IdP autentica e assina.",
+   "wrong": {
+    "O SP (aplicação)": "O SP recebe e valida.",
+    "O navegador": "Só transporta.",
+    "O DNS": "Sem relação."
+   }
+  },
+  {
+   "id": "prot-q-14",
+   "topic": "SAML 2.0",
+   "difficulty": "medio",
+   "question": "O SSO SAML de um app parou e o erro é 'invalid signature'. Causa mais provável?",
+   "options": [
+    "O certificado de assinatura do IdP foi trocado/venceu e o app ainda usa o antigo",
+    "O DNS do usuário caiu",
+    "O app não suporta MFA",
+    "O usuário esqueceu a senha"
+   ],
+   "answer": 0,
+   "explanation": "Atualize o certificado/metadados no SP.",
+   "wrong": {
+    "O usuário esqueceu a senha": "Daria erro no IdP, não no app.",
+    "O DNS do usuário caiu": "Não geraria erro de assinatura.",
+    "O app não suporta MFA": "Sem relação com a assinatura."
+   }
+  },
+  {
+   "id": "prot-q-15",
+   "topic": "SAML 2.0",
+   "difficulty": "dificil",
+   "question": "O que é um ataque Golden SAML?",
+   "options": [
+    "Quebrar a senha do krbtgt",
+    "Alterar o DNS do IdP",
+    "Phishing de MFA",
+    "Forjar assertions com a chave de assinatura roubada do IdP para entrar em apps federados como qualquer usuário"
+   ],
+   "answer": 3,
+   "explanation": "Proteja o IdP (ex.: AD FS) como Tier 0.",
+   "wrong": {
+    "Quebrar a senha do krbtgt": "Isso é relacionado a Golden Ticket.",
+    "Phishing de MFA": "Não precisa do usuário.",
+    "Alterar o DNS do IdP": "Não é a técnica."
+   }
+  },
+  {
+   "id": "prot-q-16",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "difficulty": "facil",
+   "question": "Qual é a diferença principal entre OAuth 2.0 e OpenID Connect?",
+   "options": [
+    "OAuth usa XML e OIDC usa JSON",
+    "OAuth é autorização delegada (access token); OIDC adiciona autenticação (ID token)",
+    "OIDC só funciona com Microsoft",
+    "São a mesma coisa"
+   ],
+   "answer": 1,
+   "explanation": "'Login com Google' é OIDC.",
+   "wrong": {
+    "São a mesma coisa": "OIDC é uma camada sobre o OAuth.",
+    "OAuth usa XML e OIDC usa JSON": "Quem usa XML é o SAML.",
+    "OIDC só funciona com Microsoft": "É padrão aberto."
+   }
+  },
+  {
+   "id": "prot-q-17",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "difficulty": "medio",
+   "question": "Qual fluxo usar num app web/mobile moderno com login de usuário?",
+   "options": [
+    "Authorization code com PKCE",
+    "Resource Owner Password Credentials",
+    "Client credentials",
+    "Implicit"
+   ],
+   "answer": 0,
+   "explanation": "PKCE protege o código de autorização.",
+   "wrong": {
+    "Implicit": "Desaconselhado.",
+    "Resource Owner Password Credentials": "Expõe a senha e não suporta MFA.",
+    "Client credentials": "É para app sem usuário."
+   }
+  },
+  {
+   "id": "prot-q-18",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "difficulty": "medio",
+   "question": "Um serviço em background precisa chamar uma API sem usuário logado. Qual fluxo?",
+   "options": [
+    "Client credentials",
+    "Authorization code + PKCE",
+    "SAML IdP-initiated",
+    "Device code"
+   ],
+   "answer": 0,
+   "explanation": "App para app; prefira certificado ou managed identity.",
+   "wrong": {
+    "Device code": "É para usuário em dispositivo sem teclado.",
+    "Authorization code + PKCE": "Exige um usuário.",
+    "SAML IdP-initiated": "Não é OAuth."
+   }
+  },
+  {
+   "id": "prot-q-19",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "difficulty": "dificil",
+   "question": "Um usuário aceitou um app que pede Mail.Read. Depois, trocou a senha. O app ainda lê os e-mails?",
+   "options": [
+    "Sim, o consentimento e os tokens continuam válidos até serem revogados",
+    "Não, apps OAuth só funcionam por 5 minutos",
+    "Não, a troca de senha anula tudo",
+    "Só se ele fizer login de novo"
+   ],
+   "answer": 0,
+   "explanation": "Remova o consentimento e revogue tokens.",
+   "wrong": {
+    "Não, a troca de senha anula tudo": "O consentimento OAuth não depende da senha.",
+    "Só se ele fizer login de novo": "O app usa refresh tokens.",
+    "Não, apps OAuth só funcionam por 5 minutos": "Refresh tokens duram dias."
+   }
+  },
+  {
+   "id": "prot-q-20",
+   "topic": "OAuth 2.0 e OpenID Connect",
+   "difficulty": "medio",
+   "question": "Qual defesa reduz consent phishing?",
+   "options": [
+    "Desativar o Kerberos",
+    "Liberar consentimento para todos os apps",
+    "Restringir o consentimento de usuários e usar o fluxo de aprovação do administrador",
+    "Exigir senha de 20 caracteres"
+   ],
+   "answer": 2,
+   "explanation": "Controle quais apps podem pedir quais permissões.",
+   "wrong": {
+    "Exigir senha de 20 caracteres": "O ataque não precisa da senha.",
+    "Desativar o Kerberos": "Sem relação.",
+    "Liberar consentimento para todos os apps": "Aumenta o risco."
+   }
+  },
+  {
+   "id": "prot-q-21",
+   "topic": "Tokens JWT e claims",
+   "difficulty": "facil",
+   "question": "O conteúdo de um JWT codificado em Base64URL está protegido contra leitura?",
+   "options": [
+    "Sim, Base64 é criptografia",
+    "Depende do tamanho",
+    "Sim, só o IdP consegue ler",
+    "Não: qualquer um decodifica; a assinatura só impede alteração"
+   ],
+   "answer": 3,
+   "explanation": "Para sigilo seria JWE.",
+   "wrong": {
+    "Sim, Base64 é criptografia": "Base64 é codificação.",
+    "Sim, só o IdP consegue ler": "Qualquer um lê.",
+    "Depende do tamanho": "Não depende."
+   }
+  },
+  {
+   "id": "prot-q-22",
+   "topic": "Tokens JWT e claims",
+   "difficulty": "dificil",
+   "question": "Quais claims uma API DEVE validar no access token?",
+   "options": [
+    "iss (emissor)",
+    "name (nome de exibição)",
+    "given_name",
+    "aud (audiência)",
+    "exp (validade)"
+   ],
+   "answer": [
+    3,
+    0,
+    4
+   ],
+   "explanation": "Além da assinatura: aud, iss, exp.",
+   "wrong": {
+    "name (nome de exibição)": "Informativo, não é critério de segurança.",
+    "given_name": "Informativo."
+   }
+  }
+ ]
+}

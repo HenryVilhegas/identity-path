@@ -1,0 +1,127 @@
+{
+ "level": "Labs",
+ "sections": [
+  {
+   "title": "Lab 0 · Montando o laboratório",
+   "blocks": [
+    {
+     "list": [
+      "Objetivo: ter 1 DC (Windows Server), 1 cliente (Windows 11) e um tenant Entra de teste.",
+      "Custo zero ou quase: versões de avaliação da Microsoft e trial do Entra."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 1 · Criando o domínio",
+   "blocks": [
+    {
+     "list": [
+      "Instalar AD DS e criar a floresta lab.local.",
+      "Ingressar o cliente no domínio."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 2 · OUs, usuários e AGDLP",
+   "blocks": [
+    {
+     "list": [
+      "Montar a estrutura de OUs, criar usuários e aplicar AGDLP numa pasta."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 3 · GPOs de segurança",
+   "blocks": [
+    {
+     "list": [
+      "Criar GPOs que desativam LLMNR e exigem assinatura SMB; verificar com gpresult."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 4 · Windows LAPS",
+   "blocks": [
+    {
+     "list": [
+      "Habilitar o Windows LAPS e ler a senha do admin local do CLI01."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 5 · Auditoria, eventos e avaliação",
+   "blocks": [
+    {
+     "list": [
+      "Gerar e ler eventos importantes; rodar uma avaliação do AD."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 6 · Primeiros passos no Entra ID",
+   "blocks": [
+    {
+     "list": [
+      "Criar usuários e grupos, grupo dinâmico, e configurar MFA com o Authenticator."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 7 · Conditional Access sem se trancar",
+   "blocks": [
+    {
+     "list": [
+      "Criar políticas em report-only, testar com What If e ativar com segurança."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 8 · Sincronizando o AD do lab com o Entra (Cloud Sync)",
+   "blocks": [
+    {
+     "list": [
+      "Levar os usuários do lab.local para o tenant com o Entra Cloud Sync e PHS."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 9 · SSO do Entra ID com a AWS (Identity Center + SCIM)",
+   "blocks": [
+    {
+     "list": [
+      "Entrar na AWS com o login do Entra e provisionar grupos automaticamente."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 10 · Kerberos e NTLM ao vivo",
+   "blocks": [
+    {
+     "list": [
+      "Ver tickets e a diferença entre acesso por nome e por IP."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lab 11 · Limpeza e boas práticas",
+   "blocks": [
+    {
+     "list": [
+      "Evitar custos e deixar o lab seguro."
+     ]
+    }
+   ]
+  }
+ ]
+}

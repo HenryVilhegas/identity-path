@@ -1,0 +1,61 @@
+[
+ {
+  "id": "auth-p-1",
+  "type": "match",
+  "title": "Ataque → defesa",
+  "intro": "Ligue o ataque à melhor defesa.",
+  "pairs": [
+   [
+    "Password spray",
+    "Lista de senhas proibidas + MFA"
+   ],
+   [
+    "MFA fatigue",
+    "Number matching"
+   ],
+   [
+    "Phishing AiTM",
+    "FIDO2/passkey"
+   ],
+   [
+    "SIM swap",
+    "Trocar SMS por app/passkey"
+   ],
+   [
+    "Roubo de cookie por infostealer",
+    "Dispositivo gerenciado + token protection + revogar sessões"
+   ]
+  ],
+  "why": "Cada ataque explora um elo diferente."
+ },
+ {
+  "id": "auth-p-2",
+  "type": "order",
+  "title": "MFA do mais fraco ao mais forte",
+  "intro": "Ordene do mais fraco para o mais forte.",
+  "items": [
+   "Só senha",
+   "SMS",
+   "Push simples",
+   "Push com number matching / TOTP",
+   "FIDO2 / passkey"
+  ],
+  "why": "Resistente a phishing no topo."
+ },
+ {
+  "id": "auth-p-3",
+  "type": "log",
+  "title": "Caça no sign-in log",
+  "intro": "Trecho resumido de sign-in logs do Entra ID (1 hora).",
+  "log": "08:01 ana@empresa.com     Falha 50126 (senha inválida)  IP 185.x.x.10\n08:01 bruno@empresa.com   Falha 50126                   IP 185.x.x.11\n08:02 carla@empresa.com   Falha 50126                   IP 185.x.x.12\n... (mais 640 contas, 1 falha cada, IPs 185.x.x.*)\n08:40 diego@empresa.com   Sucesso, MFA exigido, não concluído  IP 185.x.x.40",
+  "question": "O que está acontecendo e qual foi o efeito?",
+  "options": [
+   "Password spray; a senha de diego acertou, mas o MFA barrou",
+   "Força bruta na conta da ana",
+   "Credential stuffing bem-sucedido em todas as contas",
+   "Falha do Entra ID"
+  ],
+  "answer": 0,
+  "why": "Muitas contas com uma falha cada = spray. 'Senha correta, MFA não concluído' mostra que o MFA salvou: troque a senha do Diego."
+ }
+]

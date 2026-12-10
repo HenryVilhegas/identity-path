@@ -1,0 +1,78 @@
+{
+ "level": "Módulo 1",
+ "sections": [
+  {
+   "title": "Identidade, autenticação e autorização",
+   "blocks": [
+    {
+     "list": [
+      "<b>Identidade</b> = quem pede acesso: pessoa, computador, aplicação ou serviço (identidades não humanas já são maioria nas empresas).",
+      "<b>Autenticação</b> (AuthN) = provar quem é. <b>Autorização</b> (AuthZ) = decidir o que pode fazer. <b>Auditoria</b> = registrar o que fez. Juntos: <b>AAA</b>.",
+      "Fatores de autenticação: <b>algo que você sabe</b> (senha, PIN), <b>algo que você tem</b> (celular, chave FIDO2, cartão) e <b>algo que você é</b> (biometria).",
+      "MFA = dois fatores de <b>tipos diferentes</b>. Senha + pergunta secreta é tudo 'sabe': não é MFA.",
+      "Identificação (dizer o nome) ≠ autenticação (provar). O usuário 'ana' é a identificação; a senha + passkey é a prova.",
+      "🧰 <b>Ferramentas desta seção</b>: Provedor de identidade, Log de auditoria. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Princípios: menor privilégio, need-to-know e SoD",
+   "blocks": [
+    {
+     "list": [
+      "<b>Menor privilégio</b>: só o acesso necessário, pelo tempo necessário. Admin permanente é o contrário disso.",
+      "<b>Need-to-know</b>: mesmo com o nível de acesso certo, só acessa a informação se precisar dela para o trabalho.",
+      "<b>Segregação de funções (SoD)</b>: tarefas críticas divididas entre pessoas (quem cria o pagamento não aprova).",
+      "<b>Defesa em profundidade</b>: várias camadas (MFA + dispositivo confiável + permissão mínima + log).",
+      "<b>Privilege creep</b>: a pessoa muda de área e acumula acessos antigos. Combate: revisão periódica de acesso."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Modelos de controle de acesso",
+   "blocks": [
+    {
+     "list": [
+      "<b>DAC</b> (discricionário): o dono do recurso decide quem acessa (ex.: permissões de pasta no Windows).",
+      "<b>MAC</b> (mandatório): rótulos de classificação definidos centralmente (Secreto, Confidencial); o usuário não muda. Comum em governo/militar.",
+      "<b>RBAC</b> (por papel): permissões ligadas a cargos/funções; a pessoa recebe o papel. O mais usado nas empresas.",
+      "<b>ABAC</b> (por atributo): regra com atributos do usuário, recurso e contexto (departamento = recurso.departamento E horário comercial).",
+      "<b>ReBAC</b> (por relacionamento): acesso pela relação (dono do documento, membro do projeto). Ex.: Google Drive."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ciclo de vida da identidade (JML)",
+   "blocks": [
+    {
+     "list": [
+      "<b>Joiner</b> (entrada): conta criada a partir do RH, com o acesso do papel. <b>Mover</b> (mudança): ajusta acessos e remove os antigos. <b>Leaver</b> (saída): desativa no mesmo dia.",
+      "A <b>fonte autoritativa</b> deve ser o RH: o RH contrata e demite, então o RH dispara a criação e a desativação.",
+      "<b>Provisionamento</b> automático (ex.: via SCIM) cria e remove contas nos aplicativos sem ticket manual.",
+      "Na saída: desativar a conta, revogar sessões e tokens, trocar senhas compartilhadas que a pessoa conhecia e transferir dados.",
+      "<b>Revisão de acesso</b> (recertificação): o gestor confirma periodicamente se cada pessoa ainda precisa de cada acesso.",
+      "🧰 <b>Ferramentas desta seção</b>: SCIM, Sistema de RH como fonte autoritativa. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Diretórios e provedores de identidade",
+   "blocks": [
+    {
+     "list": [
+      "<b>Diretório</b> = banco de dados de identidades (usuários, grupos, computadores, atributos). Ex.: Active Directory, OpenLDAP, Entra ID.",
+      "<b>LDAP</b> é o protocolo clássico para consultar diretórios. O AD fala LDAP; o Entra ID fala principalmente HTTP (Microsoft Graph).",
+      "<b>Active Directory (AD DS)</b>: diretório local da Microsoft, com Kerberos, GPO e computadores no domínio.",
+      "<b>Microsoft Entra ID</b> (antigo Azure AD): IdP na nuvem para Microsoft 365, Azure e milhares de SaaS. Não é 'o AD na nuvem': não tem OU, GPO nem Kerberos clássico.",
+      "Outros IdPs: Okta, Google Workspace/Cloud Identity, Ping Identity, Keycloak (open source); AWS IAM Identity Center para acesso à AWS.",
+      "🧰 <b>Ferramentas desta seção</b>: LDAP, Microsoft Entra ID, Okta / Ping / Keycloak. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  }
+ ]
+}

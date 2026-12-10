@@ -1,0 +1,95 @@
+{
+ "level": "Módulo 5",
+ "sections": [
+  {
+   "title": "Como um ataque ao AD acontece",
+   "blocks": [
+    {
+     "list": [
+      "Quase todo ataque grande (ransomware, espionagem) passa pelo AD: quem controla o AD controla todas as máquinas do domínio.",
+      "Fases típicas: <b>acesso inicial</b> (phishing, VPN sem MFA) → <b>reconhecimento</b> (mapear usuários, grupos e caminhos) → <b>roubo de credenciais</b> → <b>movimento lateral</b> → <b>escalada</b> → <b>domínio total</b> → <b>persistência</b> → impacto.",
+      "Qualquer usuário do domínio pode ler quase todo o AD por LDAP. O atacante usa isso para achar o caminho mais curto até Domain Admins.",
+      "<b>BloodHound</b> desenha esses caminhos (quem é admin de onde, quem tem sessão onde, quem tem ACL sobre quem). Defensores usam a mesma ferramenta para cortar os caminhos antes.",
+      "Defesa = reduzir caminhos (tiering, menor privilégio), endurecer credenciais e detectar cedo.",
+      "🧰 <b>Ferramentas desta seção</b>: BloodHound, PingCastle / Purple Knight. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Roubo e reuso de credenciais",
+   "blocks": [
+    {
+     "list": [
+      "No Windows, credenciais de quem fez logon ficam na memória do processo <b>LSASS</b>. Quem é admin local consegue extrair hashes e tickets dali.",
+      "<b>Pass-the-Hash</b>: usar o NT hash roubado para autenticar via NTLM. <b>Pass-the-Ticket</b>: usar um ticket Kerberos roubado. <b>Overpass-the-Hash</b>: usar o hash para pedir um TGT.",
+      "Por isso <b>nunca</b> faça logon com Domain Admin numa estação comum: a credencial fica lá esperando o atacante.",
+      "Defesas: <b>Credential Guard</b> (isola segredos com virtualização), <b>LSA protection</b> (RunAsPPL), <b>Protected Users</b>, <b>LAPS</b>, <b>tiering</b> e restrição de logon de admins.",
+      "Logon por RDP com <b>Restricted Admin</b>/<b>Remote Credential Guard</b> evita deixar credenciais reutilizáveis no servidor remoto.",
+      "🧰 <b>Ferramentas desta seção</b>: Windows Defender Credential Guard, Remote Credential Guard / Restricted Admin. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ataques ao Kerberos",
+   "blocks": [
+    {
+     "list": [
+      "<b>Kerberoasting</b>: qualquer usuário pede tickets de serviço para contas com SPN; o ticket vem cifrado com a senha da conta de serviço e é quebrado offline. Alvo: contas de usuário com SPN e senha fraca.",
+      "<b>AS-REP roasting</b>: contas com 'não exigir pré-autenticação Kerberos' entregam dados quebráveis sem precisar de senha nenhuma.",
+      "<b>Golden Ticket</b>: TGT forjado com a chave do <b>krbtgt</b>; vale para qualquer usuário e grupo. <b>Silver Ticket</b>: ticket de serviço forjado com a chave da conta do serviço (acesso só àquele serviço, sem falar com o DC).",
+      "<b>Abuso de delegação</b>: servidores com unconstrained delegation guardam TGTs de quem os acessa; RBCD mal controlado permite se passar por usuários.",
+      "Defesas: gMSA ou senhas longas aleatórias em contas de serviço, só AES (RC4 sendo desligado em 2026), troca do krbtgt, Protected Users, revisão de delegações.",
+      "🧰 <b>Ferramentas desta seção</b>: Script oficial de reset do krbtgt. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "blocks": [
+    {
+     "list": [
+      "<b>DCSync</b>: com as permissões de replicação (Replicating Directory Changes + All), qualquer conta pode pedir a um DC os hashes de todas as senhas, fingindo ser outro DC.",
+      "Quem tem essas permissões por padrão: Domain Admins, Enterprise Admins, Administrators e os DCs. Qualquer outra conta com elas é alerta vermelho.",
+      "<b>Abuso de ACLs</b>: permissões como GenericAll, WriteDACL, WriteOwner, GenericWrite ou 'reset password' sobre objetos privilegiados criam caminhos invisíveis até Domain Admin.",
+      "<b>AD CS</b> mal configurado (ESC1, ESC8 e outros): templates que deixam pedir certificado em nome de outro usuário, ou web enrollment sem proteção contra relay.",
+      "<b>Persistência</b>: modificar o AdminSDHolder, adicionar SID history, criar GPO maliciosa, contas escondidas. Monitore mudanças em objetos Tier 0.",
+      "🧰 <b>Ferramentas desta seção</b>: Auditoria de permissões de replicação. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Modelo de tiers e acesso privilegiado",
+   "blocks": [
+    {
+     "list": [
+      "<b>Tier 0</b>: controla a identidade (DCs, AD, Entra Connect, AD CS, AD FS, PAM, backup e virtualização de DCs). <b>Tier 1</b>: servidores e aplicações. <b>Tier 2</b>: estações e usuários.",
+      "Regra de ouro: credencial de um tier <b>nunca</b> faz logon num tier abaixo (admin Tier 0 não loga em estação).",
+      "Contas separadas por função: ana (dia a dia), adm-t2-ana (estações), adm-t0-ana (só se for Tier 0).",
+      "<b>PAW</b> (Privileged Access Workstation): computador dedicado e blindado para administrar Tier 0, sem e-mail nem navegação.",
+      "A Microsoft evoluiu isso para o <b>Enterprise Access Model</b> (planos de controle, gerenciamento e dados, incluindo a nuvem), mas a ideia central é a mesma: isolar o controle da identidade.",
+      "🧰 <b>Ferramentas desta seção</b>: PAW, Authentication policies e silos. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Detecção: eventos e ferramentas",
+   "blocks": [
+    {
+     "list": [
+      "Sem log, não há detecção. Ligue a <b>auditoria avançada</b> nos DCs e envie para um SIEM.",
+      "Eventos que todo analista deve conhecer: 4624/4625 (logon/falha), 4768/4769/4771 (Kerberos), 4776 (NTLM no DC), 4720 (usuário criado), 4728/4732/4756 (adicionado a grupo), 4662 (acesso a objeto, ex.: DCSync), 5136 (objeto alterado), 4740 (conta bloqueada), 1102 (log apagado).",
+      "<b>Microsoft Defender for Identity</b> (MDI) analisa o tráfego e os eventos dos DCs e alerta ataques conhecidos (Kerberoasting, DCSync, Pass-the-Ticket, enumeração...).",
+      "<b>Honeytokens</b>: contas e SPNs-isca que ninguém deveria usar; qualquer uso é alerta de alta confiança.",
+      "Correlação: logon de admin fora do horário/fora da PAW, criação de conta + inclusão em grupo privilegiado, log de segurança apagado.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Defender for Identity, Honeytokens. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  }
+ ]
+}

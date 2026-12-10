@@ -1,0 +1,378 @@
+{
+ "level": "Módulo 8",
+ "sections": [
+  {
+   "title": "AWS IAM para quem vem do AD",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um time de dados tem 15 IAM users com access keys de 2 anos atrás, usadas em notebooks e scripts.",
+      "ask": "Qual o plano de correção?",
+      "answer": "Mover as pessoas para o <b>IAM Identity Center</b> (login com o IdP da empresa e credenciais temporárias no CLI via aws sso login), workloads para <b>roles</b>, desativar e apagar as access keys antigas e monitorar com o credential report e o Access Analyzer."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "AWS STS e IAM roles",
+       "what": "Credenciais temporárias obtidas ao assumir uma role, no lugar de chaves fixas.",
+       "simple": "Em vez de uma chave que vale para sempre, você pega uma credencial que expira em minutos ou horas.",
+       "analogy": "É o crachá de visitante que perde a validade no fim do dia.",
+       "problem": [
+        "Chaves permanentes vazam e dão acesso até alguém perceber.",
+        "Credenciais que expiram sozinhas, com origem registrada no CloudTrail."
+       ],
+       "does": [
+        "AssumeRole (entre contas), AssumeRoleWithSAML/WithWebIdentity (federação).",
+        "Trust policy define quem pode assumir.",
+        "Duração configurável (15 min a 12 h)."
+       ],
+       "how": [
+        "Crie a role com a trust policy adequada.",
+        "Anexe a permissions policy mínima.",
+        "Assuma pela console (Switch role), CLI ou SDK."
+       ],
+       "ex": "O auditor da conta Segurança assume a role 'Auditor-ReadOnly' nas contas de produção.",
+       "vs": [
+        [
+         "Managed identity (Azure)",
+         "Mesma ideia: identidade sem segredo fixo."
+        ],
+        [
+         "IAM user",
+         "Credencial fixa; evitar para pessoas."
+        ]
+       ],
+       "code": "aws sts get-caller-identity\naws sts assume-role --role-arn arn:aws:iam::222233334444:role/Auditor-ReadOnly --role-session-name ana",
+       "terms": [
+        [
+         "federação",
+         "Confiança entre dois sistemas: um autentica (IdP) e o outro aceita essa prova (SP/RP)."
+        ],
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ],
+        [
+         "role",
+         "Papel/identidade que se assume temporariamente (AWS) ou papel com permissões (Entra/Azure RBAC)."
+        ],
+        [
+         "STS",
+         "AWS Security Token Service: emite credenciais temporárias."
+        ]
+       ],
+       "group": "AWS"
+      }
+     ]
+    },
+    {
+     "analogy": "Se o AD é o prédio da empresa com um molho de chaves central, a AWS é um condomínio de casas (contas): cada casa tem sua fechadura (IAM), e o síndico (Organizations) define regras que nenhuma casa pode descumprir (SCPs)."
+    },
+    {
+     "table": [
+      [
+       "Conceito no mundo Microsoft",
+       "Equivalente na AWS"
+      ],
+      [
+       "Domínio/floresta",
+       "Conta AWS (e a Organization)"
+      ],
+      [
+       "Usuário do AD/Entra",
+       "Usuário do Identity Center (ou IAM user, exceção)"
+      ],
+      [
+       "Grupo de segurança",
+       "Grupo + permission set (Identity Center)"
+      ],
+      [
+       "gMSA / managed identity",
+       "IAM role para EC2/Lambda (instance profile)"
+      ],
+      [
+       "GPO de bloqueio geral",
+       "SCP (service control policy)"
+      ],
+      [
+       "Event logs / audit logs",
+       "AWS CloudTrail"
+      ],
+      [
+       "Conditional Access",
+       "Condições em policies (aws:SourceIp, aws:MultiFactorAuthPresent) + controles no IdP"
+      ]
+     ]
+    },
+    {
+     "red": "Access keys de IAM users esquecidas em repositórios e scripts são a forma mais comum de invasão de contas AWS.",
+     "blue": "Sem IAM users para pessoas; roles para workloads; Access Analyzer; SCPs; CloudTrail na Organization."
+    },
+    {
+     "tip": "Na AWS, tudo é negado por padrão; um Deny explícito vence qualquer Allow."
+    }
+   ]
+  },
+  {
+   "title": "AWS IAM Identity Center + Entra ID",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A empresa usa o Entra ID e tem 20 contas AWS, cada uma com IAM users próprios.",
+      "ask": "Como unificar?",
+      "answer": "Integrar o <b>Entra ID ao IAM Identity Center</b> (SAML + SCIM), criar <b>permission sets</b> por função e atribuir grupos do Entra às contas. Depois, desativar os IAM users. Quem sai da empresa é desativado no Entra e perde o acesso a todas as contas."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "AWS IAM Identity Center",
+       "what": "Serviço de SSO da AWS para várias contas e aplicações, integrado ao IdP da empresa.",
+       "simple": "Um portal onde a pessoa entra com o login da empresa e escolhe a conta AWS e o papel.",
+       "analogy": "É a recepção que aceita o crachá corporativo e entrega a chave da sala certa.",
+       "problem": [
+        "IAM users e senhas diferentes em cada conta AWS.",
+        "Login único, permission sets centralizados e credenciais temporárias."
+       ],
+       "does": [
+        "Fonte: diretório próprio, AD ou IdP externo (SAML + SCIM).",
+        "Permission sets → roles em cada conta.",
+        "Portal de acesso e integração com o CLI (aws sso login)."
+       ],
+       "how": [
+        "Habilite na conta de gerenciamento (ou admin delegado).",
+        "Conecte o IdP.",
+        "Crie permission sets e atribuições."
+       ],
+       "ex": "Ana entra no portal AWS com o login do Entra e vê: Produção (ReadOnly) e Dev (PowerUser).",
+       "vs": [
+        [
+         "IAM users por conta",
+         "Credenciais fixas espalhadas."
+        ],
+        [
+         "Entra ID enterprise app SAML direto na conta",
+         "Funciona, mas não escala para várias contas como o Identity Center."
+        ]
+       ],
+       "code": "aws configure sso\naws sso login --profile dev\naws sts get-caller-identity --profile dev",
+       "exam": "Acesso de pessoas a várias contas AWS com o IdP corporativo = IAM Identity Center.",
+       "terms": [
+        [
+         "SSO",
+         "Single sign-on: entrar uma vez e acessar vários sistemas sem digitar a senha de novo."
+        ],
+        [
+         "IdP",
+         "Identity Provider: quem autentica o usuário e emite a prova (ex.: Entra ID, Okta, AD FS)."
+        ],
+        [
+         "SAML",
+         "Protocolo de federação baseado em XML. O IdP envia uma 'assertion' assinada para a aplicação."
+        ],
+        [
+         "SCIM",
+         "Protocolo padrão para criar, atualizar e desativar contas automaticamente nos apps (provisionamento)."
+        ]
+       ],
+       "group": "Federação AWS"
+      }
+     ]
+    },
+    {
+     "analogy": "O Entra ID é a portaria central da empresa; o Identity Center é a recepção do condomínio AWS que aceita o crachá da portaria e entrega a chave certa de cada casa (conta) conforme o grupo da pessoa."
+    },
+    {
+     "h": "Passo a passo da integração"
+    },
+    {
+     "list": [
+      "No Identity Center: Settings → Identity source → External identity provider → baixe o metadado SAML do serviço.",
+      "No Entra: Enterprise applications → 'AWS IAM Identity Center' (galeria) → configure SAML com o metadado da AWS; baixe o metadado do Entra e envie ao Identity Center.",
+      "No Identity Center: habilite o <b>provisionamento automático</b> e copie a URL SCIM e o token.",
+      "No Entra: Provisioning → Automatic → cole URL e token; escolha os grupos (ex.: AWS-Admins, AWS-Devs).",
+      "No Identity Center: crie permission sets e atribua grupos às contas.",
+      "Proteja o app AWS com Conditional Access (MFA resistente a phishing para admins)."
+     ]
+    },
+    {
+     "red": "Se o grupo do Entra que dá AdministratorAccess na AWS puder ser alterado por muitos admins (ou for dinâmico por atributo editável), o controle da AWS fica tão fraco quanto o Entra.",
+     "blue": "Grupos de acesso à AWS protegidos (role-assignable/PIM for Groups), CA no app da AWS e revisão periódica."
+    },
+    {
+     "tip": "SAML faz o login; SCIM cria e remove usuários e grupos. Sem SCIM, quem sai da empresa pode continuar existindo no Identity Center."
+    }
+   ]
+  },
+  {
+   "title": "Como a AWS decide: avaliação de políticas",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um dev com AdministratorAccess numa conta de sandbox não consegue criar recursos na região de Mumbai.",
+      "ask": "Por quê, se ele é admin?",
+      "answer": "Provavelmente uma <b>SCP</b> da Organization nega regiões não aprovadas. SCP é um teto que vale até para o admin da conta. O Deny explícito vence o Allow do AdministratorAccess."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "IAM Access Analyzer",
+       "what": "Encontra recursos compartilhados com fora da conta/Organization, acessos não usados e valida políticas.",
+       "simple": "Mostra o que está exposto para fora e o que sobra de permissão.",
+       "analogy": "É o vistoriador que aponta portas abertas para a rua.",
+       "problem": [
+        "Buckets, roles e chaves compartilhados com contas externas passam despercebidos.",
+        "Lista achados para corrigir ou arquivar e sugere políticas de menor privilégio."
+       ],
+       "does": [
+        "External access findings (zona de confiança: conta ou Organization).",
+        "Unused access findings (roles, chaves, permissões paradas).",
+        "Validação e geração de políticas a partir do CloudTrail."
+       ],
+       "how": [
+        "IAM → Access Analyzer → Create analyzer.",
+        "Revise e corrija os achados."
+       ],
+       "ex": "Achado: a role 'deploy-antigo' confia numa conta AWS desconhecida. Trust policy corrigida.",
+       "vs": [
+        [
+         "Entra access reviews",
+         "No Entra, revisões de acesso são feitas por pessoas; o Access Analyzer é análise automática de políticas."
+        ]
+       ],
+       "code": "aws accessanalyzer list-findings --analyzer-arn <ARN>",
+       "terms": [
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ],
+        [
+         "role",
+         "Papel/identidade que se assume temporariamente (AWS) ou papel com permissões (Entra/Azure RBAC)."
+        ]
+       ],
+       "group": "Análise de permissões"
+      }
+     ]
+    },
+    {
+     "analogy": "É como um pedido de compra numa empresa grande: se qualquer área vetar (Deny), não sai. Além disso, precisa caber no limite da diretoria (SCP), no limite do cargo (boundary), e alguém precisa ter aprovado (Allow)."
+    },
+    {
+     "code": "Pedido → algum Deny explícito? ──sim──► NEGADO\n            │não\n            ▼\n        SCP/RCP permitem? ──não──► NEGADO\n            │sim\n            ▼\n   Política de recurso permite? ──sim (mesma conta)──► PERMITIDO*\n            │não\n            ▼\n  Boundary e session policy permitem E a política de identidade permite? ──sim──► PERMITIDO\n            │não\n            ▼\n          NEGADO (implícito)\n* simplificado; entre contas, os dois lados precisam permitir"
+    },
+    {
+     "table": [
+      [
+       "Mundo Microsoft",
+       "AWS"
+      ],
+      [
+       "NTFS: Deny vence Allow",
+       "Deny explícito vence Allow"
+      ],
+      [
+       "Sem ACE = sem acesso",
+       "Implicit deny"
+      ],
+      [
+       "Herança de OU/GPO",
+       "SCPs herdadas pela hierarquia de OUs da Organization"
+      ]
+     ]
+    },
+    {
+     "tip": "Entre contas diferentes, o acesso precisa ser permitido dos dois lados: na política da identidade (conta de origem) e na política do recurso/trust (conta de destino)."
+    }
+   ]
+  },
+  {
+   "title": "Azure RBAC × AWS IAM × Google Cloud IAM",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A empresa usa Azure para os sistemas internos e AWS para o e-commerce. Cada nuvem tem usuários próprios.",
+      "ask": "Qual o desenho ideal de identidade?",
+      "answer": "Um <b>IdP central</b> (Entra ID) como fonte única: Azure nativo, AWS via IAM Identity Center (SAML + SCIM). Papéis mínimos por grupo em cada nuvem, workloads com managed identity/roles e logs dos dois lados no mesmo SIEM."
+     }
+    },
+    {
+     "table": [
+      [
+       "",
+       "Azure",
+       "AWS",
+       "Google Cloud"
+      ],
+      [
+       "Fronteira principal",
+       "Subscription (sob management groups)",
+       "Conta (sob Organization/OUs)",
+       "Project (sob folders/organization)"
+      ],
+      [
+       "Identidades",
+       "Entra ID (usuários, grupos, service principals, managed identities)",
+       "IAM Identity Center, IAM users/roles",
+       "Cloud Identity/Workspace, service accounts"
+      ],
+      [
+       "Como se dá acesso",
+       "Role assignment no escopo",
+       "Policy na identidade ou no recurso",
+       "IAM binding na allow policy do recurso"
+      ],
+      [
+       "Limite organizacional",
+       "Azure Policy, deny assignments",
+       "SCP / RCP",
+       "Organization policy, deny policies"
+      ],
+      [
+       "Identidade de workload",
+       "Managed identity",
+       "Role (instance profile/IRSA)",
+       "Service account (sem chave, com workload identity)"
+      ],
+      [
+       "Log de auditoria",
+       "Activity log / Entra audit",
+       "CloudTrail",
+       "Cloud Audit Logs"
+      ]
+     ]
+    },
+    {
+     "tip": "Na entrevista: 'como você dá acesso de leitura a um time num ambiente multicloud?' → grupo no IdP central (Entra/Okta) → federado em cada nuvem → papel de leitura no escopo certo (resource group, conta, projeto)."
+    }
+   ]
+  },
+  {
+   "title": "Identidades de workload e multicloud",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um pipeline guarda AWS_ACCESS_KEY_ID e AWS_SECRET_ACCESS_KEY de um IAM user admin nos secrets do repositório.",
+      "ask": "Como eliminar o segredo?",
+      "answer": "Criar um <b>IAM OIDC identity provider</b> para o GitHub e uma role com trust policy restrita ao repositório e branch, com permissões mínimas. O pipeline assume a role com AssumeRoleWithWebIdentity e recebe credenciais temporárias. Apague o IAM user e as chaves."
+     }
+    },
+    {
+     "analogy": "Em vez de copiar a chave de casa para cada prestador, você faz um convênio: a empresa do prestador garante quem ele é e você libera só a porta da cozinha, por algumas horas."
+    },
+    {
+     "code": "Trust policy de uma role AWS para GitHub Actions (OIDC)\n{\n  \"Effect\": \"Allow\",\n  \"Principal\": {\"Federated\": \"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com\"},\n  \"Action\": \"sts:AssumeRoleWithWebIdentity\",\n  \"Condition\": {\n    \"StringEquals\": {\"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\"},\n    \"StringLike\": {\"token.actions.githubusercontent.com:sub\": \"repo:empresa/infra:ref:refs/heads/main\"}\n  }\n}"
+    },
+    {
+     "red": "Condição 'sub' frouxa (repo:empresa/*) permite que qualquer repositório ou fork autorizado assuma a role de produção.",
+     "blue": "Condições exatas (repositório, branch/ambiente), papéis mínimos e alertas em AssumeRoleWithWebIdentity anômalos."
+    },
+    {
+     "tip": "Pipeline acessando nuvem: a resposta moderna é OIDC/federação, não access key/client secret guardado no CI."
+    }
+   ]
+  }
+ ]
+}

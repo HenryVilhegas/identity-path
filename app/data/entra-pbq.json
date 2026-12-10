@@ -1,0 +1,51 @@
+[
+ {
+  "id": "entra-p-1",
+  "type": "match",
+  "title": "Erro → significado",
+  "intro": "Ligue o código do sign-in log.",
+  "pairs": [
+   [
+    "50126",
+    "Usuário ou senha inválidos"
+   ],
+   [
+    "50053",
+    "Conta bloqueada (smart lockout/IP malicioso)"
+   ],
+   [
+    "50074",
+    "Autenticação forte (MFA) exigida"
+   ],
+   [
+    "500121",
+    "MFA falhou ou foi negado"
+   ],
+   [
+    "53003",
+    "Bloqueado por Conditional Access"
+   ],
+   [
+    "50057",
+    "Conta desativada"
+   ]
+  ],
+  "why": "Códigos aceleram o diagnóstico."
+ },
+ {
+  "id": "entra-p-2",
+  "type": "log",
+  "title": "Investigação de login",
+  "intro": "Sign-in log de ana@empresa.com.",
+  "log": "09:02 São Paulo, BR  Windows/Edge  compliant  Sucesso  MFA: Authenticator\n09:41 Amsterdã, NL   Linux/Chrome  não gerenciado  Senha OK  MFA: negado (500121)\n09:42 Amsterdã, NL   Linux/Chrome  não gerenciado  Senha OK  MFA: negado (500121)\n09:43 Amsterdã, NL   Linux/Chrome  não gerenciado  Senha OK  MFA: negado (500121)",
+  "question": "Qual a interpretação e a ação?",
+  "options": [
+   "Senha da Ana comprometida; o MFA barrou (fatigue negado). Trocar a senha e revisar",
+   "Ana viajou para Amsterdã; nada a fazer",
+   "Falha do Entra; abrir chamado na Microsoft",
+   "Ataque de Kerberoasting"
+  ],
+  "answer": 0,
+  "why": "40 minutos depois de um login legítimo em SP, alguém em Amsterdã acertou a senha e foi barrado no MFA. A senha vazou: troque, revogue sessões e confira os métodos de MFA."
+ }
+]

@@ -1,0 +1,341 @@
+{
+ "level": "Módulo 8",
+ "name": "8 · AWS e outras nuvens",
+ "description": "AWS IAM e Identity Center com Entra, avaliação de políticas, comparação Azure/AWS/GCP e workloads.",
+ "flashcards": [
+  {
+   "id": "cloud-fc-1",
+   "topic": "AWS IAM para quem vem do AD",
+   "front": "AWS STS e IAM roles",
+   "back": "Credenciais temporárias obtidas ao assumir uma role, no lugar de chaves fixas."
+  },
+  {
+   "id": "cloud-fc-2",
+   "topic": "AWS IAM Identity Center + Entra ID",
+   "front": "AWS IAM Identity Center",
+   "back": "Serviço de SSO da AWS para várias contas e aplicações, integrado ao IdP da empresa."
+  },
+  {
+   "id": "cloud-fc-3",
+   "topic": "Como a AWS decide: avaliação de políticas",
+   "front": "IAM Access Analyzer",
+   "back": "Encontra recursos compartilhados com fora da conta/Organization, acessos não usados e valida políticas."
+  },
+  {
+   "id": "cloud-fc-4",
+   "topic": "AWS IAM para quem vem do AD",
+   "front": "Root user (AWS)",
+   "back": "Dono da conta; MFA, sem access keys, só tarefas raras."
+  },
+  {
+   "id": "cloud-fc-5",
+   "topic": "AWS IAM Identity Center + Entra ID",
+   "front": "Permission set",
+   "back": "Modelo de permissão do Identity Center que vira role em cada conta."
+  },
+  {
+   "id": "cloud-fc-6",
+   "topic": "AWS IAM Identity Center + Entra ID",
+   "front": "aws sso login",
+   "back": "Credenciais temporárias no CLI via Identity Center."
+  },
+  {
+   "id": "cloud-fc-7",
+   "topic": "Como a AWS decide: avaliação de políticas",
+   "front": "Ordem de avaliação (AWS)",
+   "back": "Deny explícito → SCP/RCP → recurso → boundary/sessão → identidade → implicit deny."
+  },
+  {
+   "id": "cloud-fc-8",
+   "topic": "Azure RBAC × AWS IAM × Google Cloud IAM",
+   "front": "Azure: escopos",
+   "back": "Management group → subscription → resource group → recurso."
+  },
+  {
+   "id": "cloud-fc-9",
+   "topic": "Azure RBAC × AWS IAM × Google Cloud IAM",
+   "front": "GCP: allow policy",
+   "back": "Bindings de principals a roles no recurso (org/folder/project)."
+  },
+  {
+   "id": "cloud-fc-10",
+   "topic": "Identidades de workload e multicloud",
+   "front": "AssumeRoleWithWebIdentity",
+   "back": "Troca um token OIDC externo por credenciais temporárias da AWS."
+  },
+  {
+   "id": "cloud-fc-11",
+   "topic": "Identidades de workload e multicloud",
+   "front": "IAM Roles Anywhere",
+   "back": "Credenciais temporárias da AWS para servidores fora dela, via certificados."
+  }
+ ],
+ "questions": [
+  {
+   "id": "cloud-q-1",
+   "topic": "AWS IAM para quem vem do AD",
+   "difficulty": "facil",
+   "question": "Qual é a forma recomendada de pessoas acessarem várias contas AWS de uma empresa?",
+   "options": [
+    "IAM Identity Center integrado ao IdP corporativo",
+    "Um IAM user por pessoa em cada conta",
+    "Access keys enviadas por e-mail",
+    "Compartilhar o root"
+   ],
+   "answer": 0,
+   "explanation": "Login único, credenciais temporárias.",
+   "wrong": {
+    "Um IAM user por pessoa em cada conta": "Credenciais fixas espalhadas.",
+    "Compartilhar o root": "Nunca.",
+    "Access keys enviadas por e-mail": "Inseguro."
+   }
+  },
+  {
+   "id": "cloud-q-2",
+   "topic": "AWS IAM para quem vem do AD",
+   "difficulty": "medio",
+   "question": "Qual o equivalente, na AWS, a uma gMSA/managed identity para um servidor acessar outros serviços sem senha?",
+   "options": [
+    "Root user",
+    "IAM user com access key",
+    "Bucket policy pública",
+    "IAM role anexada à instância (instance profile)"
+   ],
+   "answer": 3,
+   "explanation": "Credenciais temporárias automáticas.",
+   "wrong": {
+    "IAM user com access key": "Credencial fixa.",
+    "Root user": "Nunca para workloads.",
+    "Bucket policy pública": "Expõe dados."
+   }
+  },
+  {
+   "id": "cloud-q-3",
+   "topic": "AWS IAM para quem vem do AD",
+   "difficulty": "medio",
+   "question": "Qual serviço da AWS faz o papel dos logs de auditoria (quem fez o quê)?",
+   "options": [
+    "Amazon CloudWatch Metrics",
+    "Amazon Inspector",
+    "AWS CloudTrail",
+    "AWS Config"
+   ],
+   "answer": 2,
+   "explanation": "CloudTrail registra chamadas de API.",
+   "wrong": {
+    "Amazon CloudWatch Metrics": "Métricas de desempenho.",
+    "AWS Config": "Histórico de configuração, não de chamadas de API por usuário.",
+    "Amazon Inspector": "Vulnerabilidades."
+   }
+  },
+  {
+   "id": "cloud-q-4",
+   "topic": "AWS IAM Identity Center + Entra ID",
+   "difficulty": "medio",
+   "question": "Na integração Entra ID ↔ AWS IAM Identity Center, qual protocolo provisiona usuários e grupos automaticamente?",
+   "options": [
+    "LDAP",
+    "SAML",
+    "Kerberos",
+    "SCIM"
+   ],
+   "answer": 3,
+   "explanation": "SAML para SSO, SCIM para provisionamento.",
+   "wrong": {
+    "SAML": "SAML faz o login.",
+    "LDAP": "Não é usado nessa integração.",
+    "Kerberos": "Não."
+   }
+  },
+  {
+   "id": "cloud-q-5",
+   "topic": "AWS IAM Identity Center + Entra ID",
+   "difficulty": "medio",
+   "question": "O que é um permission set no Identity Center?",
+   "options": [
+    "Um grupo do Entra",
+    "Um modelo de permissões que vira uma role nas contas onde é atribuído",
+    "Uma SCP",
+    "Uma chave de acesso"
+   ],
+   "answer": 1,
+   "explanation": "Atribuído a grupos por conta.",
+   "wrong": {
+    "Um grupo do Entra": "Os grupos vêm do IdP.",
+    "Uma SCP": "SCP é limite da Organization.",
+    "Uma chave de acesso": "Não."
+   }
+  },
+  {
+   "id": "cloud-q-6",
+   "topic": "AWS IAM Identity Center + Entra ID",
+   "difficulty": "dificil",
+   "question": "Um funcionário saiu e foi desativado no Entra ID. O que garante que ele perca o acesso à AWS via Identity Center?",
+   "options": [
+    "Trocar a senha do root",
+    "O SSO depende do Entra (login falha) e o SCIM desativa/remove o usuário no Identity Center",
+    "A AWS detecta sozinha pelo RH",
+    "Nada, é preciso apagar manualmente em cada conta"
+   ],
+   "answer": 1,
+   "explanation": "Ciclo de vida centralizado no IdP.",
+   "wrong": {
+    "A AWS detecta sozinha pelo RH": "Não há integração direta com o RH.",
+    "Nada, é preciso apagar manualmente em cada conta": "Com Identity Center + SCIM é centralizado.",
+    "Trocar a senha do root": "Sem relação."
+   }
+  },
+  {
+   "id": "cloud-q-7",
+   "topic": "Como a AWS decide: avaliação de políticas",
+   "difficulty": "facil",
+   "question": "Na AWS, o que acontece se uma política permite e outra nega explicitamente a mesma ação?",
+   "options": [
+    "Vale a mais recente",
+    "Nega (Deny explícito vence)",
+    "Permite (Allow vence)",
+    "Pergunta ao usuário"
+   ],
+   "answer": 1,
+   "explanation": "Mesma lógica do Deny no NTFS.",
+   "wrong": {
+    "Permite (Allow vence)": "O Deny vence.",
+    "Vale a mais recente": "Não há ordem por data.",
+    "Pergunta ao usuário": "Não."
+   }
+  },
+  {
+   "id": "cloud-q-8",
+   "topic": "Como a AWS decide: avaliação de políticas",
+   "difficulty": "medio",
+   "question": "Um admin de uma conta AWS não consegue usar uma região. O admin tem AdministratorAccess. Causa provável?",
+   "options": [
+    "O CloudTrail está desligado",
+    "A região não existe",
+    "Falta de MFA no root",
+    "Uma SCP da Organization nega regiões não aprovadas"
+   ],
+   "answer": 3,
+   "explanation": "SCP é teto até para admins.",
+   "wrong": {
+    "Falta de MFA no root": "Sem relação.",
+    "O CloudTrail está desligado": "Não bloqueia ações.",
+    "A região não existe": "Existe; foi negada."
+   }
+  },
+  {
+   "id": "cloud-q-9",
+   "topic": "Como a AWS decide: avaliação de políticas",
+   "difficulty": "dificil",
+   "question": "Para uma role da conta A ler um bucket da conta B, o que é necessário?",
+   "options": [
+    "Só a bucket policy",
+    "A política da role (conta A) permitir e a bucket policy (conta B) permitir o acesso dessa role",
+    "Ser root nas duas contas",
+    "Só a política da role"
+   ],
+   "answer": 1,
+   "explanation": "Entre contas, os dois lados.",
+   "wrong": {
+    "Só a bucket policy": "A identidade também precisa de permissão.",
+    "Só a política da role": "O recurso de outra conta precisa permitir.",
+    "Ser root nas duas contas": "Não."
+   }
+  },
+  {
+   "id": "cloud-q-10",
+   "topic": "Azure RBAC × AWS IAM × Google Cloud IAM",
+   "difficulty": "medio",
+   "question": "No Azure, uma atribuição de papel é composta por:",
+   "options": [
+    "Project + service account",
+    "Policy JSON + conta",
+    "Principal + definição de papel + escopo",
+    "Usuário + senha + região"
+   ],
+   "answer": 2,
+   "explanation": "E herda para escopos abaixo.",
+   "wrong": {
+    "Usuário + senha + região": "Não.",
+    "Policy JSON + conta": "Isso lembra a AWS.",
+    "Project + service account": "Isso lembra o Google Cloud."
+   }
+  },
+  {
+   "id": "cloud-q-11",
+   "topic": "Azure RBAC × AWS IAM × Google Cloud IAM",
+   "difficulty": "medio",
+   "question": "Qual a fronteira principal de recursos/IAM em cada nuvem?",
+   "options": [
+    "Azure: tenant; AWS: região; GCP: zona",
+    "Todas usam resource group",
+    "Todas usam OU",
+    "Azure: subscription; AWS: conta; Google Cloud: project"
+   ],
+   "answer": 3,
+   "explanation": "Com hierarquias acima delas.",
+   "wrong": {
+    "Azure: tenant; AWS: região; GCP: zona": "Regiões/zonas são geografia.",
+    "Todas usam resource group": "Só o Azure tem resource group.",
+    "Todas usam OU": "OU é da AWS Organizations e do AD."
+   }
+  },
+  {
+   "id": "cloud-q-12",
+   "topic": "Identidades de workload e multicloud",
+   "difficulty": "medio",
+   "question": "Como um pipeline do GitHub Actions acessa a AWS sem access keys?",
+   "options": [
+    "Abrindo a conta para acesso público",
+    "Usando IAM user com senha",
+    "Guardando a access key do root",
+    "Federação OIDC: IAM OIDC provider + role com AssumeRoleWithWebIdentity"
+   ],
+   "answer": 3,
+   "explanation": "Credenciais temporárias, condição por repositório/branch.",
+   "wrong": {
+    "Guardando a access key do root": "Péssimo.",
+    "Usando IAM user com senha": "Não há login de console no CI.",
+    "Abrindo a conta para acesso público": "Absurdo."
+   }
+  },
+  {
+   "id": "cloud-q-13",
+   "topic": "Identidades de workload e multicloud",
+   "difficulty": "dificil",
+   "question": "Qual o risco de uma trust policy OIDC com condição sub = 'repo:empresa/*'?",
+   "options": [
+    "Qualquer repositório da organização (e possivelmente branches não protegidos) pode assumir a role",
+    "A role para de funcionar",
+    "Exige MFA no pipeline",
+    "Nenhum, é a configuração recomendada"
+   ],
+   "answer": 0,
+   "explanation": "Use condições exatas.",
+   "wrong": {
+    "Nenhum, é a configuração recomendada": "É permissiva demais.",
+    "A role para de funcionar": "Funciona, mas para gente demais.",
+    "Exige MFA no pipeline": "Não."
+   }
+  },
+  {
+   "id": "cloud-q-14",
+   "topic": "Identidades de workload e multicloud",
+   "difficulty": "medio",
+   "question": "Servidores on-premises podem obter credenciais temporárias da AWS sem access keys usando:",
+   "options": [
+    "IAM Roles Anywhere com certificados da sua PKI",
+    "Grupos do AD diretamente",
+    "Root user",
+    "SCPs"
+   ],
+   "answer": 0,
+   "explanation": "Certificado X.509 → sessão temporária.",
+   "wrong": {
+    "Root user": "Nunca.",
+    "Grupos do AD diretamente": "Não há integração assim.",
+    "SCPs": "São limites, não credenciais."
+   }
+  }
+ ]
+}

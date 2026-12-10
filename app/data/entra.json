@@ -1,0 +1,579 @@
+{
+ "level": "Módulo 6",
+ "name": "6 · Microsoft Entra ID",
+ "description": "Tenant, papéis, Conditional Access, Identity Protection, apps, logs e convidados.",
+ "flashcards": [
+  {
+   "id": "entra-fc-1",
+   "topic": "Tenant, usuários e grupos",
+   "front": "Microsoft Entra admin center",
+   "back": "O portal web (entra.microsoft.com) para administrar usuários, grupos, apps, autenticação e políticas."
+  },
+  {
+   "id": "entra-fc-2",
+   "topic": "Tenant, usuários e grupos",
+   "front": "Microsoft Graph PowerShell",
+   "back": "Módulo de PowerShell que administra o Entra ID e o Microsoft 365 pela API Microsoft Graph."
+  },
+  {
+   "id": "entra-fc-3",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "front": "Contas break-glass (acesso de emergência)",
+   "back": "Duas contas administrativas de emergência, fora das políticas normais, para quando tudo mais falhar."
+  },
+  {
+   "id": "entra-fc-4",
+   "topic": "Conditional Access",
+   "front": "What If (Conditional Access)",
+   "back": "Simula um login e mostra quais políticas de CA se aplicariam e qual seria o resultado."
+  },
+  {
+   "id": "entra-fc-5",
+   "topic": "Conditional Access",
+   "front": "Named locations",
+   "back": "Cadastro de IPs/países confiáveis ou bloqueados para usar como condição no Conditional Access."
+  },
+  {
+   "id": "entra-fc-6",
+   "topic": "Identity Protection e riscos",
+   "front": "Microsoft Entra ID Protection",
+   "back": "Detecta riscos de login e de usuário e permite automatizar respostas via Conditional Access."
+  },
+  {
+   "id": "entra-fc-7",
+   "topic": "Apps, service principals e managed identities",
+   "front": "Managed identities (Azure)",
+   "back": "Identidades automáticas para recursos do Azure acessarem outros serviços sem credenciais no código."
+  },
+  {
+   "id": "entra-fc-8",
+   "topic": "Apps, service principals e managed identities",
+   "front": "Workload identity federation",
+   "back": "Permite que um workload externo (GitHub Actions, AWS, Kubernetes) troque o token do próprio provedor por um token do Entra, sem segredo."
+  },
+  {
+   "id": "entra-fc-9",
+   "topic": "Logs e monitoramento",
+   "front": "Diagnostic settings + Microsoft Sentinel",
+   "back": "Envio contínuo dos logs do Entra para um workspace Log Analytics, analisado pelo Sentinel (SIEM)."
+  },
+  {
+   "id": "entra-fc-10",
+   "topic": "Tenant, usuários e grupos",
+   "front": "Free × P1 × P2",
+   "back": "Free: básico. P1: Conditional Access, grupos dinâmicos. P2: Identity Protection e PIM."
+  },
+  {
+   "id": "entra-fc-11",
+   "topic": "Tenant, usuários e grupos",
+   "front": "Administrative unit",
+   "back": "Recorte do tenant para delegar administração com escopo."
+  },
+  {
+   "id": "entra-fc-12",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "front": "Owner × Contributor × Reader",
+   "back": "Tudo + dar acesso × tudo menos dar acesso × só leitura."
+  },
+  {
+   "id": "entra-fc-13",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "front": "Elevate access",
+   "back": "Global Admin pode virar User Access Administrator na raiz do Azure."
+  },
+  {
+   "id": "entra-fc-14",
+   "topic": "Conditional Access",
+   "front": "Security defaults",
+   "back": "Política gratuita e fixa: MFA para todos, bloqueio de legada. Desligue ao usar CA."
+  },
+  {
+   "id": "entra-fc-15",
+   "topic": "Conditional Access",
+   "front": "Block vence",
+   "back": "Várias políticas valem juntas; qualquer bloqueio vence."
+  },
+  {
+   "id": "entra-fc-16",
+   "topic": "Identity Protection e riscos",
+   "front": "User risk × sign-in risk",
+   "back": "Conta comprometida × login suspeito."
+  },
+  {
+   "id": "entra-fc-17",
+   "topic": "Apps, service principals e managed identities",
+   "front": "System × user-assigned managed identity",
+   "back": "Ligada ao recurso × recurso independente reutilizável."
+  },
+  {
+   "id": "entra-fc-18",
+   "topic": "Logs e monitoramento",
+   "front": "50126 / 50053 / 53003 / 500121",
+   "back": "Senha errada / bloqueio / CA bloqueou / MFA falhou."
+  },
+  {
+   "id": "entra-fc-19",
+   "topic": "External ID: convidados e clientes",
+   "front": "B2B × External ID (clientes)",
+   "back": "Parceiros com a identidade deles × clientes do seu app."
+  }
+ ],
+ "questions": [
+  {
+   "id": "entra-q-1",
+   "topic": "Tenant, usuários e grupos",
+   "difficulty": "facil",
+   "question": "Qual licença do Entra ID é necessária para usar Conditional Access?",
+   "options": [
+    "Microsoft Entra ID P1",
+    "Nenhuma",
+    "Apenas Microsoft 365 Basic sem Entra P1",
+    "Free"
+   ],
+   "answer": 0,
+   "explanation": "P1 (ou planos que a incluem, como M365 E3/Business Premium).",
+   "wrong": {
+    "Free": "Free tem só security defaults.",
+    "Nenhuma": "Exige licença.",
+    "Apenas Microsoft 365 Basic sem Entra P1": "Não inclui CA."
+   }
+  },
+  {
+   "id": "entra-q-2",
+   "topic": "Tenant, usuários e grupos",
+   "difficulty": "medio",
+   "question": "Um grupo deve conter automaticamente todos os usuários com departamento 'Financeiro'. O que usar?",
+   "options": [
+    "Grupo de distribuição",
+    "Grupo atribuído",
+    "Grupo com associação dinâmica",
+    "Administrative unit"
+   ],
+   "answer": 2,
+   "explanation": "Regra (user.department -eq 'Financeiro').",
+   "wrong": {
+    "Grupo atribuído": "Exige manutenção manual.",
+    "Grupo de distribuição": "É para e-mail.",
+    "Administrative unit": "Serve para delegar administração."
+   }
+  },
+  {
+   "id": "entra-q-3",
+   "topic": "Tenant, usuários e grupos",
+   "difficulty": "medio",
+   "question": "Como delegar ao helpdesk de São Paulo a gestão apenas dos usuários de São Paulo?",
+   "options": [
+    "Criar outro tenant",
+    "Dar User Administrator no tenant todo",
+    "Administrative unit com os usuários de SP e papel com escopo nela",
+    "Grupo dinâmico com papel Global Admin"
+   ],
+   "answer": 2,
+   "explanation": "Papéis com escopo de AU.",
+   "wrong": {
+    "Dar User Administrator no tenant todo": "Escopo amplo demais.",
+    "Criar outro tenant": "Desnecessário.",
+    "Grupo dinâmico com papel Global Admin": "Exagero de privilégio."
+   }
+  },
+  {
+   "id": "entra-q-4",
+   "topic": "Tenant, usuários e grupos",
+   "difficulty": "medio",
+   "question": "Quais módulos de PowerShell foram aposentados e devem ser substituídos pelo Microsoft Graph PowerShell?",
+   "options": [
+    "ActiveDirectory",
+    "Az",
+    "AzureAD e MSOnline",
+    "ExchangeOnlineManagement"
+   ],
+   "answer": 2,
+   "explanation": "Aposentados em 2025.",
+   "wrong": {
+    "ActiveDirectory": "Continua sendo o módulo do AD local.",
+    "Az": "O Az administra recursos do Azure e continua ativo.",
+    "ExchangeOnlineManagement": "Continua ativo."
+   }
+  },
+  {
+   "id": "entra-q-5",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "difficulty": "facil",
+   "question": "Qual papel do Azure RBAC pode fazer tudo nos recursos, MENOS conceder acesso a outros?",
+   "options": [
+    "Owner",
+    "Reader",
+    "Contributor",
+    "User Access Administrator"
+   ],
+   "answer": 2,
+   "explanation": "Contributor não altera atribuições de papel.",
+   "wrong": {
+    "Owner": "Owner também concede acesso.",
+    "Reader": "Só lê.",
+    "User Access Administrator": "Só gerencia acesso."
+   }
+  },
+  {
+   "id": "entra-q-6",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "difficulty": "medio",
+   "question": "Qual o menor papel do Entra para resetar senhas de usuários comuns?",
+   "options": [
+    "Application Administrator",
+    "Global Administrator",
+    "Privileged Role Administrator",
+    "Helpdesk Administrator"
+   ],
+   "answer": 3,
+   "explanation": "Menor privilégio.",
+   "wrong": {
+    "Global Administrator": "Excessivo.",
+    "Privileged Role Administrator": "Atribui papéis, excessivo para a tarefa.",
+    "Application Administrator": "Gerencia apps."
+   }
+  },
+  {
+   "id": "entra-q-7",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "difficulty": "medio",
+   "question": "Qual a recomendação sobre contas de acesso de emergência (break-glass)?",
+   "options": [
+    "Usar a conta do CEO",
+    "Pelo menos 2 contas cloud-only, com credenciais fortes guardadas e alerta a cada uso",
+    "Não ter nenhuma, para reduzir risco",
+    "Sincronizar do AD"
+   ],
+   "answer": 1,
+   "explanation": "Testar periodicamente.",
+   "wrong": {
+    "Usar a conta do CEO": "Conta pessoal não é de emergência.",
+    "Sincronizar do AD": "Se o AD cair ou for comprometido, perde-se a emergência.",
+    "Não ter nenhuma, para reduzir risco": "Arrisca trancar o tenant."
+   }
+  },
+  {
+   "id": "entra-q-8",
+   "topic": "Papéis de administrador e Azure RBAC",
+   "difficulty": "dificil",
+   "question": "Por que administradores da nuvem devem ser contas cloud-only e não sincronizadas do AD?",
+   "options": [
+    "Porque cloud-only é mais barato",
+    "Porque contas sincronizadas não aceitam MFA",
+    "Para que o comprometimento do AD local não leve automaticamente ao controle do tenant",
+    "Porque o Entra não permite admins sincronizados"
+   ],
+   "answer": 2,
+   "explanation": "Isola o plano de controle da nuvem.",
+   "wrong": {
+    "Porque contas sincronizadas não aceitam MFA": "Aceitam MFA.",
+    "Porque cloud-only é mais barato": "Não é o motivo.",
+    "Porque o Entra não permite admins sincronizados": "Permite, mas não é recomendado."
+   }
+  },
+  {
+   "id": "entra-q-9",
+   "topic": "Conditional Access",
+   "difficulty": "facil",
+   "question": "O Conditional Access é avaliado em que momento?",
+   "options": [
+    "Só para administradores",
+    "Antes de o usuário digitar o nome",
+    "Somente uma vez por mês",
+    "Depois da primeira etapa de autenticação"
+   ],
+   "answer": 3,
+   "explanation": "Primeiro autentica, depois aplica as condições.",
+   "wrong": {
+    "Antes de o usuário digitar o nome": "Precisa saber quem é.",
+    "Somente uma vez por mês": "É avaliado a cada login/emissão de token.",
+    "Só para administradores": "Vale para quem a política atribuir."
+   }
+  },
+  {
+   "id": "entra-q-10",
+   "topic": "Conditional Access",
+   "difficulty": "medio",
+   "question": "Duas políticas se aplicam ao mesmo login: uma exige MFA e outra bloqueia. Resultado?",
+   "options": [
+    "A mais recente vence",
+    "Exige MFA e libera",
+    "Nenhuma se aplica",
+    "O acesso é bloqueado"
+   ],
+   "answer": 3,
+   "explanation": "Block sempre vence.",
+   "wrong": {
+    "Exige MFA e libera": "O bloqueio vence.",
+    "A mais recente vence": "Não há ordem; todas valem.",
+    "Nenhuma se aplica": "Ambas se aplicam."
+   }
+  },
+  {
+   "id": "entra-q-11",
+   "topic": "Conditional Access",
+   "difficulty": "medio",
+   "question": "Por que bloquear autenticação legada?",
+   "options": [
+    "Protocolos legados não suportam MFA e são usados em password spray",
+    "Porque não funcionam no Windows 11",
+    "Porque consomem licença",
+    "Porque são mais lentos"
+   ],
+   "answer": 0,
+   "explanation": "IMAP/POP/SMTP básico pulam o MFA.",
+   "wrong": {
+    "Porque são mais lentos": "Não é o motivo principal.",
+    "Porque consomem licença": "Não consomem.",
+    "Porque não funcionam no Windows 11": "Funcionam."
+   }
+  },
+  {
+   "id": "entra-q-12",
+   "topic": "Conditional Access",
+   "difficulty": "medio",
+   "question": "Qual ferramenta simula um login para ver quais políticas de CA se aplicariam?",
+   "options": [
+    "Report-only",
+    "Graph Explorer",
+    "Access reviews",
+    "What If"
+   ],
+   "answer": 3,
+   "explanation": "Teste antes de ativar.",
+   "wrong": {
+    "Report-only": "Avalia logins reais sem bloquear, não simula cenários.",
+    "Access reviews": "Revisão de acessos.",
+    "Graph Explorer": "Explora a API."
+   }
+  },
+  {
+   "id": "entra-q-13",
+   "topic": "Conditional Access",
+   "difficulty": "dificil",
+   "question": "Qual controle de CA impede o acesso ao e-mail a partir de computadores não gerenciados, mas permite pelo notebook corporativo?",
+   "options": [
+    "Termos de uso",
+    "Exigir dispositivo marcado como compliant (ou Microsoft Entra hybrid joined)",
+    "Exigir MFA",
+    "Bloquear o Brasil"
+   ],
+   "answer": 1,
+   "explanation": "O sinal é o dispositivo, não só o usuário.",
+   "wrong": {
+    "Exigir MFA": "O computador do hotel também conseguiria com MFA.",
+    "Bloquear o Brasil": "Não resolve e bloqueia todos.",
+    "Termos de uso": "Não verifica o dispositivo."
+   }
+  },
+  {
+   "id": "entra-q-14",
+   "topic": "Conditional Access",
+   "difficulty": "medio",
+   "question": "O que a opção 'report-only' faz numa política de CA?",
+   "options": [
+    "Desativa a política para sempre",
+    "Aplica só para administradores",
+    "Avalia e registra o resultado nos logs sem aplicar o bloqueio ou o controle",
+    "Envia relatório por e-mail ao usuário"
+   ],
+   "answer": 2,
+   "explanation": "Bom para medir impacto.",
+   "wrong": {
+    "Aplica só para administradores": "Não muda o alvo.",
+    "Envia relatório por e-mail ao usuário": "Não.",
+    "Desativa a política para sempre": "Ela continua sendo avaliada."
+   }
+  },
+  {
+   "id": "entra-q-15",
+   "topic": "Identity Protection e riscos",
+   "difficulty": "medio",
+   "question": "Credenciais de um usuário foram encontradas num vazamento na internet. Que tipo de risco o Identity Protection gera?",
+   "options": [
+    "Nenhum, só alerta por e-mail",
+    "Risco de dispositivo",
+    "Risco de usuário (user risk)",
+    "Risco de entrada"
+   ],
+   "answer": 2,
+   "explanation": "Leaked credentials = user risk.",
+   "wrong": {
+    "Risco de entrada": "Relacionado a um login específico.",
+    "Risco de dispositivo": "Não é a classificação.",
+    "Nenhum, só alerta por e-mail": "Gera detecção de risco."
+   }
+  },
+  {
+   "id": "entra-q-16",
+   "topic": "Identity Protection e riscos",
+   "difficulty": "medio",
+   "question": "Login a partir de um IP anônimo (Tor) é classificado como:",
+   "options": [
+    "Risco de usuário",
+    "Risco de entrada (sign-in risk)",
+    "Conformidade do dispositivo",
+    "Erro 50126"
+   ],
+   "answer": 1,
+   "explanation": "Anonymous IP address.",
+   "wrong": {
+    "Risco de usuário": "Se refere à conta como um todo.",
+    "Erro 50126": "É senha inválida.",
+    "Conformidade do dispositivo": "Outro sinal."
+   }
+  },
+  {
+   "id": "entra-q-17",
+   "topic": "Identity Protection e riscos",
+   "difficulty": "medio",
+   "question": "Qual resposta automática é recomendada para risco de usuário alto?",
+   "options": [
+    "Apenas enviar e-mail ao usuário",
+    "Exigir troca segura de senha (com MFA) via Conditional Access",
+    "Desativar o MFA",
+    "Ignorar até o usuário reclamar"
+   ],
+   "answer": 1,
+   "explanation": "Remediação automática zera o risco.",
+   "wrong": {
+    "Apenas enviar e-mail ao usuário": "Não remedia.",
+    "Desativar o MFA": "Piora.",
+    "Ignorar até o usuário reclamar": "Deixa a conta comprometida."
+   }
+  },
+  {
+   "id": "entra-q-18",
+   "topic": "Apps, service principals e managed identities",
+   "difficulty": "medio",
+   "question": "Uma VM do Azure precisa ler um storage sem guardar credenciais. O que usar?",
+   "options": [
+    "Chave de acesso do storage no código",
+    "Conta de usuário do diretor",
+    "Managed identity com papel de leitura no storage",
+    "Client secret no arquivo de configuração"
+   ],
+   "answer": 2,
+   "explanation": "Identidade gerenciada pelo Azure.",
+   "wrong": {
+    "Client secret no arquivo de configuração": "Pode vazar e expirar.",
+    "Conta de usuário do diretor": "Péssima prática.",
+    "Chave de acesso do storage no código": "Equivale a senha mestra."
+   }
+  },
+  {
+   "id": "entra-q-19",
+   "topic": "Apps, service principals e managed identities",
+   "difficulty": "medio",
+   "question": "Qual a diferença entre app registration e enterprise application?",
+   "options": [
+    "App registration só serve para SAML",
+    "App registration é a definição do app; enterprise application é a instância (service principal) no tenant",
+    "Enterprise app só existe para apps da Microsoft",
+    "São a mesma coisa"
+   ],
+   "answer": 1,
+   "explanation": "Atribuições e consentimentos ficam no service principal.",
+   "wrong": {
+    "São a mesma coisa": "São objetos diferentes.",
+    "Enterprise app só existe para apps da Microsoft": "Vale para qualquer app.",
+    "App registration só serve para SAML": "Serve principalmente para OIDC/OAuth."
+   }
+  },
+  {
+   "id": "entra-q-20",
+   "topic": "Apps, service principals e managed identities",
+   "difficulty": "dificil",
+   "question": "Como um pipeline do GitHub Actions pode fazer deploy no Azure sem guardar segredo?",
+   "options": [
+    "Guardando o client secret nos secrets do repositório",
+    "Usando a senha de um admin",
+    "Workload identity federation (OIDC) com credencial federada no app/identidade",
+    "Desativando a autenticação"
+   ],
+   "answer": 2,
+   "explanation": "Confiança por issuer + subject.",
+   "wrong": {
+    "Guardando o client secret nos secrets do repositório": "Ainda é segredo armazenado.",
+    "Usando a senha de um admin": "Inaceitável.",
+    "Desativando a autenticação": "Impossível e inseguro."
+   }
+  },
+  {
+   "id": "entra-q-21",
+   "topic": "Logs e monitoramento",
+   "difficulty": "facil",
+   "question": "Qual código de erro do sign-in log indica bloqueio por Conditional Access?",
+   "options": [
+    "53003",
+    "50057",
+    "50126",
+    "50074"
+   ],
+   "answer": 0,
+   "explanation": "Veja a aba Conditional Access do evento.",
+   "wrong": {
+    "50126": "Senha inválida.",
+    "50057": "Conta desativada.",
+    "50074": "MFA exigido."
+   }
+  },
+  {
+   "id": "entra-q-22",
+   "topic": "Logs e monitoramento",
+   "difficulty": "medio",
+   "question": "Para guardar os logs do Entra por mais de 30 dias e correlacionar com outras fontes:",
+   "options": [
+    "Configurar diagnostic settings para Log Analytics/Microsoft Sentinel",
+    "Aumentar a retenção no portal para 2 anos",
+    "Ativar o PIM",
+    "Baixar o CSV todo dia manualmente"
+   ],
+   "answer": 0,
+   "explanation": "Exportar para SIEM/storage.",
+   "wrong": {
+    "Aumentar a retenção no portal para 2 anos": "O portal tem retenção fixa.",
+    "Baixar o CSV todo dia manualmente": "Inviável e frágil.",
+    "Ativar o PIM": "Sem relação."
+   }
+  },
+  {
+   "id": "entra-q-23",
+   "topic": "External ID: convidados e clientes",
+   "difficulty": "medio",
+   "question": "Um consultor externo precisa acessar um site do SharePoint usando a conta da empresa dele. O que usar?",
+   "options": [
+    "Compartilhar a senha de um funcionário",
+    "Criar um usuário membro com senha nova",
+    "External ID para clientes",
+    "Convite B2B collaboration (usuário convidado)"
+   ],
+   "answer": 3,
+   "explanation": "Ele usa a identidade de origem.",
+   "wrong": {
+    "Criar um usuário membro com senha nova": "Gera mais uma credencial para gerenciar.",
+    "External ID para clientes": "É para clientes de apps.",
+    "Compartilhar a senha de um funcionário": "Proibido."
+   }
+  },
+  {
+   "id": "entra-q-24",
+   "topic": "External ID: convidados e clientes",
+   "difficulty": "medio",
+   "question": "Como evitar que convidados mantenham acesso depois do fim do projeto?",
+   "options": [
+    "Desativar o MFA dos convidados",
+    "Access reviews recorrentes e pacotes de acesso com expiração",
+    "Nada, convidados expiram sozinhos sempre",
+    "Exigir senha de 20 caracteres"
+   ],
+   "answer": 1,
+   "explanation": "Governança de convidados.",
+   "wrong": {
+    "Exigir senha de 20 caracteres": "Convidados usam a identidade de origem.",
+    "Desativar o MFA dos convidados": "Piora.",
+    "Nada, convidados expiram sozinhos sempre": "Não expiram por padrão."
+   }
+  }
+ ]
+}

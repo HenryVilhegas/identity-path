@@ -1,0 +1,92 @@
+{
+ "level": "Módulo 3",
+ "sections": [
+  {
+   "title": "Kerberos passo a passo",
+   "blocks": [
+    {
+     "list": [
+      "Kerberos é o protocolo de autenticação padrão do AD. Em vez de mandar a senha pela rede, o usuário recebe <b>tickets</b>.",
+      "Atores: <b>cliente</b>, <b>KDC</b> (roda no DC, com o AS e o TGS) e o <b>serviço</b> (identificado por um <b>SPN</b>).",
+      "Fluxo: <b>AS-REQ/AS-REP</b> → recebe o <b>TGT</b> (assinado com a chave do <b>krbtgt</b>) → <b>TGS-REQ/TGS-REP</b> → recebe o ticket do serviço (cifrado com a chave da conta do serviço) → <b>AP-REQ</b> no serviço.",
+      "Porta <b>88</b>. Exige relógios sincronizados (tolerância padrão de 5 minutos). TGT dura 10 horas por padrão.",
+      "Criptografia: AES é o padrão; o <b>RC4</b> está sendo desligado pela Microsoft ao longo de 2026 (CVE-2026-20833).",
+      "🧰 <b>Ferramentas desta seção</b>: klist, setspn. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "NTLM e por que está sendo desligado",
+   "blocks": [
+    {
+     "list": [
+      "<b>NTLM</b>: protocolo de desafio e resposta. O servidor manda um número aleatório; o cliente responde com um cálculo feito com o <b>NT hash</b> da senha.",
+      "Usado quando Kerberos não dá: acesso por IP, máquina fora do domínio, app legado, SPN ausente.",
+      "Problemas: não autentica o servidor, permite <b>Pass-the-Hash</b> (o hash basta) e <b>NTLM relay</b> (repassar a autenticação para outro servidor).",
+      "A Microsoft classificou o NTLM como <b>descontinuado</b>: o NTLMv1 foi removido no Windows 11 24H2/Server 2025 e as credenciais derivadas dele passam a ser bloqueadas por padrão a partir da atualização de outubro de 2026. O NTLMv2 deve vir desligado por padrão na próxima versão principal do Windows Server.",
+      "Mitigar relay: <b>assinatura SMB</b>, <b>assinatura LDAP + channel binding</b>, EPA no HTTP, desligar NTLM onde der (auditar antes)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "LDAP: assinatura e channel binding",
+   "blocks": [
+    {
+     "list": [
+      "LDAP simples (389) sem proteção pode trafegar credenciais e dados em claro e é alvo de relay.",
+      "<b>LDAPS</b> (636) cifra com TLS. <b>LDAP signing</b> garante que as mensagens não foram alteradas.",
+      "<b>Channel binding</b> amarra a autenticação ao canal TLS específico, impedindo repassá-la (relay) por outro canal.",
+      "Recomendação Microsoft: exigir assinatura LDAP e channel binding nos DCs (auditar antes com os eventos 2889 e 3039).",
+      "Apps que consultam o AD devem usar uma conta de serviço de leitura e LDAPS."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SAML 2.0",
+   "blocks": [
+    {
+     "list": [
+      "<b>SAML 2.0</b>: padrão de federação em XML, muito usado para SSO em aplicações corporativas e SaaS.",
+      "Papéis: <b>IdP</b> (autentica e emite a <b>assertion</b>) e <b>SP</b> (a aplicação, que confia no IdP).",
+      "A assertion é <b>assinada</b> com o certificado do IdP e traz o usuário (NameID) e atributos (e-mail, grupos).",
+      "Fluxos: <b>SP-initiated</b> (você abre o app e é mandado ao IdP) e <b>IdP-initiated</b> (você clica no app no portal do IdP).",
+      "A confiança é configurada trocando <b>metadados</b>: entity ID, URL de retorno (ACS) e certificado de assinatura.",
+      "🧰 <b>Ferramentas desta seção</b>: Enterprise application SAML, SAML-tracer. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "OAuth 2.0 e OpenID Connect",
+   "blocks": [
+    {
+     "list": [
+      "<b>OAuth 2.0</b> = <b>autorização delegada</b>: um app recebe um <b>access token</b> para acessar uma API em seu nome, sem saber sua senha.",
+      "<b>OpenID Connect (OIDC)</b> = <b>autenticação</b> em cima do OAuth: adiciona o <b>ID token</b> (quem é o usuário). É o 'Entrar com Google/Microsoft'.",
+      "Papéis: resource owner (você), client (o app), authorization server (Entra, Okta), resource server (a API).",
+      "Fluxos: <b>authorization code + PKCE</b> (padrão para apps com usuário), <b>client credentials</b> (app para app, sem usuário), <b>device code</b> (TVs/CLI). O <b>implicit</b> e o <b>password (ROPC)</b> estão desaconselhados.",
+      "<b>Scopes</b> são as permissões pedidas (ex.: Mail.Read); o usuário ou o admin dá <b>consent</b>.",
+      "🧰 <b>Ferramentas desta seção</b>: App registration, Configurações de consentimento de usuário. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tokens JWT e claims",
+   "blocks": [
+    {
+     "list": [
+      "<b>JWT</b> (JSON Web Token) tem 3 partes separadas por ponto: <b>header</b>.<b>payload</b>.<b>signature</b>, em Base64URL.",
+      "Base64URL <b>não é criptografia</b>: qualquer um decodifica e lê o conteúdo. O que garante a integridade é a <b>assinatura</b>.",
+      "<b>Claims</b> comuns: iss (emissor), sub (usuário), aud (para quem é), exp (validade), iat (emissão), scp/roles (permissões), tid (tenant).",
+      "Quem recebe o token deve validar: assinatura (chave pública do emissor, via JWKS), <b>iss</b>, <b>aud</b>, <b>exp</b> e escopos.",
+      "Nunca cole tokens reais em sites de terceiros: um access token válido dá acesso até expirar. Use o decodificador local do app (🕹️ Simuladores)."
+     ]
+    }
+   ]
+  }
+ ]
+}

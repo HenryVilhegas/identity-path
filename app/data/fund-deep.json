@@ -1,0 +1,730 @@
+{
+ "level": "Módulo 1",
+ "sections": [
+  {
+   "title": "Identidade, autenticação e autorização",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma funcionária do financeiro entra no sistema com usuário e senha, aprova o próprio pedido de pagamento e, no fim do mês, ninguém consegue dizer quem aprovou o quê.",
+      "ask": "Quais partes do AAA falharam?",
+      "answer": "A <b>autenticação</b> foi fraca (só senha). A <b>autorização</b> permitiu que a mesma pessoa pedisse e aprovasse (falta de segregação de funções). E a <b>auditoria</b> não registrou as ações. Os três precisam funcionar juntos."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Provedor de identidade (IdP)",
+       "what": "O sistema central que autentica as pessoas e entrega a 'prova' para as aplicações.",
+       "simple": "Um lugar só onde você faz login; os outros sistemas confiam nele.",
+       "analogy": "É o cartório que reconhece a sua assinatura: os outros só conferem o carimbo dele.",
+       "problem": [
+        "Cada sistema tem sua própria tela de login e sua própria lista de senhas. Quando alguém sai da empresa, sobram contas esquecidas.",
+        "Todos os sistemas confiam no IdP. Desativou lá, perdeu acesso a tudo."
+       ],
+       "does": [
+        "Autentica (senha, MFA, passkey) e emite tokens/assertions para os apps.",
+        "Exemplos: Microsoft Entra ID, Okta, Google Workspace, Ping, AD FS, Keycloak.",
+        "Aplica políticas centrais (MFA, bloqueio por país, dispositivo)."
+       ],
+       "how": [
+        "Escolha o IdP (normalmente o que a empresa já usa para e-mail).",
+        "Cadastre cada aplicação nele (SAML ou OIDC).",
+        "Desligue os logins locais dos apps sempre que possível."
+       ],
+       "ex": "O Salesforce, o Slack e o console da AWS da empresa abrem com o login do Entra ID; o funcionário nunca cria senha separada.",
+       "vs": [
+        [
+         "Diretório",
+         "O diretório guarda as contas; o IdP usa essas contas para autenticar e emitir tokens. O Entra ID faz os dois papéis."
+        ],
+        [
+         "Aplicação (SP/RP)",
+         "O app confia no IdP; ele não deveria guardar senhas próprias."
+        ]
+       ],
+       "exam": "'Login único em vários sistemas' = IdP + SSO via federação.",
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "passkey",
+         "Credencial sem senha baseada em FIDO2, guardada no celular, no computador ou numa chave física."
+        ],
+        [
+         "IdP",
+         "Identity Provider: quem autentica o usuário e emite a prova (ex.: Entra ID, Okta, AD FS)."
+        ],
+        [
+         "SAML",
+         "Protocolo de federação baseado em XML. O IdP envia uma 'assertion' assinada para a aplicação."
+        ],
+        [
+         "OIDC",
+         "OpenID Connect: camada de AUTENTICAÇÃO em cima do OAuth 2.0; adiciona o ID token."
+        ],
+        [
+         "AD FS",
+         "Active Directory Federation Services: servidor de federação local (SAML/WS-Fed) da Microsoft."
+        ]
+       ],
+       "group": "Conceitos-ferramenta"
+      },
+      {
+       "name": "Log de auditoria",
+       "what": "O registro de quem fez o quê, quando e de onde.",
+       "simple": "O 'histórico' que permite descobrir depois quem fez cada ação.",
+       "analogy": "É a câmera de segurança com data e hora.",
+       "problem": [
+        "Um arquivo some e ninguém consegue provar quem apagou.",
+        "O log mostra: usuário, ação, objeto, horário, IP. Dá para investigar e responsabilizar."
+       ],
+       "does": [
+        "No Windows/AD: Security log (ex.: 4624 logon, 4625 falha).",
+        "No Entra ID: sign-in logs e audit logs.",
+        "Na AWS: CloudTrail.",
+        "Centralize num SIEM e proteja contra alteração."
+       ],
+       "how": [
+        "Ligue a auditoria nos sistemas.",
+        "Envie para um lugar central (SIEM).",
+        "Defina retenção (ex.: 1 ano) e quem pode ler."
+       ],
+       "ex": "O audit log do Entra mostra que um admin adicionou um usuário ao grupo 'Financeiro-Aprovadores' às 23h de um sábado.",
+       "vs": [
+        [
+         "Monitoramento de desempenho",
+         "Métricas dizem se o sistema está saudável; o log de auditoria diz quem fez o quê."
+        ]
+       ],
+       "terms": [
+        [
+         "SIEM",
+         "Sistema que centraliza logs para detectar e investigar ataques (ex.: Microsoft Sentinel, Splunk)."
+        ]
+       ],
+       "group": "Conceitos-ferramenta"
+      }
+     ]
+    },
+    {
+     "analogy": "No aeroporto: você <b>se identifica</b> dizendo seu nome, <b>se autentica</b> mostrando o passaporte com foto, é <b>autorizado</b> a embarcar só no voo do seu cartão de embarque, e tudo fica <b>registrado</b> (auditoria)."
+    },
+    {
+     "h": "AuthN × AuthZ × Auditoria"
+    },
+    {
+     "table": [
+      [
+       "",
+       "Pergunta",
+       "Exemplo",
+       "Falha típica"
+      ],
+      [
+       "Autenticação",
+       "Quem é você?",
+       "Senha + passkey no login",
+       "Senha vazada sem MFA"
+      ],
+      [
+       "Autorização",
+       "O que você pode fazer?",
+       "Ana pode ler a pasta do RH, não apagar",
+       "Todo mundo é admin"
+      ],
+      [
+       "Auditoria (accounting)",
+       "O que você fez?",
+       "Log: ana apagou arquivo.xlsx às 18h",
+       "Sem log, ninguém sabe quem foi"
+      ]
+     ]
+    },
+    {
+     "h": "Tipos de identidade"
+    },
+    {
+     "list": [
+      "<b>Humanas</b>: funcionários, terceiros, clientes (CIAM), parceiros (B2B).",
+      "<b>Não humanas (workload)</b>: contas de serviço, aplicações, scripts, bots, dispositivos, chaves de API. Costumam ter mais permissão e menos vigilância.",
+      "<b>Privilegiadas</b>: admins de domínio, Global Administrator, root da AWS. O alvo principal do atacante."
+     ]
+    },
+    {
+     "h": "Os três fatores"
+    },
+    {
+     "table": [
+      [
+       "Fator",
+       "Exemplos",
+       "Ponto fraco"
+      ],
+      [
+       "Algo que você sabe",
+       "Senha, PIN, pergunta secreta",
+       "Phishing, vazamento, reutilização"
+      ],
+      [
+       "Algo que você tem",
+       "Celular com app, chave FIDO2, smart card, token",
+       "Perda/roubo; SMS pode ser desviado (SIM swap)"
+      ],
+      [
+       "Algo que você é",
+       "Digital, rosto, íris",
+       "Não dá para 'trocar' se vazar; normalmente desbloqueia uma chave local"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Atacantes atacam a autenticação (roubar senha, cookie de sessão, token) porque é mais fácil do que quebrar criptografia.",
+      "Identidades não humanas com segredo fixo e permissão alta são o caminho preferido para se mover sem chamar atenção."
+     ],
+     "blue": [
+      "MFA resistente a phishing para todos, e principalmente para admins.",
+      "Inventário de identidades não humanas: dono, finalidade, permissão e validade do segredo."
+     ]
+    },
+    {
+     "tip": "Se a pergunta fala em 'verificar quem é', a resposta é autenticação. Se fala em 'permitir/negar uma ação', é autorização."
+    },
+    {
+     "warn": "Senha + PIN não é MFA (os dois são 'algo que você sabe'). Biometria no celular normalmente só desbloqueia a chave guardada no aparelho (o fator real é o dispositivo + biometria)."
+    }
+   ]
+  },
+  {
+   "title": "Princípios: menor privilégio, need-to-know e SoD",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um analista de TI usa a mesma conta para ler e-mail e para administrar o domínio. Ele abre um anexo malicioso.",
+      "ask": "Qual princípio teria reduzido o estrago?",
+      "answer": "<b>Separação de contas + menor privilégio</b>: com uma conta comum para o dia a dia e uma conta admin só para administrar (de preferência num computador dedicado), o malware rodaria sem poder de admin do domínio."
+     }
+    },
+    {
+     "analogy": "No hospital, a enfermeira tem a chave da farmácia (privilégio), mas só pega o remédio do paciente que é dela (need-to-know). E quem pede o remédio não é quem confere o estoque (SoD)."
+    },
+    {
+     "h": "Os princípios na prática"
+    },
+    {
+     "table": [
+      [
+       "Princípio",
+       "O que significa",
+       "Como aplicar"
+      ],
+      [
+       "Menor privilégio",
+       "Mínimo de permissão",
+       "Papéis pequenos, admin só via JIT (PIM), revisar e remover"
+      ],
+      [
+       "Need-to-know",
+       "Só a informação necessária",
+       "Classificar dados, permissão por projeto/caso"
+      ],
+      [
+       "SoD",
+       "Ninguém controla um processo crítico sozinho",
+       "Regras de conflito no IGA (ex.: 'cria fornecedor' × 'aprova pagamento')"
+      ],
+      [
+       "Separação de contas",
+       "Conta normal ≠ conta admin",
+       "ana (e-mail, navegação) e adm-ana (só administração)"
+      ],
+      [
+       "Defesa em profundidade",
+       "Várias camadas",
+       "Se uma falha, a próxima segura"
+      ]
+     ]
+    },
+    {
+     "h": "Privilege creep e contas órfãs"
+    },
+    {
+     "list": [
+      "Ana foi do suporte para o financeiro e manteve o acesso de admin do helpdesk: <b>privilege creep</b>.",
+      "João saiu da empresa e a conta dele continua ativa: <b>conta órfã</b>. É uma das portas de entrada favoritas.",
+      "Remédio: processo de <b>mover/sair</b> automático a partir do RH + <b>revisão de acesso</b> periódica."
+     ]
+    },
+    {
+     "red": "Com uma conta comum que acumulou acessos antigos, o atacante não precisa escalar privilégio: o privilégio já está lá.",
+     "blue": "Revisões de acesso trimestrais, admins em contas separadas e acesso privilegiado só sob demanda."
+    },
+    {
+     "tip": "'Usuário mudou de área e continua com acessos antigos' = privilege creep. 'Quem cria não pode aprovar' = segregação de funções."
+    }
+   ]
+  },
+  {
+   "title": "Modelos de controle de acesso",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma empresa tem 300 projetos. Criar um grupo por projeto e por nível (leitura, escrita) já gerou 900 grupos e ninguém sabe mais quem tem o quê.",
+      "ask": "Que modelo ajudaria?",
+      "answer": "<b>ABAC</b>: uma regra única como 'pode acessar recursos cuja tag Projeto = o atributo Projeto do usuário'. Um projeto novo não exige grupo novo, só a tag certa."
+     }
+    },
+    {
+     "analogy": "DAC é a casa onde o dono escolhe para quem dá a chave. MAC é o quartel, onde a patente decide. RBAC é o crachá por cargo. ABAC é a catraca que confere cargo, horário e andar ao mesmo tempo."
+    },
+    {
+     "h": "Comparando os modelos"
+    },
+    {
+     "table": [
+      [
+       "Modelo",
+       "Quem decide",
+       "Onde aparece",
+       "Ponto forte",
+       "Ponto fraco"
+      ],
+      [
+       "DAC",
+       "Dono do recurso",
+       "NTFS, compartilhamentos, Google Drive",
+       "Flexível",
+       "Bagunça e compartilhamento excessivo"
+      ],
+      [
+       "MAC",
+       "Política central por rótulos",
+       "Governo, SELinux",
+       "Muito rígido e seguro",
+       "Difícil de operar"
+      ],
+      [
+       "RBAC",
+       "Admin, por papel",
+       "Grupos do AD, roles do Entra/Azure",
+       "Simples de auditar",
+       "'Explosão de papéis'"
+      ],
+      [
+       "ABAC",
+       "Regras com atributos",
+       "AWS tags (aws:PrincipalTag), Azure ABAC, Conditional Access",
+       "Fino e escalável",
+       "Regras complexas de testar"
+      ]
+     ]
+    },
+    {
+     "h": "RBAC na vida real"
+    },
+    {
+     "list": [
+      "No AD, RBAC = grupos: usuários entram em grupos de papel (G-Financeiro), que recebem acesso a recursos.",
+      "No Entra ID: papéis de diretório (User Administrator, Global Administrator) e no Azure, RBAC de recursos (Reader, Contributor, Owner).",
+      "Na AWS: roles e permission sets; com ABAC usando tags (Projeto=X só acessa recursos com tag Projeto=X)."
+     ]
+    },
+    {
+     "tip": "'Acesso definido por cargo' = RBAC. 'Acesso definido por atributos como departamento, local ou tag' = ABAC. 'O dono do arquivo decide' = DAC."
+    },
+    {
+     "warn": "RBAC mal cuidado vira 'explosão de papéis': centenas de grupos quase iguais. ABAC resolve parte disso com atributos."
+    }
+   ]
+  },
+  {
+   "title": "Ciclo de vida da identidade (JML)",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um técnico terceirizado encerrou o contrato em março. Em agosto, a conta dele é usada às 3h da manhã para acessar a VPN.",
+      "ask": "O que falhou e como evitar?",
+      "answer": "Falhou o <b>leaver</b>: terceiros muitas vezes não estão no sistema de RH, então nada dispara a desativação. Solução: todo terceiro com <b>data de expiração</b> na conta, um <b>dono</b> interno responsável e revisão de acesso periódica."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "SCIM (provisionamento)",
+       "what": "Padrão aberto que cria, atualiza e desativa contas nos aplicativos automaticamente a partir do IdP.",
+       "simple": "Quando você cria ou desativa alguém no Entra/Okta, o SCIM replica isso nos apps conectados.",
+       "analogy": "É o RH avisando a portaria, o refeitório e o estacionamento de uma vez só, em vez de cada um ficar sabendo por acaso.",
+       "problem": [
+        "O funcionário sai e o login único é desativado, mas a conta local dele no app de vendas continua ativa.",
+        "O IdP envia a desativação via SCIM e a conta some do app também."
+       ],
+       "does": [
+        "API REST padronizada (/Users, /Groups) entre IdP e aplicação.",
+        "Cria, atualiza atributos (cargo, departamento) e desativa.",
+        "Suportado por Entra ID, Okta, AWS Identity Center, Slack, Zoom e muitos SaaS."
+       ],
+       "how": [
+        "No IdP, abra a aplicação empresarial.",
+        "Ative o provisionamento e informe a URL e o token SCIM do app.",
+        "Defina quais usuários/grupos são sincronizados e o mapeamento de atributos."
+       ],
+       "ex": "O Entra ID provisiona usuários no AWS IAM Identity Center via SCIM: quem entra no grupo 'AWS-Devs' ganha usuário na AWS automaticamente.",
+       "vs": [
+        [
+         "SAML/OIDC",
+         "SAML e OIDC fazem o LOGIN (SSO); SCIM cria e remove as CONTAS. Normalmente usa-se os dois juntos."
+        ],
+        [
+         "Just-in-time provisioning",
+         "JIT cria a conta no primeiro login, mas não desativa na saída; SCIM cobre o ciclo inteiro."
+        ]
+       ],
+       "exam": "'Criar e desativar contas automaticamente nos SaaS' = SCIM.",
+       "terms": [
+        [
+         "IdP",
+         "Identity Provider: quem autentica o usuário e emite a prova (ex.: Entra ID, Okta, AD FS)."
+        ],
+        [
+         "SCIM",
+         "Protocolo padrão para criar, atualizar e desativar contas automaticamente nos apps (provisionamento)."
+        ]
+       ],
+       "group": "Automação do ciclo de vida"
+      },
+      {
+       "name": "Sistema de RH como fonte autoritativa",
+       "what": "O sistema de RH (Workday, SuccessFactors, SAP) é quem dispara criação, mudança e desligamento das contas.",
+       "simple": "Quem sabe que alguém entrou ou saiu da empresa é o RH, então é dele que a TI deve receber a ordem.",
+       "analogy": "É a lista de chamada oficial da escola: se o aluno saiu da lista, a carteirinha é cancelada.",
+       "problem": [
+        "A TI só fica sabendo do desligamento quando o gestor lembra de abrir um chamado (às vezes semanas depois).",
+        "O desligamento no RH dispara automaticamente a desativação no AD/Entra e em todos os apps."
+       ],
+       "does": [
+        "Integração inbound: RH → AD/Entra ID (ex.: Workday e SuccessFactors têm conectores nativos no Entra).",
+        "Atributos de cargo e departamento alimentam grupos dinâmicos e regras ABAC.",
+        "Datas de início e fim controlam ativação e expiração."
+       ],
+       "how": [
+        "Defina o RH como fonte dos atributos principais.",
+        "Configure o conector de provisionamento do RH para o diretório.",
+        "Crie regras: cargo → grupos; data de saída → desativar."
+       ],
+       "ex": "Ana é contratada no Workday com início dia 10; no dia 10 às 6h a conta dela já existe, no grupo do departamento, com MFA a configurar.",
+       "vs": [
+        [
+         "Ticket manual",
+         "Depende de alguém lembrar; gera atrasos e contas órfãs."
+        ]
+       ],
+       "terms": [
+        [
+         "ABAC",
+         "Attribute-Based Access Control: acesso decidido por atributos (departamento, país, tag do recurso)."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ]
+       ],
+       "group": "Automação do ciclo de vida"
+      }
+     ]
+    },
+    {
+     "analogy": "É o crachá da empresa: emitido no primeiro dia com as portas do setor, reprogramado quando a pessoa muda de setor e recolhido na saída, não semanas depois."
+    },
+    {
+     "h": "Os três momentos"
+    },
+    {
+     "table": [
+      [
+       "Momento",
+       "Gatilho",
+       "O que fazer",
+       "Erro comum"
+      ],
+      [
+       "Joiner",
+       "Contratação no RH",
+       "Criar conta, papel padrão do cargo, MFA no 1º login",
+       "Copiar o acesso de um colega ('igual ao Pedro')"
+      ],
+      [
+       "Mover",
+       "Mudança de cargo no RH",
+       "Dar o acesso novo e REMOVER o antigo",
+       "Só adicionar (privilege creep)"
+      ],
+      [
+       "Leaver",
+       "Desligamento no RH",
+       "Desativar, revogar sessões, remover de grupos, recuperar dispositivos",
+       "Conta ativa por meses (conta órfã)"
+      ]
+     ]
+    },
+    {
+     "h": "Saída de alguém de alto risco"
+    },
+    {
+     "list": [
+      "Desativar a conta e <b>revogar sessões/refresh tokens</b> (no Entra: Revoke sessions). Desativar sem revogar deixa sessões abertas por um tempo.",
+      "Desativar access keys e tokens pessoais (GitHub, AWS).",
+      "Trocar senhas de contas compartilhadas e segredos que a pessoa conhecia.",
+      "Bloquear e apagar remotamente o celular corporativo, se necessário."
+     ]
+    },
+    {
+     "red": "Contas de ex-funcionários e de terceiros esquecidas são entradas silenciosas: ninguém estranha o login de uma conta 'legítima'.",
+     "blue": "Desligamento disparado pelo RH, automático e com revogação de sessão; relatório semanal de contas sem login há 90 dias."
+    },
+    {
+     "tip": "Pergunta de cenário: 'funcionário mudou de área e manteve acessos' → falha no processo de mover. 'Ex-funcionário ainda acessa' → falha no leaver."
+    }
+   ]
+  },
+  {
+   "title": "Diretórios e provedores de identidade",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma startup sem nenhum servidor local quer login único no Microsoft 365, no Slack e na AWS, e quer bloquear acessos de países estranhos.",
+      "ask": "Ela precisa montar um Active Directory?",
+      "answer": "Não. Um IdP na nuvem (Entra ID ou Okta) resolve: SSO via SAML/OIDC para os apps, Conditional Access para bloquear por local, e o AWS IAM Identity Center confiando nesse IdP. AD local só faria sentido para servidores e apps Windows legados."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "LDAP (protocolo de diretório)",
+       "what": "Protocolo padrão para buscar e alterar informações num diretório: usuários, grupos e atributos.",
+       "simple": "A 'linguagem' que os sistemas usam para perguntar ao diretório coisas como 'quem são os membros do grupo RH?'.",
+       "analogy": "É ligar para a central telefônica e pedir 'me passa o ramal de todos do financeiro'.",
+       "problem": [
+        "Cada aplicação teria sua própria lista de usuários, sempre desatualizada.",
+        "A aplicação consulta o diretório central via LDAP e confere usuário, senha (bind) e grupos."
+       ],
+       "does": [
+        "Porta 389 (LDAP) e 636 (LDAPS, com TLS); no AD, Global Catalog em 3268/3269.",
+        "Operações: bind (autenticar), search, add, modify, delete.",
+        "Nomes no formato DN: CN=Ana,OU=RH,DC=empresa,DC=local."
+       ],
+       "how": [
+        "Use sempre LDAPS ou LDAP com StartTLS/assinatura.",
+        "Crie uma conta de serviço só leitura para o app consultar.",
+        "Restrinja a busca à OU necessária (base DN)."
+       ],
+       "ex": "O firewall da empresa consulta o AD via LDAPS para saber se o usuário está no grupo 'VPN-Usuarios' antes de liberar a VPN.",
+       "vs": [
+        [
+         "Kerberos",
+         "LDAP consulta o diretório; Kerberos autentica e emite tickets."
+        ],
+        [
+         "Microsoft Graph",
+         "O Entra ID não fala LDAP nativo; as consultas vão pelo Graph (HTTP/REST)."
+        ]
+       ],
+       "code": "# Buscar um usuário no AD a partir do Linux\nldapsearch -H ldaps://dc01.empresa.local -D \"svc-ldap@empresa.local\" -W \\\n  -b \"OU=Usuarios,DC=empresa,DC=local\" \"(sAMAccountName=ana)\" memberOf",
+       "exam": "LDAP simples (389) sem TLS manda a senha em texto claro no bind: exija LDAPS/assinatura.",
+       "terms": [
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ],
+        [
+         "OU",
+         "Organizational Unit: pasta dentro do domínio para organizar objetos e aplicar GPOs ou delegar administração."
+        ],
+        [
+         "LDAP",
+         "Protocolo para consultar e alterar o diretório (buscar usuários, grupos, atributos). Porta 389; LDAPS 636."
+        ]
+       ],
+       "group": "Diretórios"
+      },
+      {
+       "name": "Microsoft Entra ID",
+       "what": "O provedor de identidade em nuvem da Microsoft (antigo Azure AD).",
+       "simple": "O 'login da Microsoft' da empresa: entra no Microsoft 365, no Azure e em milhares de apps.",
+       "analogy": "É o porteiro de um condomínio de prédios na nuvem: um crachá, muitas portas, regras na entrada.",
+       "problem": [
+        "Cada SaaS tem senha própria, não dá para exigir MFA em todos nem bloquear login de outro país.",
+        "Um login com MFA e políticas centrais (Conditional Access) para tudo."
+       ],
+       "does": [
+        "Usuários, grupos, apps (SAML/OIDC), dispositivos.",
+        "Conditional Access, Identity Protection, PIM (com licenças P1/P2).",
+        "Sincroniza com o AD local (identidade híbrida)."
+       ],
+       "how": [
+        "Crie o tenant (vem com o Microsoft 365 ou com uma conta Azure).",
+        "Cadastre usuários ou sincronize do AD.",
+        "Registre as aplicações e ative MFA/Conditional Access."
+       ],
+       "ex": "Toda a empresa entra no Teams, no Salesforce e na AWS com o mesmo login e MFA.",
+       "vs": [
+        [
+         "Active Directory",
+         "AD = local, Kerberos/LDAP/GPO; Entra = nuvem, SAML/OIDC/Conditional Access."
+        ],
+        [
+         "Okta",
+         "Concorrente direto como IdP; muitas empresas usam Okta com Microsoft 365."
+        ]
+       ],
+       "exam": "Licenças: Free (básico), P1 (Conditional Access), P2 (Identity Protection e PIM).",
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "SAML",
+         "Protocolo de federação baseado em XML. O IdP envia uma 'assertion' assinada para a aplicação."
+        ],
+        [
+         "OIDC",
+         "OpenID Connect: camada de AUTENTICAÇÃO em cima do OAuth 2.0; adiciona o ID token."
+        ],
+        [
+         "tenant",
+         "A instância do Entra ID da sua organização, com seus usuários, apps e políticas."
+        ],
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "PIM",
+         "Privileged Identity Management: papéis de admin ativados só quando precisa (just-in-time), com aprovação e prazo."
+        ]
+       ],
+       "group": "Diretórios"
+      },
+      {
+       "name": "Okta / Ping / Keycloak",
+       "what": "Outros provedores de identidade muito usados no mercado.",
+       "simple": "Alternativas ao Entra ID para ser o 'login central' da empresa.",
+       "analogy": "São outras redes de portaria: o serviço é parecido, muda a empresa que presta.",
+       "problem": [
+        "Empresas sem Microsoft 365 ou com muitos SaaS precisam de um IdP neutro.",
+        "Okta e Ping são SaaS comerciais; Keycloak é open source e você hospeda."
+       ],
+       "does": [
+        "Todos falam SAML, OIDC e SCIM.",
+        "Okta é forte em integrações SaaS; Keycloak em projetos próprios e laboratório.",
+        "Podem federar com o Entra ID e com a AWS."
+       ],
+       "how": [
+        "Para estudar, suba um Keycloak em Docker e registre um app OIDC de teste."
+       ],
+       "ex": "Uma empresa usa Google Workspace para e-mail e Okta como IdP para 200 SaaS e para o AWS Identity Center.",
+       "vs": [
+        [
+         "Microsoft Entra ID",
+         "Os conceitos (SAML, OIDC, SCIM, MFA) são os mesmos; mudam os nomes das telas."
+        ]
+       ],
+       "code": "docker run -p 8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \\\n  -e KC_BOOTSTRAP_ADMIN_PASSWORD=TroqueEssaSenha quay.io/keycloak/keycloak start-dev",
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ],
+        [
+         "IdP",
+         "Identity Provider: quem autentica o usuário e emite a prova (ex.: Entra ID, Okta, AD FS)."
+        ],
+        [
+         "SAML",
+         "Protocolo de federação baseado em XML. O IdP envia uma 'assertion' assinada para a aplicação."
+        ],
+        [
+         "OIDC",
+         "OpenID Connect: camada de AUTENTICAÇÃO em cima do OAuth 2.0; adiciona o ID token."
+        ],
+        [
+         "SCIM",
+         "Protocolo padrão para criar, atualizar e desativar contas automaticamente nos apps (provisionamento)."
+        ]
+       ],
+       "group": "Diretórios"
+      }
+     ]
+    },
+    {
+     "analogy": "O diretório é a agenda de contatos da empresa; o protocolo (LDAP ou Graph) é a forma de consultar essa agenda; o IdP é a recepção que confere o documento usando essa agenda."
+    },
+    {
+     "h": "AD × Entra ID (a confusão nº 1)"
+    },
+    {
+     "table": [
+      [
+       "",
+       "Active Directory (AD DS)",
+       "Microsoft Entra ID"
+      ],
+      [
+       "Onde roda",
+       "Seus servidores (DCs)",
+       "Nuvem da Microsoft (SaaS)"
+      ],
+      [
+       "Protocolos",
+       "Kerberos, NTLM, LDAP",
+       "SAML, OAuth 2.0, OIDC, Graph (HTTP)"
+      ],
+      [
+       "Organização",
+       "Floresta, domínio, OU",
+       "Tenant plano, administrative units"
+      ],
+      [
+       "Políticas",
+       "GPO",
+       "Conditional Access, Intune"
+      ],
+      [
+       "Ideal para",
+       "Servidores e apps Windows locais",
+       "Microsoft 365, SaaS, apps modernos, acesso remoto"
+      ]
+     ]
+    },
+    {
+     "h": "Onde cada identidade costuma morar"
+    },
+    {
+     "list": [
+      "Empresa tradicional: AD local como fonte + sincronização para o Entra ID (identidade híbrida).",
+      "Empresa nova/nativa de nuvem: Entra ID ou Okta como fonte, sem AD.",
+      "Clientes de um app: CIAM (Entra External ID, Amazon Cognito, Auth0).",
+      "Acesso à AWS: IAM Identity Center conectado ao IdP da empresa."
+     ]
+    },
+    {
+     "tip": "Pergunta clássica: 'precisa de GPO e logon Kerberos em servidores Windows locais' → AD DS. 'SSO para SaaS e Microsoft 365 com políticas de acesso condicional' → Entra ID."
+    },
+    {
+     "warn": "Entra ID NÃO é o AD na nuvem. Para um 'AD gerenciado' na nuvem existe outro produto: Microsoft Entra Domain Services (domínio gerenciado com LDAP/Kerberos/NTLM)."
+    }
+   ]
+  }
+ ]
+}

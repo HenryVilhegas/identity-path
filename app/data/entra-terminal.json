@@ -1,0 +1,90 @@
+[
+ {
+  "id": "entra-t-1",
+  "topic": "Tenant, usuários e grupos",
+  "q": "Conecte ao Microsoft Graph pedindo só permissão de leitura de usuários.",
+  "a": [
+   "connect-mggraph\\s+-scopes\\s+[\\\"']?user\\.read\\.all"
+  ],
+  "ex": "Connect-MgGraph -Scopes \"User.Read.All\"",
+  "out": "Welcome to Microsoft Graph!\nConnected via delegated access ...",
+  "why": "Peça só os escopos necessários (menor privilégio)."
+ },
+ {
+  "id": "entra-t-2",
+  "topic": "Tenant, usuários e grupos",
+  "q": "Liste todos os usuários convidados (Guest).",
+  "a": [
+   "get-mguser\\s+.*-filter\\s+[\\\"']usertype eq 'guest'[\\\"']"
+  ],
+  "ex": "Get-MgUser -Filter \"userType eq 'Guest'\" -All",
+  "out": "DisplayName           Mail\nConsultor Ext         joao@consultoria.com\nParceiro 2            ana@parceiro.com.br",
+  "why": "Base para revisar convidados antigos."
+ },
+ {
+  "id": "entra-t-3",
+  "topic": "Papéis de administrador e Azure RBAC",
+  "q": "Veja quem é membro do papel Global Administrator (ativo).",
+  "a": [
+   "get-mgdirectoryrole(member)?\\b.*(global administrator|\\$role|-directoryroleid)"
+  ],
+  "ex": "$role = Get-MgDirectoryRole -Filter \"displayName eq 'Global Administrator'\"; Get-MgDirectoryRoleMember -DirectoryRoleId $role.Id",
+  "out": "Id                                   \n------------------------------------\n3f2a... (adm-ana)\n9b1c... (breakglass01)",
+  "why": "Com PIM, veja também as atribuições elegíveis."
+ },
+ {
+  "id": "entra-t-4",
+  "topic": "Logs e monitoramento",
+  "q": "Bloqueie o login do usuário marcos@empresa.com (incidente).",
+  "a": [
+   "update-mguser\\s+-userid\\s+\\S+\\s+-accountenabled:?\\s*\\$?false"
+  ],
+  "ex": "Update-MgUser -UserId marcos@empresa.com -AccountEnabled:$false",
+  "out": "(sem saída: conta bloqueada para novos logins)",
+  "why": "Em seguida, revogue as sessões."
+ },
+ {
+  "id": "entra-t-5",
+  "topic": "Logs e monitoramento",
+  "q": "Revogue as sessões do marcos@empresa.com.",
+  "a": [
+   "revoke-mgusersigninsession\\s+-userid\\s+\\S+"
+  ],
+  "ex": "Revoke-MgUserSignInSession -UserId marcos@empresa.com",
+  "out": "Value\n-----\nTrue",
+  "why": "Invalida refresh tokens; com CAE, apps derrubam o acesso rápido."
+ },
+ {
+  "id": "entra-t-6",
+  "topic": "Conditional Access",
+  "q": "Liste as políticas de Conditional Access e o estado de cada uma.",
+  "a": [
+   "get-mgidentityconditionalaccesspolicy"
+  ],
+  "ex": "Get-MgIdentityConditionalAccessPolicy | Select-Object DisplayName, State",
+  "out": "DisplayName                          State\nCA01 - Bloquear autenticação legada  enabled\nCA02 - MFA para todos                enabled\nCA05 - Dispositivo compliant         enabledForReportingButNotEnforced",
+  "why": "enabledForReportingButNotEnforced = report-only."
+ },
+ {
+  "id": "entra-t-7",
+  "topic": "Logs e monitoramento",
+  "q": "Busque os sign-ins com falha 53003 (bloqueado por CA) nas últimas horas.",
+  "a": [
+   "get-mgauditlogsignin\\s+.*-filter\\s+[\\\"']?status/errorcode eq 53003"
+  ],
+  "ex": "Get-MgAuditLogSignIn -Filter \"status/errorCode eq 53003\" -Top 20",
+  "out": "UserPrincipalName      AppDisplayName       Location\nana@empresa.com        Office 365 Exchange  Lisboa, PT",
+  "why": "Mostra quem a política bloqueou e de onde."
+ },
+ {
+  "id": "entra-t-8",
+  "topic": "Apps, service principals e managed identities",
+  "q": "Liste os service principals do tenant (apps).",
+  "a": [
+   "get-mgserviceprincipal\\b"
+  ],
+  "ex": "Get-MgServicePrincipal -All | Select-Object DisplayName, AppId",
+  "out": "DisplayName          AppId\nSalesforce           ...\nDocViewer (?)        ...   ← desconhecido, investigar",
+  "why": "Inventário de apps e permissões."
+ }
+]

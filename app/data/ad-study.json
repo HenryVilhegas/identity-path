@@ -1,0 +1,95 @@
+{
+ "level": "Módulo 4",
+ "sections": [
+  {
+   "title": "Estrutura: floresta, domínio, OU e sites",
+   "blocks": [
+    {
+     "list": [
+      "<b>Floresta</b>: o conjunto inteiro (um ou mais domínios) com o mesmo esquema e catálogo global. É a <b>fronteira de segurança</b> de verdade.",
+      "<b>Domínio</b>: unidade de administração e replicação (ex.: empresa.local). Tem seus usuários, computadores e políticas.",
+      "<b>Árvore</b>: domínios com nome contíguo (empresa.local, br.empresa.local).",
+      "<b>OU</b>: pasta para organizar objetos, aplicar <b>GPO</b> e <b>delegar</b> administração. Não é grupo de segurança: não dá permissão a ninguém.",
+      "<b>Sites</b>: representam a rede física (filiais) para controlar replicação e qual DC atende cada máquina.",
+      "🧰 <b>Ferramentas desta seção</b>: Active Directory Users and Computers, Módulo ActiveDirectory do PowerShell. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Controladores de domínio, FSMO e replicação",
+   "blocks": [
+    {
+     "list": [
+      "<b>DC</b> (domain controller): servidor que guarda uma cópia do banco do AD (<b>NTDS.dit</b>) e autentica logins. Tenha pelo menos 2 por domínio.",
+      "Replicação <b>multimaster</b>: muda em qualquer DC e replica para os outros. <b>SYSVOL</b> (GPOs e scripts) replica por DFS-R.",
+      "<b>Global Catalog</b>: índice parcial de todos os objetos da floresta (buscas e logon com grupos universais).",
+      "<b>FSMO</b>: 5 funções que só um DC faz por vez: Schema Master e Domain Naming Master (por floresta); RID Master, PDC Emulator e Infrastructure Master (por domínio).",
+      "<b>RODC</b>: DC somente leitura para filiais com pouca segurança física; guarda só as senhas permitidas.",
+      "O AD depende de <b>DNS</b>: registros SRV dizem às máquinas onde estão os DCs.",
+      "🧰 <b>Ferramentas desta seção</b>: repadmin, netdom / dcdiag. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Usuários, grupos e escopos (AGDLP)",
+   "blocks": [
+    {
+     "list": [
+      "Grupos de <b>segurança</b> dão permissão; grupos de <b>distribuição</b> só servem para e-mail.",
+      "Escopos: <b>Global</b> (membros do próprio domínio; usado para pessoas por função), <b>Domain Local</b> (usado para dar permissão num recurso), <b>Universal</b> (para a floresta inteira).",
+      "Boa prática <b>AGDLP</b>: <b>A</b>ccounts → <b>G</b>lobal (por função) → <b>D</b>omain <b>L</b>ocal (por recurso/permissão) → <b>P</b>ermission. Ex.: Ana → G-Financeiro → DL-Pasta-Orcamento-RW → permissão RW.",
+      "Grupos privilegiados: <b>Domain Admins</b>, <b>Enterprise Admins</b>, <b>Schema Admins</b>, <b>Administrators</b>, além de Account/Backup/Server/Print Operators e DnsAdmins (todos perigosos).",
+      "<b>AdminSDHolder</b> protege as ACLs de contas privilegiadas (reaplica a cada hora); <b>Protected Users</b> impõe proteções extras (sem NTLM, sem RC4, sem delegação, TGT curto).",
+      "🧰 <b>Ferramentas desta seção</b>: Protected Users. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "GPO na prática",
+   "blocks": [
+    {
+     "list": [
+      "<b>GPO</b> (Group Policy Object): conjunto de configurações aplicadas a usuários e computadores do domínio.",
+      "Ordem de aplicação <b>LSDOU</b>: Local → Site → Domínio → OU (da mais alta à mais específica). A última aplicada vence.",
+      "<b>Enforced</b> impede que GPOs abaixo sobrescrevam; <b>Block inheritance</b> bloqueia as de cima (Enforced vence o bloqueio).",
+      "<b>Security filtering</b> e <b>WMI filter</b> limitam a quem a GPO se aplica. A GPO vale para objetos na OU vinculada (e sub-OUs).",
+      "Comandos: <b>gpupdate /force</b> (aplica agora) e <b>gpresult /r</b> ou <b>/h</b> (mostra o que foi aplicado e por quê).",
+      "🧰 <b>Ferramentas desta seção</b>: Group Policy Management Console. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Contas de serviço, LAPS e delegação",
+   "blocks": [
+    {
+     "list": [
+      "Contas de serviço com senha fixa e permissão alta são alvo nº 1 (Kerberoasting).",
+      "<b>gMSA</b> (Group Managed Service Account): o AD gera senha longa (240 bytes) e troca sozinho; vários servidores podem usar. Impossível de quebrar por Kerberoasting.",
+      "<b>dMSA</b> (delegated MSA, Windows Server 2025): migra contas de serviço antigas para gerenciadas. Atenção: em 2025 foi descoberto um abuso ('BadSuccessor') de quem tinha permissão de criar objetos em uma OU. Restrinja quem cria dMSA.",
+      "<b>Windows LAPS</b> (nativo no Windows desde 2023): senha única e rotativa para o admin local de cada máquina, guardada no AD ou no Entra ID.",
+      "<b>Delegação de controle</b>: dar ao helpdesk só 'resetar senha' numa OU, em vez de torná-lo Domain Admin.",
+      "🧰 <b>Ferramentas desta seção</b>: Windows LAPS, gMSA. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trusts entre domínios e florestas",
+   "blocks": [
+    {
+     "list": [
+      "<b>Trust</b> = relação de confiança: o domínio A aceita autenticações feitas pelo domínio B.",
+      "Dentro da floresta, os trusts são automáticos, <b>bidirecionais e transitivos</b>.",
+      "Entre florestas: <b>forest trust</b> (transitivo entre as florestas) ou <b>external trust</b> (só entre dois domínios).",
+      "Direção: o domínio que <b>confia</b> (trusting, onde estão os recursos) aceita usuários do domínio <b>confiável</b> (trusted, onde estão as contas). O acesso flui no sentido oposto à confiança.",
+      "Controles: <b>SID filtering</b> (padrão em trusts externos/floresta) e <b>selective authentication</b> (só quem você autorizar usa o trust)."
+     ]
+    }
+   ]
+  }
+ ]
+}

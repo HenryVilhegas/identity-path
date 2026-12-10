@@ -1,0 +1,491 @@
+{
+ "level": "Módulo 4",
+ "name": "4 · Active Directory",
+ "description": "Estrutura, DCs, FSMO, grupos, GPO, contas de serviço, LAPS e trusts.",
+ "flashcards": [
+  {
+   "id": "ad-fc-1",
+   "topic": "Estrutura: floresta, domínio, OU e sites",
+   "front": "Active Directory Users and Computers (ADUC)",
+   "back": "Console gráfico clássico para gerenciar usuários, grupos, computadores e OUs."
+  },
+  {
+   "id": "ad-fc-2",
+   "topic": "Estrutura: floresta, domínio, OU e sites",
+   "front": "Módulo ActiveDirectory do PowerShell",
+   "back": "Comandos (Get-ADUser, New-ADGroup...) para administrar o AD por script."
+  },
+  {
+   "id": "ad-fc-3",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "front": "repadmin",
+   "back": "Ferramenta de linha de comando para checar e forçar a replicação entre DCs."
+  },
+  {
+   "id": "ad-fc-4",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "front": "netdom / dcdiag",
+   "back": "Comandos para ver quem tem as funções FSMO e testar a saúde do DC."
+  },
+  {
+   "id": "ad-fc-5",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "front": "Protected Users",
+   "back": "Grupo especial que aplica proteções fortes às contas membro (pensado para admins)."
+  },
+  {
+   "id": "ad-fc-6",
+   "topic": "GPO na prática",
+   "front": "Group Policy Management Console (GPMC)",
+   "back": "Console para criar, vincular, filtrar, fazer backup e relatórios de GPOs."
+  },
+  {
+   "id": "ad-fc-7",
+   "topic": "Contas de serviço, LAPS e delegação",
+   "front": "Windows LAPS",
+   "back": "Gera, troca e guarda a senha do administrador local de cada computador (no AD ou no Entra ID)."
+  },
+  {
+   "id": "ad-fc-8",
+   "topic": "Contas de serviço, LAPS e delegação",
+   "front": "gMSA (Group Managed Service Account)",
+   "back": "Conta de serviço com senha longa gerada e trocada automaticamente pelo AD."
+  },
+  {
+   "id": "ad-fc-9",
+   "topic": "Estrutura: floresta, domínio, OU e sites",
+   "front": "Floresta × domínio × OU",
+   "back": "Fronteira de segurança × unidade de administração/replicação × pasta para GPO e delegação."
+  },
+  {
+   "id": "ad-fc-10",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "front": "FSMO (5)",
+   "back": "Schema Master, Domain Naming (floresta); RID, PDC Emulator, Infrastructure (domínio)."
+  },
+  {
+   "id": "ad-fc-11",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "front": "Global Catalog",
+   "back": "Índice parcial de todos os objetos da floresta."
+  },
+  {
+   "id": "ad-fc-12",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "front": "AGDLP",
+   "back": "Accounts → Global → Domain Local → Permission."
+  },
+  {
+   "id": "ad-fc-13",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "front": "AdminSDHolder",
+   "back": "Modelo de ACL reaplicado a cada hora às contas protegidas."
+  },
+  {
+   "id": "ad-fc-14",
+   "topic": "GPO na prática",
+   "front": "LSDOU",
+   "back": "Local, Site, Domain, OU."
+  },
+  {
+   "id": "ad-fc-15",
+   "topic": "GPO na prática",
+   "front": "Enforced × Block inheritance",
+   "back": "Enforced vence o bloqueio."
+  },
+  {
+   "id": "ad-fc-16",
+   "topic": "Contas de serviço, LAPS e delegação",
+   "front": "dMSA",
+   "back": "Delegated MSA do Windows Server 2025; restrinja quem pode criar."
+  },
+  {
+   "id": "ad-fc-17",
+   "topic": "Trusts entre domínios e florestas",
+   "front": "Selective authentication",
+   "back": "Só contas autorizadas usam o trust para acessar servidores específicos."
+  }
+ ],
+ "questions": [
+  {
+   "id": "ad-q-1",
+   "topic": "Estrutura: floresta, domínio, OU e sites",
+   "difficulty": "facil",
+   "question": "Qual é a fronteira de segurança real do Active Directory?",
+   "options": [
+    "A floresta",
+    "O site",
+    "O domínio",
+    "A OU"
+   ],
+   "answer": 0,
+   "explanation": "Isolamento de verdade exige florestas separadas.",
+   "wrong": {
+    "O domínio": "Domínios da mesma floresta confiam entre si e um admin pode escalar.",
+    "A OU": "OU é organização, não fronteira.",
+    "O site": "Site é topologia física."
+   }
+  },
+  {
+   "id": "ad-q-2",
+   "topic": "Estrutura: floresta, domínio, OU e sites",
+   "difficulty": "facil",
+   "question": "Para que servem as OUs?",
+   "options": [
+    "Organizar objetos, aplicar GPOs e delegar administração",
+    "Separar florestas",
+    "Replicar o AD entre prédios",
+    "Dar permissão em pastas"
+   ],
+   "answer": 0,
+   "explanation": "OU ≠ grupo de segurança.",
+   "wrong": {
+    "Dar permissão em pastas": "Quem dá permissão são grupos.",
+    "Separar florestas": "OU fica dentro de um domínio.",
+    "Replicar o AD entre prédios": "Isso é papel dos sites."
+   }
+  },
+  {
+   "id": "ad-q-3",
+   "topic": "Estrutura: floresta, domínio, OU e sites",
+   "difficulty": "medio",
+   "question": "Por que não deixar computadores no container padrão 'Computers'?",
+   "options": [
+    "Porque é exclusivo dos DCs",
+    "Porque ele é apagado todo mês",
+    "Porque ele não replica",
+    "Containers padrão não aceitam GPO vinculada diretamente"
+   ],
+   "answer": 3,
+   "explanation": "Mova para OUs próprias.",
+   "wrong": {
+    "Porque ele é apagado todo mês": "Não é apagado.",
+    "Porque ele não replica": "Replica normalmente.",
+    "Porque é exclusivo dos DCs": "DCs ficam na OU Domain Controllers."
+   }
+  },
+  {
+   "id": "ad-q-4",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "difficulty": "medio",
+   "question": "Qual função FSMO é a referência de horário do domínio e trata bloqueios de conta e trocas de senha urgentes?",
+   "options": [
+    "RID Master",
+    "PDC Emulator",
+    "Infrastructure Master",
+    "Schema Master"
+   ],
+   "answer": 1,
+   "explanation": "PDC Emulator é o mais sentido se cair.",
+   "wrong": {
+    "RID Master": "Distribui blocos de RID.",
+    "Schema Master": "Altera o esquema.",
+    "Infrastructure Master": "Atualiza referências entre domínios."
+   }
+  },
+  {
+   "id": "ad-q-5",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "difficulty": "medio",
+   "question": "Qual arquivo do DC contém os hashes de senha de todas as contas?",
+   "options": [
+    "SYSVOL",
+    "hosts",
+    "NTDS.dit",
+    "SAM"
+   ],
+   "answer": 2,
+   "explanation": "Proteja DCs e backups como Tier 0.",
+   "wrong": {
+    "SYSVOL": "Guarda GPOs e scripts.",
+    "SAM": "Guarda contas locais da máquina, não do domínio.",
+    "hosts": "Arquivo de nomes."
+   }
+  },
+  {
+   "id": "ad-q-6",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "difficulty": "dificil",
+   "question": "Uma filial com baixa segurança física precisa de um DC local. Qual opção reduz o risco se o servidor for roubado?",
+   "options": [
+    "Global Catalog extra",
+    "RODC (DC somente leitura) com senhas em cache só dos usuários da filial",
+    "DC comum com BitLocker apenas",
+    "Nenhum DC; usar o arquivo hosts"
+   ],
+   "answer": 1,
+   "explanation": "RODC guarda só as senhas permitidas.",
+   "wrong": {
+    "DC comum com BitLocker apenas": "Ajuda, mas o DC teria todos os hashes.",
+    "Global Catalog extra": "Aumenta os dados guardados.",
+    "Nenhum DC; usar o arquivo hosts": "Quebra o logon."
+   }
+  },
+  {
+   "id": "ad-q-7",
+   "topic": "Controladores de domínio, FSMO e replicação",
+   "difficulty": "medio",
+   "question": "O AD depende de qual serviço para as máquinas encontrarem os DCs?",
+   "options": [
+    "DHCP",
+    "NTP",
+    "SMTP",
+    "DNS (registros SRV)"
+   ],
+   "answer": 3,
+   "explanation": "Problemas de DNS = problemas de AD.",
+   "wrong": {
+    "DHCP": "Entrega IP, mas não localiza DCs.",
+    "SMTP": "É e-mail.",
+    "NTP": "Sincroniza hora."
+   }
+  },
+  {
+   "id": "ad-q-8",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "difficulty": "medio",
+   "question": "Na estratégia AGDLP, a permissão na pasta deve ser dada a qual tipo de grupo?",
+   "options": [
+    "Domain Local",
+    "Distribuição",
+    "Global",
+    "Diretamente ao usuário"
+   ],
+   "answer": 0,
+   "explanation": "A → G → DL → P.",
+   "wrong": {
+    "Global": "O Global agrupa pessoas por função e entra no Domain Local.",
+    "Diretamente ao usuário": "Dificulta auditoria e manutenção.",
+    "Distribuição": "Grupos de distribuição não dão permissão."
+   }
+  },
+  {
+   "id": "ad-q-9",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "difficulty": "facil",
+   "question": "Qual tipo de grupo NÃO pode receber permissões em recursos?",
+   "options": [
+    "Grupo de segurança universal",
+    "Grupo de segurança domain local",
+    "Grupo de distribuição",
+    "Grupo de segurança global"
+   ],
+   "answer": 2,
+   "explanation": "Distribuição é só para e-mail.",
+   "wrong": {
+    "Grupo de segurança global": "Pode.",
+    "Grupo de segurança domain local": "Pode.",
+    "Grupo de segurança universal": "Pode."
+   }
+  },
+  {
+   "id": "ad-q-10",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "difficulty": "dificil",
+   "question": "Qual grupo tem controle de toda a floresta?",
+   "options": [
+    "Protected Users",
+    "Domain Admins",
+    "Enterprise Admins",
+    "Account Operators"
+   ],
+   "answer": 2,
+   "explanation": "Mantenha Enterprise e Schema Admins vazios no dia a dia.",
+   "wrong": {
+    "Domain Admins": "Controla o próprio domínio (e pode escalar, mas o grupo da floresta é o Enterprise Admins).",
+    "Account Operators": "Gerencia contas, perigoso, mas não é o grupo da floresta.",
+    "Protected Users": "É um grupo de proteção."
+   }
+  },
+  {
+   "id": "ad-q-11",
+   "topic": "Usuários, grupos e escopos (AGDLP)",
+   "difficulty": "medio",
+   "question": "Colocar contas de administrador no grupo Protected Users traz qual efeito?",
+   "options": [
+    "Desativa o MFA",
+    "Impede NTLM, RC4 e delegação para essas contas e reduz o TGT para 4 horas",
+    "Dá permissão de Domain Admin",
+    "Esconde a conta do AD"
+   ],
+   "answer": 1,
+   "explanation": "Teste antes: apps só com NTLM vão falhar.",
+   "wrong": {
+    "Dá permissão de Domain Admin": "Não dá permissão nenhuma.",
+    "Desativa o MFA": "Não tem relação.",
+    "Esconde a conta do AD": "Não esconde."
+   }
+  },
+  {
+   "id": "ad-q-12",
+   "topic": "GPO na prática",
+   "difficulty": "facil",
+   "question": "Qual a ordem de aplicação das GPOs?",
+   "options": [
+    "Local, Site, Domínio, OU (LSDOU)",
+    "Domínio, OU, Site, Local",
+    "Aleatória",
+    "OU, Domínio, Site, Local"
+   ],
+   "answer": 0,
+   "explanation": "A última aplicada (OU) prevalece, salvo Enforced.",
+   "wrong": {
+    "OU, Domínio, Site, Local": "É a ordem invertida.",
+    "Domínio, OU, Site, Local": "Ordem incorreta.",
+    "Aleatória": "Existe ordem definida."
+   }
+  },
+  {
+   "id": "ad-q-13",
+   "topic": "GPO na prática",
+   "difficulty": "medio",
+   "question": "Uma OU tem Block inheritance e a GPO do domínio está Enforced. O que acontece?",
+   "options": [
+    "A GPO Enforced é aplicada mesmo assim",
+    "Nenhuma GPO se aplica",
+    "Só se aplica a usuários",
+    "A GPO é bloqueada"
+   ],
+   "answer": 0,
+   "explanation": "Enforced > Block inheritance.",
+   "wrong": {
+    "A GPO é bloqueada": "Enforced vence o bloqueio.",
+    "Nenhuma GPO se aplica": "Outras continuam se aplicando.",
+    "Só se aplica a usuários": "Não muda o alvo."
+   }
+  },
+  {
+   "id": "ad-q-14",
+   "topic": "GPO na prática",
+   "difficulty": "facil",
+   "question": "Qual comando mostra quais GPOs foram aplicadas a um computador e usuário?",
+   "options": [
+    "klist",
+    "gpupdate /force",
+    "ipconfig /all",
+    "gpresult /r"
+   ],
+   "answer": 3,
+   "explanation": "Use /h para relatório em HTML.",
+   "wrong": {
+    "gpupdate /force": "Aplica de novo, não mostra o resultado.",
+    "klist": "Mostra tickets Kerberos.",
+    "ipconfig /all": "Mostra rede."
+   }
+  },
+  {
+   "id": "ad-q-15",
+   "topic": "GPO na prática",
+   "difficulty": "dificil",
+   "question": "Por que a permissão de editar uma GPO vinculada a muitos servidores é crítica?",
+   "options": [
+    "Só permite mudar o papel de parede",
+    "Permite executar código em todos os computadores afetados (scripts/tarefas)",
+    "Não tem impacto se não for Domain Admin",
+    "Só afeta usuários, não computadores"
+   ],
+   "answer": 1,
+   "explanation": "Audite delegações de GPO.",
+   "wrong": {
+    "Só permite mudar o papel de parede": "GPO configura praticamente tudo.",
+    "Não tem impacto se não for Domain Admin": "O poder vem da GPO, não do grupo.",
+    "Só afeta usuários, não computadores": "Afeta ambos."
+   }
+  },
+  {
+   "id": "ad-q-16",
+   "topic": "Contas de serviço, LAPS e delegação",
+   "difficulty": "facil",
+   "question": "Qual solução dá a cada computador uma senha de administrador local única e rotativa?",
+   "options": [
+    "Protected Users",
+    "gMSA",
+    "SSPR",
+    "Windows LAPS"
+   ],
+   "answer": 3,
+   "explanation": "LAPS combate movimento lateral.",
+   "wrong": {
+    "gMSA": "É para contas de serviço do domínio.",
+    "Protected Users": "Protege contas de usuário privilegiadas.",
+    "SSPR": "Redefinição de senha de usuários."
+   }
+  },
+  {
+   "id": "ad-q-17",
+   "topic": "Contas de serviço, LAPS e delegação",
+   "difficulty": "medio",
+   "question": "Qual a vantagem de uma gMSA sobre uma conta de usuário comum para rodar um serviço?",
+   "options": [
+    "Ignora GPOs",
+    "Pode fazer logon interativo",
+    "Senha longa gerada e trocada automaticamente pelo AD, inviabilizando Kerberoasting",
+    "Não precisa de SPN"
+   ],
+   "answer": 2,
+   "explanation": "240 bytes, rotação a cada 30 dias.",
+   "wrong": {
+    "Pode fazer logon interativo": "gMSA não é feita para logon interativo.",
+    "Não precisa de SPN": "Pode ter SPN normalmente.",
+    "Ignora GPOs": "Não ignora."
+   }
+  },
+  {
+   "id": "ad-q-18",
+   "topic": "Contas de serviço, LAPS e delegação",
+   "difficulty": "medio",
+   "question": "Como permitir que o helpdesk resete senhas sem torná-lo Domain Admin?",
+   "options": [
+    "Delegar a permissão de reset de senha na OU dos usuários",
+    "Dar a senha do Administrator",
+    "Adicionar ao grupo Domain Admins temporariamente",
+    "Criar uma GPO de reset"
+   ],
+   "answer": 0,
+   "explanation": "Delegate Control na OU.",
+   "wrong": {
+    "Adicionar ao grupo Domain Admins temporariamente": "Viola menor privilégio.",
+    "Dar a senha do Administrator": "Pior ainda.",
+    "Criar uma GPO de reset": "GPO não delega esse tipo de permissão."
+   }
+  },
+  {
+   "id": "ad-q-19",
+   "topic": "Trusts entre domínios e florestas",
+   "difficulty": "medio",
+   "question": "O domínio A confia no domínio B. Quem pode acessar recursos de quem?",
+   "options": [
+    "Só administradores",
+    "Usuários de B podem acessar recursos de A",
+    "Usuários de A acessam recursos de B",
+    "Ninguém acessa nada"
+   ],
+   "answer": 1,
+   "explanation": "O acesso flui contra a direção da confiança.",
+   "wrong": {
+    "Usuários de A acessam recursos de B": "É o sentido oposto.",
+    "Ninguém acessa nada": "O trust existe para permitir acesso.",
+    "Só administradores": "Vale para usuários autorizados."
+   }
+  },
+  {
+   "id": "ad-q-20",
+   "topic": "Trusts entre domínios e florestas",
+   "difficulty": "dificil",
+   "question": "Qual recurso, mantido ligado, impede que um admin de floresta parceira injete SIDs privilegiados via SID history?",
+   "options": [
+    "LDAP signing",
+    "DNSSEC",
+    "Selective authentication",
+    "SID filtering"
+   ],
+   "answer": 3,
+   "explanation": "Nunca desative sem motivo forte.",
+   "wrong": {
+    "Selective authentication": "Restringe quem usa o trust, mas o filtro de SIDs é o SID filtering.",
+    "LDAP signing": "Protege LDAP.",
+    "DNSSEC": "Protege DNS."
+   }
+  }
+ ]
+}

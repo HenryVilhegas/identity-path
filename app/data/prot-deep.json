@@ -1,0 +1,678 @@
+{
+ "level": "Módulo 3",
+ "sections": [
+  {
+   "title": "Kerberos passo a passo",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Depois de trocar de fuso horário errado no servidor, ninguém consegue acessar o file server pelo nome, mas pelo IP funciona.",
+      "ask": "O que está acontecendo?",
+      "answer": "Pelo nome, o Windows usa <b>Kerberos</b>, que exige relógio sincronizado (5 minutos). Pelo IP, não há SPN correspondente e o Windows cai para <b>NTLM</b>, que não depende do relógio. Corrija o horário (NTP pelo PDC) e repare que acesso por IP força NTLM, algo a evitar."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "klist",
+       "what": "Comando do Windows que mostra (e apaga) os tickets Kerberos da sua sessão.",
+       "simple": "Mostra o 'chaveiro' de tickets que você tem agora: o TGT e os tickets de cada serviço acessado.",
+       "analogy": "É abrir a carteira e ver as pulseiras e tíquetes do parque.",
+       "problem": [
+        "Sem ver os tickets, problemas de Kerberos parecem 'acesso negado' sem explicação.",
+        "Você vê o SPN, a validade, o tipo de criptografia (AES/RC4) e consegue limpar tickets antigos."
+       ],
+       "does": [
+        "<code>klist</code> lista os tickets; <code>klist tgt</code> mostra o TGT.",
+        "<code>klist purge</code> apaga os tickets (útil após mudar o usuário de grupo).",
+        "Mostra o tipo de cifra: confirme que é AES."
+       ],
+       "how": [
+        "Abra o prompt ou PowerShell na máquina do usuário.",
+        "Rode <code>klist</code> e veja se existe ticket para o SPN do serviço."
+       ],
+       "ex": "Ana foi adicionada a um grupo, mas ainda não acessa a pasta. O PAC do ticket é antigo: <code>klist purge</code> e um novo acesso (ou logoff/logon) resolvem.",
+       "vs": [
+        [
+         "whoami /groups",
+         "whoami mostra os grupos do token de logon; klist mostra os tickets Kerberos."
+        ]
+       ],
+       "code": "klist\nklist purge\nklist get MSSQLSvc/sql01.empresa.local:1433",
+       "exam": "Mudança de grupo só vale num ticket/token novo: logoff/logon ou klist purge.",
+       "terms": [
+        [
+         "Kerberos",
+         "Protocolo de autenticação por tickets usado pelo AD. Evita mandar a senha pela rede."
+        ],
+        [
+         "TGT",
+         "Ticket-Granting Ticket: o 'passe' recebido no login, usado para pedir tickets de serviços."
+        ],
+        [
+         "SPN",
+         "Service Principal Name: o 'nome' de um serviço no Kerberos (ex.: MSSQLSvc/sql01). Ligado a uma conta."
+        ],
+        [
+         "PowerShell",
+         "Linguagem e terminal de automação da Microsoft; usado para administrar AD e Entra."
+        ]
+       ],
+       "group": "Ver e depurar Kerberos"
+      },
+      {
+       "name": "setspn",
+       "what": "Ferramenta para listar, criar e achar SPNs duplicados no AD.",
+       "simple": "Mostra quais 'nomes de serviço' estão ligados a quais contas.",
+       "analogy": "É a lista de ramais: cada serviço precisa de um número único apontando para a pessoa certa.",
+       "problem": [
+        "SPN duplicado ou ausente faz o Kerberos falhar e o acesso cair para NTLM.",
+        "Você registra o SPN na conta certa e acha duplicados com um comando."
+       ],
+       "does": [
+        "<code>setspn -L conta</code> lista; <code>-S</code> adiciona checando duplicado; <code>-X</code> procura duplicados.",
+        "Do lado da defesa: lista as contas de usuário com SPN (alvos de Kerberoasting)."
+       ],
+       "how": [
+        "Rode como admin de domínio (ou com permissão delegada) num computador do domínio."
+       ],
+       "ex": "O SQL Server roda com svc-sql. Registrar MSSQLSvc/sql01.empresa.local:1433 nessa conta faz o login Kerberos funcionar.",
+       "vs": [
+        [
+         "gMSA",
+         "Com gMSA, o SPN fica na conta gerenciada, cuja senha não dá para quebrar."
+        ]
+       ],
+       "code": "setspn -L svc-sql\nsetspn -S MSSQLSvc/sql01.empresa.local:1433 EMPRESA\\svc-sql\nsetspn -X",
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "Kerberos",
+         "Protocolo de autenticação por tickets usado pelo AD. Evita mandar a senha pela rede."
+        ],
+        [
+         "SPN",
+         "Service Principal Name: o 'nome' de um serviço no Kerberos (ex.: MSSQLSvc/sql01). Ligado a uma conta."
+        ],
+        [
+         "Kerberoasting",
+         "Ataque que pede tickets de serviço e tenta quebrar offline a senha da conta de serviço."
+        ]
+       ],
+       "group": "Ver e depurar Kerberos"
+      }
+     ]
+    },
+    {
+     "analogy": "Parque de diversões: na bilheteria (AS) você mostra o documento e ganha uma pulseira do dia (TGT). Em cada brinquedo, você troca a pulseira por um tíquete daquele brinquedo (TGS) e entrega ao operador (serviço). Você nunca mostra o documento de novo."
+    },
+    {
+     "tip": "Veja este fluxo passo a passo, com o que viaja em cada mensagem e onde o atacante mira, em 🕹️ Simuladores → Fluxos de protocolo → Kerberos."
+    },
+    {
+     "h": "As mensagens"
+    },
+    {
+     "table": [
+      [
+       "Passo",
+       "Mensagem",
+       "O que acontece",
+       "Event ID no DC"
+      ],
+      [
+       "1–2",
+       "AS-REQ / AS-REP",
+       "O cliente prova que sabe a senha (pré-autenticação com timestamp cifrado) e recebe o TGT",
+       "4768 (TGT pedido); 4771 (falha de pré-autenticação)"
+      ],
+      [
+       "3–4",
+       "TGS-REQ / TGS-REP",
+       "Com o TGT, pede o ticket do SPN desejado; o ticket vem cifrado com a chave da conta do serviço",
+       "4769 (ticket de serviço pedido)"
+      ],
+      [
+       "5",
+       "AP-REQ",
+       "O serviço decifra o ticket com a própria chave e lê o PAC (grupos do usuário)",
+       "4624 no servidor (logon tipo 3)"
+      ]
+     ]
+    },
+    {
+     "h": "Detalhes que caem em entrevista"
+    },
+    {
+     "list": [
+      "<b>krbtgt</b>: conta cuja chave assina todos os TGTs. Vazou → Golden Ticket. Troque a senha dela duas vezes em incidentes.",
+      "<b>PAC</b>: parte do ticket com os grupos/SIDs do usuário; é o que o serviço usa para autorizar.",
+      "<b>SPN</b>: liga um serviço a uma conta (ex.: MSSQLSvc/sql01.empresa.local:1433 → svc-sql). Qualquer usuário do domínio pode pedir ticket para qualquer SPN (base do Kerberoasting).",
+      "<b>Delegação</b>: permite a um serviço agir em nome do usuário em outro serviço. Unconstrained é perigosa; prefira constrained ou resource-based constrained delegation (RBCD).",
+      "Falha comum: relógio errado (KRB_AP_ERR_SKEW) e SPN duplicado."
+     ]
+    },
+    {
+     "red": [
+      "Pedir tickets para SPNs de contas com senha fraca e quebrar offline (Kerberoasting).",
+      "Contas com 'não exigir pré-autenticação' entregam material quebrável sem nem saber a senha (AS-REP roasting).",
+      "Com o hash do krbtgt, forjar TGTs (Golden Ticket)."
+     ],
+     "blue": [
+      "gMSA para contas de serviço (senha longa e trocada automaticamente).",
+      "Só AES; monitorar 4769 com tipo de cifra 0x17 (RC4).",
+      "Proteger o krbtgt e o DC como Tier 0."
+     ]
+    },
+    {
+     "tip": "A senha do usuário nunca viaja na rede no Kerberos; o que viaja são tickets cifrados. Relógio fora de sincronia em mais de 5 minutos quebra a autenticação."
+    }
+   ]
+  },
+  {
+   "title": "NTLM e por que está sendo desligado",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um pentest interno captura hashes NetNTLMv2 de dezenas de usuários só 'escutando' a rede por uma hora, sem invadir nada.",
+      "ask": "Como isso foi possível e como fechar?",
+      "answer": "As máquinas usavam <b>LLMNR/NBT-NS</b>: quando um nome não resolve no DNS, elas perguntam na rede e qualquer um responde 'sou eu', recebendo a autenticação NTLM. Desligue LLMNR/NBT-NS por GPO, exija assinatura SMB e avance no plano de desligar o NTLM."
+     }
+    },
+    {
+     "analogy": "NTLM é provar que sabe a senha respondendo a uma charada que só quem tem a senha resolve. O problema: um intermediário pode levar a sua resposta para outra porta (relay), e quem roubou o 'gabarito' (hash) responde qualquer charada."
+    },
+    {
+     "h": "Kerberos × NTLM"
+    },
+    {
+     "table": [
+      [
+       "",
+       "Kerberos",
+       "NTLM"
+      ],
+      [
+       "Como prova",
+       "Tickets emitidos pelo KDC",
+       "Desafio e resposta com o NT hash"
+      ],
+      [
+       "Autentica o servidor?",
+       "Sim (mútua)",
+       "Não"
+      ],
+      [
+       "Depende do relógio?",
+       "Sim (5 min)",
+       "Não"
+      ],
+      [
+       "Quando acontece",
+       "Acesso por nome (FQDN) com SPN",
+       "Acesso por IP, fora do domínio, fallback"
+      ],
+      [
+       "Ataques típicos",
+       "Kerberoasting, Golden/Silver Ticket",
+       "Pass-the-Hash, relay, quebra do NetNTLM"
+      ],
+      [
+       "Futuro",
+       "Padrão (com IAKerb/Local KDC para casos sem DC)",
+       "Sendo desligado por padrão"
+      ]
+     ]
+    },
+    {
+     "h": "Como sair do NTLM"
+    },
+    {
+     "list": [
+      "Ligar a auditoria de NTLM (eventos 8001–8004 no log NTLM/Operational e 4776 no DC) e descobrir quem ainda usa.",
+      "Corrigir: acessar por nome, registrar SPNs, atualizar apps.",
+      "Bloquear gradualmente (Network security: Restrict NTLM) começando por servidores sensíveis.",
+      "Enquanto existir: assinatura SMB e LDAP obrigatórias, EPA/channel binding."
+     ]
+    },
+    {
+     "red": [
+      "Responder/relay: envenenar LLMNR/NBT-NS na rede para capturar hashes NetNTLM e repassá-los a servidores sem assinatura.",
+      "Coagir um servidor (ex.: um DC) a se autenticar no atacante e repassar para o AD CS web enrollment (ESC8)."
+     ],
+     "blue": [
+      "Desativar LLMNR e NBT-NS por GPO.",
+      "Exigir assinatura SMB e LDAP, channel binding e EPA no AD CS.",
+      "Auditar e reduzir NTLM até desligar."
+     ]
+    },
+    {
+     "tip": "Acessar \\\\192.168.1.10\\pasta usa NTLM; acessar \\\\fs01.empresa.local\\pasta usa Kerberos (se o SPN existir)."
+    }
+   ]
+  },
+  {
+   "title": "LDAP: assinatura e channel binding",
+   "blocks": [
+    {
+     "analogy": "LDAP sem proteção é falar no viva-voz. LDAPS é a ligação criptografada. Channel binding é garantir que a sua voz só vale naquela ligação, e ninguém grava e reproduz em outra."
+    },
+    {
+     "table": [
+      [
+       "Configuração",
+       "Protege contra"
+      ],
+      [
+       "LDAPS / StartTLS",
+       "Escuta (senha e dados em claro)"
+      ],
+      [
+       "LDAP signing",
+       "Alteração das mensagens e parte do relay"
+      ],
+      [
+       "Channel binding (EPA)",
+       "Relay de autenticação sobre TLS"
+      ]
+     ]
+    },
+    {
+     "tip": "Evento 2889 no DC lista clientes fazendo bind LDAP sem assinatura: use-o antes de obrigar a assinatura."
+    }
+   ]
+  },
+  {
+   "title": "SAML 2.0",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Numa segunda-feira, ninguém consegue entrar no sistema de RH pelo SSO. A mensagem do app diz 'invalid signature'.",
+      "ask": "Qual a causa mais provável?",
+      "answer": "O <b>certificado de assinatura SAML</b> do IdP foi renovado (ou venceu) e o app ainda confia no antigo. Atualize o certificado/metadados no app e coloque alertas de vencimento."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Enterprise application SAML (Entra ID)",
+       "what": "Cadastro de um app SaaS no Entra ID para SSO via SAML.",
+       "simple": "É onde você 'apresenta' o app ao Entra e troca os dados de confiança.",
+       "analogy": "É registrar o cartório no sistema do banco para que ele aceite os carimbos.",
+       "problem": [
+        "Cada SaaS com senha própria, sem MFA central e sem desativação automática.",
+        "Login único com MFA/Conditional Access e, junto com SCIM, contas criadas e removidas sozinhas."
+       ],
+       "does": [
+        "Galeria com milhares de apps pré-integrados.",
+        "Configura Identifier, Reply URL, claims e certificado.",
+        "Atribuição: só usuários/grupos designados acessam."
+       ],
+       "how": [
+        "Entra ID → Enterprise applications → New application → escolha na galeria.",
+        "Single sign-on → SAML: preencha Identifier e Reply URL (do app).",
+        "Baixe o certificado/metadados e configure no app.",
+        "Assign users and groups."
+       ],
+       "ex": "O Salesforce passa a abrir com o login da empresa; só o grupo 'Vendas' está atribuído.",
+       "vs": [
+        [
+         "App registration (OIDC)",
+         "Apps próprios modernos usam app registration e OIDC; SaaS legados costumam usar SAML via enterprise app."
+        ]
+       ],
+       "exam": "Assertion assinada pelo IdP; Reply URL (ACS) errada = erro de SSO.",
+       "terms": [
+        [
+         "SSO",
+         "Single sign-on: entrar uma vez e acessar vários sistemas sem digitar a senha de novo."
+        ],
+        [
+         "SAML",
+         "Protocolo de federação baseado em XML. O IdP envia uma 'assertion' assinada para a aplicação."
+        ],
+        [
+         "certificado",
+         "Documento digital assinado que liga uma identidade a uma chave pública."
+        ]
+       ],
+       "group": "Federação"
+      },
+      {
+       "name": "SAML-tracer (extensão de navegador)",
+       "what": "Extensão que mostra as mensagens SAML trocadas no login.",
+       "simple": "Deixa você ver a assertion que o IdP mandou, para descobrir por que o SSO falhou.",
+       "analogy": "É abrir o envelope e ler a declaração do cartório.",
+       "problem": [
+        "Erros de SSO viram adivinhação: claim errada, NameID errado, certificado errado.",
+        "Você lê a AuthnRequest e a Response, os atributos e o certificado usado."
+       ],
+       "does": [
+        "Decodifica as mensagens SAML (Base64) e mostra o XML.",
+        "Útil para conferir NameID, audience, validade e atributos."
+       ],
+       "how": [
+        "Instale a extensão, abra antes do login e reproduza o problema."
+       ],
+       "ex": "O app esperava o e-mail no NameID, mas o IdP mandava o objectId: ajustando a claim, o login funcionou.",
+       "vs": [
+        [
+         "Decodificador de JWT",
+         "O equivalente para OIDC é decodificar o JWT (veja o simulador do app)."
+        ]
+       ],
+       "terms": [
+        [
+         "SSO",
+         "Single sign-on: entrar uma vez e acessar vários sistemas sem digitar a senha de novo."
+        ],
+        [
+         "IdP",
+         "Identity Provider: quem autentica o usuário e emite a prova (ex.: Entra ID, Okta, AD FS)."
+        ],
+        [
+         "SAML",
+         "Protocolo de federação baseado em XML. O IdP envia uma 'assertion' assinada para a aplicação."
+        ],
+        [
+         "claim",
+         "Uma informação dentro do token (ex.: e-mail, grupos, tenant, validade)."
+        ]
+       ],
+       "group": "Federação"
+      }
+     ]
+    },
+    {
+     "analogy": "O IdP é o cartório: autentica você e entrega uma declaração com carimbo (assertion assinada). O app (SP) não te conhece, mas confia no carimbo daquele cartório."
+    },
+    {
+     "tip": "Fluxo animado em 🕹️ Simuladores → Fluxos de protocolo → SAML 2.0."
+    },
+    {
+     "h": "Campos importantes"
+    },
+    {
+     "table": [
+      [
+       "Item",
+       "O que é"
+      ],
+      [
+       "Entity ID / Identifier",
+       "Nome único do SP ou do IdP"
+      ],
+      [
+       "ACS URL (Reply URL)",
+       "Para onde o IdP envia a assertion"
+      ],
+      [
+       "NameID",
+       "Identificador do usuário (normalmente e-mail/UPN)"
+      ],
+      [
+       "Attributes/claims",
+       "Dados extras: grupos, departamento"
+      ],
+      [
+       "Certificado de assinatura",
+       "Prova que a assertion veio do IdP; tem validade e precisa de rotação"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "<b>Golden SAML</b>: com a chave de assinatura do IdP (ex.: roubada do AD FS), o atacante forja assertions para qualquer usuário em qualquer app federado, sem passar por MFA.",
+      "Apps que não validam a assinatura direito aceitam assertions alteradas (XML signature wrapping)."
+     ],
+     "blue": [
+      "Proteger servidores AD FS como Tier 0 (ou migrar a autenticação para o Entra ID).",
+      "Monitorar emissão de tokens e mudanças de certificados de federação.",
+      "Planejar a rotação do certificado antes de vencer (senão o SSO para)."
+     ]
+    },
+    {
+     "tip": "SAML = XML, comum em apps corporativos. OIDC = JSON/JWT, comum em apps modernos e mobile. Ambos fazem SSO."
+    }
+   ]
+  },
+  {
+   "title": "OAuth 2.0 e OpenID Connect",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um funcionário recebe um e-mail: 'Clique para abrir o documento compartilhado'. Uma tela legítima da Microsoft pede: 'O app DocViewer quer ler seus e-mails e arquivos. Aceitar?'. Ele aceita.",
+      "ask": "A senha dele vazou? O que o atacante tem?",
+      "answer": "A senha não vazou. O atacante tem um <b>consentimento OAuth</b> para o app dele, com tokens que leem e-mails e arquivos, e que continuam valendo depois de trocar a senha. Remova o consentimento/o app, revogue tokens e restrinja o consentimento de usuários."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "App registration (Entra ID)",
+       "what": "Registro de um aplicativo no Entra ID para que ele use OIDC/OAuth.",
+       "simple": "É o 'cadastro' do seu app no Entra: nome, endereço de retorno e as permissões que ele pode pedir.",
+       "analogy": "É registrar um manobrista oficial na garagem, dizendo o que ele pode fazer com os carros.",
+       "problem": [
+        "Apps caseiros guardam senhas de usuários e não têm MFA nem auditoria.",
+        "O app delega o login ao Entra e recebe tokens com as permissões aprovadas."
+       ],
+       "does": [
+        "Gera o Application (client) ID.",
+        "Redirect URIs, segredos ou certificados (prefira certificado ou managed identity).",
+        "API permissions: delegated (em nome do usuário) ou application (sem usuário, exige consentimento do admin)."
+       ],
+       "how": [
+        "Entra ID → App registrations → New registration.",
+        "Configure a Redirect URI.",
+        "API permissions → adicione os escopos mínimos.",
+        "Certificates & secrets: prefira certificado."
+       ],
+       "ex": "O portal interno da empresa usa 'Entrar com a conta da empresa' via OIDC e pede só User.Read.",
+       "vs": [
+        [
+         "Enterprise application",
+         "App registration é a 'definição' do app; enterprise application (service principal) é a instância dele no tenant, onde se atribui usuários e se vê o consentimento."
+        ]
+       ],
+       "exam": "Permissão 'application' (ex.: Mail.Read de todo o tenant) é muito poderosa: só com consentimento de admin.",
+       "terms": [
+        [
+         "OIDC",
+         "OpenID Connect: camada de AUTENTICAÇÃO em cima do OAuth 2.0; adiciona o ID token."
+        ],
+        [
+         "managed identity",
+         "Identidade gerenciada pelo Azure para um recurso (VM, Function); sem senha para guardar."
+        ],
+        [
+         "certificado",
+         "Documento digital assinado que liga uma identidade a uma chave pública."
+        ]
+       ],
+       "group": "Apps e consentimento"
+      },
+      {
+       "name": "Configurações de consentimento de usuário",
+       "what": "Controla se usuários podem autorizar apps a acessar dados em nome deles.",
+       "simple": "Define se qualquer funcionário pode clicar 'Aceitar' para um app desconhecido ler os e-mails dele.",
+       "analogy": "É decidir se cada morador pode entregar a chave da garagem a qualquer manobrista que aparecer.",
+       "problem": [
+        "Qualquer usuário consente a um app malicioso (consent phishing).",
+        "Só apps de editores verificados com permissões de baixo risco; o resto vai para aprovação do admin."
+       ],
+       "does": [
+        "User consent settings: não permitir / permitir para editores verificados e permissões de baixo risco.",
+        "Admin consent workflow: usuário pede, admin aprova.",
+        "Revisão de apps com permissões altas."
+       ],
+       "how": [
+        "Entra ID → Enterprise applications → Consent and permissions → User consent settings.",
+        "Ative o Admin consent requests."
+       ],
+       "ex": "Um usuário tenta aprovar um app que pede Mail.ReadWrite; aparece 'precisa de aprovação do administrador' e o pedido chega à equipe de segurança.",
+       "vs": [
+        [
+         "Conditional Access",
+         "CA controla como as pessoas entram; consentimento controla o que apps de terceiros podem acessar."
+        ]
+       ],
+       "exam": "Defesa contra consent phishing = restringir consentimento de usuário + fluxo de aprovação do admin.",
+       "terms": [
+        [
+         "consent",
+         "No OAuth, a autorização que o usuário ou admin dá para um app acessar dados em seu nome."
+        ]
+       ],
+       "group": "Apps e consentimento"
+      }
+     ]
+    },
+    {
+     "analogy": "OAuth é a chave de manobrista: você dá ao manobrista uma chave que só liga o carro e abre a porta, mas não abre o porta-malas, e não entrega a sua chave principal. OIDC acrescenta o crachá dizendo quem é o dono do carro."
+    },
+    {
+     "tip": "Fluxo animado em 🕹️ Simuladores → Fluxos de protocolo → OIDC. Tokens de exemplo no Decodificador de JWT."
+    },
+    {
+     "h": "Qual fluxo usar"
+    },
+    {
+     "table": [
+      [
+       "Cenário",
+       "Fluxo"
+      ],
+      [
+       "App web ou mobile com login de usuário",
+       "Authorization code + PKCE"
+      ],
+      [
+       "Serviço/daemon chamando API sem usuário",
+       "Client credentials (com certificado ou managed identity)"
+      ],
+      [
+       "Dispositivo sem teclado (TV, CLI)",
+       "Device code"
+      ],
+      [
+       "SPA antiga com implicit",
+       "Migrar para authorization code + PKCE"
+      ],
+      [
+       "App que pede usuário e senha direto (ROPC)",
+       "Evitar: não suporta MFA e expõe a senha ao app"
+      ]
+     ]
+    },
+    {
+     "h": "Tokens"
+    },
+    {
+     "table": [
+      [
+       "Token",
+       "Para quem",
+       "Conteúdo",
+       "Vida típica"
+      ],
+      [
+       "ID token (OIDC)",
+       "O app cliente",
+       "Quem é o usuário",
+       "Curta"
+      ],
+      [
+       "Access token",
+       "A API",
+       "Permissões (scopes/roles), audiência",
+       "~1 hora"
+      ],
+      [
+       "Refresh token",
+       "O app, para renovar",
+       "Opaco",
+       "Longa (dias)"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "<b>Consent phishing</b>: o atacante registra um app ('PDF Viewer') que pede Mail.Read e Files.ReadWrite; a vítima consente e o app lê tudo, mesmo após troca de senha.",
+      "<b>Device code phishing</b>: o atacante manda um código e a vítima o digita em microsoft.com/devicelogin, autorizando o dispositivo do atacante."
+     ],
+     "blue": [
+      "Restringir o consentimento do usuário (só apps verificados e permissões de baixo risco) e usar o fluxo de solicitação de consentimento ao admin.",
+      "Bloquear o device code flow por Conditional Access onde não for necessário.",
+      "Revisar apps com permissões altas (App governance, relatórios de consent)."
+     ]
+    },
+    {
+     "tip": "Autenticação = OIDC (ID token). Autorização para chamar API = OAuth (access token). 'Login com Google' é OIDC."
+    },
+    {
+     "warn": "O access token NÃO é para o app cliente ler; é para a API. O app usa o ID token para saber quem é o usuário."
+    }
+   ]
+  },
+  {
+   "title": "Tokens JWT e claims",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um desenvolvedor diz: 'nosso token é seguro, ele vem em Base64, ninguém consegue ler'.",
+      "ask": "Ele está certo?",
+      "answer": "Não. Base64 é só codificação: qualquer um decodifica e lê as claims. A segurança do JWT vem da <b>assinatura</b> (impede alteração) e da <b>validação</b> no servidor (assinatura, iss, aud, exp). Para esconder o conteúdo seria preciso JWE (token cifrado)."
+     }
+    },
+    {
+     "analogy": "O JWT é um bilhete escrito em letra legível com um lacre de cera do emissor. Qualquer um lê o bilhete, mas só o emissor faz o lacre; se alguém muda o texto, o lacre não confere."
+    },
+    {
+     "code": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9   ← header: {\"alg\":\"RS256\",\"typ\":\"JWT\"}\n.eyJpc3MiOiJodHRwczovL2xvZ2luLm1pY3Jvc29mdG9ubGluZS5jb20vLi4uIiwiYXVkIjoiYXBpOi8vZmluYW5jZWlybyIsInN1YiI6ImFuYSIsImV4cCI6MTc5OTk5OTk5OSwic2NwIjoiUmVsYXRvcmlvcy5SZWFkIn0\n                                        ← payload: iss, aud, sub, exp, scp\n.assinatura...                          ← assinatura RS256 do emissor"
+    },
+    {
+     "h": "Validação correta"
+    },
+    {
+     "table": [
+      [
+       "Checagem",
+       "Se pular"
+      ],
+      [
+       "Assinatura",
+       "Qualquer um forja o token"
+      ],
+      [
+       "alg esperado (ex.: RS256, nunca 'none')",
+       "Ataque 'alg=none' ou troca de algoritmo"
+      ],
+      [
+       "aud (audiência)",
+       "Token emitido para outra API é aceito na sua"
+      ],
+      [
+       "iss (emissor)",
+       "Tokens de outro tenant/IdP são aceitos"
+      ],
+      [
+       "exp/nbf",
+       "Token vencido continua valendo"
+      ]
+     ]
+    },
+    {
+     "red": "APIs que não validam o 'aud' aceitam um token emitido para outra aplicação do mesmo tenant: o atacante reaproveita tokens.",
+     "blue": "Use bibliotecas oficiais (MSAL, Microsoft.Identity.Web) que validam tudo; nunca escreva validação de JWT na mão."
+    },
+    {
+     "tip": "Base64 é codificação, não criptografia. Dados sensíveis não deveriam estar no payload de um JWT comum."
+    }
+   ]
+  }
+ ]
+}

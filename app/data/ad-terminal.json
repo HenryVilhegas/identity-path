@@ -1,0 +1,137 @@
+[
+ {
+  "id": "ad-t-1",
+  "topic": "Usuários, grupos e escopos (AGDLP)",
+  "q": "Liste os membros (inclusive aninhados) do grupo Domain Admins.",
+  "a": [
+   "get-adgroupmember\\s+(-identity\\s+)?[\\\"']?domain admins[\\\"']?.*-recursive"
+  ],
+  "ex": "Get-ADGroupMember \"Domain Admins\" -Recursive",
+  "out": "Name   SamAccountName  objectClass\n----   --------------  -----------\nadm-ana  adm-ana      user\nsvc-backup svc-backup  user   ← conta de serviço em Domain Admins?!",
+  "why": "-Recursive revela quem herda o privilégio por grupos aninhados.",
+  "hint": "Get-ADGroupMember \"Domain Admins\" -Recursive"
+ },
+ {
+  "id": "ad-t-2",
+  "topic": "Contas de serviço, LAPS e delegação",
+  "q": "Encontre contas de usuário inativas há 90 dias.",
+  "a": [
+   "search-adaccount\\s+.*-accountinactive.*-timespan\\s+90"
+  ],
+  "ex": "Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly",
+  "out": "Name        LastLogonDate\n----        -------------\njoao.silva  12/03/2026\nterceiro02  01/02/2026",
+  "why": "Contas paradas são candidatas a desativar (contas órfãs).",
+  "hint": "Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly"
+ },
+ {
+  "id": "ad-t-3",
+  "topic": "Estrutura: floresta, domínio, OU e sites",
+  "q": "Crie a usuária Ana Souza (login ana.souza) na OU RH de empresa.local.",
+  "a": [
+   "new-aduser\\s+.*ana.*-samaccountname\\s+ana\\.souza.*-path\\s+[\\\"']?ou=rh"
+  ],
+  "ex": "New-ADUser -Name \"Ana Souza\" -SamAccountName ana.souza -Path \"OU=RH,OU=Usuarios,DC=empresa,DC=local\" -Enabled $false",
+  "out": "(sem saída: usuário criado, desativado até definir a senha)",
+  "why": "Crie desativada e habilite depois de definir senha/TAP.",
+  "hint": "New-ADUser -Name ... -SamAccountName ... -Path \"OU=RH,...\""
+ },
+ {
+  "id": "ad-t-4",
+  "topic": "Usuários, grupos e escopos (AGDLP)",
+  "q": "Adicione ana.souza ao grupo G-Financeiro.",
+  "a": [
+   "add-adgroupmember\\s+(-identity\\s+)?[\\\"']?g-financeiro[\\\"']?\\s+(-members\\s+)?ana\\.souza"
+  ],
+  "ex": "Add-ADGroupMember -Identity G-Financeiro -Members ana.souza",
+  "out": "(sem saída: membro adicionado; evento 4728 no DC)",
+  "why": "Pela AGDLP, ela herda as permissões dos grupos DL em que o G-Financeiro está."
+ },
+ {
+  "id": "ad-t-5",
+  "topic": "GPO na prática",
+  "q": "Force a aplicação das políticas de grupo agora.",
+  "a": [
+   "gpupdate\\s+/force"
+  ],
+  "ex": "gpupdate /force",
+  "out": "Updating policy...\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully.",
+  "why": "Aplica GPOs novas sem esperar o ciclo (~90 min)."
+ },
+ {
+  "id": "ad-t-6",
+  "topic": "GPO na prática",
+  "q": "Gere um relatório HTML das GPOs aplicadas.",
+  "a": [
+   "gpresult\\s+/h\\s+\\S+"
+  ],
+  "ex": "gpresult /h C:\\temp\\gp.html",
+  "out": "(relatório salvo em C:\\temp\\gp.html)",
+  "why": "Mostra GPOs aplicadas, negadas e o motivo (filtro, herança)."
+ },
+ {
+  "id": "ad-t-7",
+  "topic": "Controladores de domínio, FSMO e replicação",
+  "q": "Descubra quais DCs têm as funções FSMO.",
+  "a": [
+   "netdom\\s+query\\s+fsmo"
+  ],
+  "ex": "netdom query fsmo",
+  "out": "Schema master        DC01.empresa.local\nDomain naming master DC01.empresa.local\nPDC                  DC01.empresa.local\nRID pool manager     DC02.empresa.local\nInfrastructure master DC02.empresa.local",
+  "why": "Antes de aposentar um DC, mova as FSMO que ele tiver."
+ },
+ {
+  "id": "ad-t-8",
+  "topic": "Controladores de domínio, FSMO e replicação",
+  "q": "Veja um resumo da replicação entre DCs.",
+  "a": [
+   "repadmin\\s+/replsummary"
+  ],
+  "ex": "repadmin /replsummary",
+  "out": "Source DSA   largest delta  fails/total\nDC01         00m:41s        0 / 10\nDC02         02h:13m        5 / 10   ← problema",
+  "why": "Falhas de replicação causam senhas e grupos desatualizados."
+ },
+ {
+  "id": "ad-t-9",
+  "topic": "Contas de serviço, LAPS e delegação",
+  "q": "Leia a senha LAPS do computador NB-0457 em texto.",
+  "a": [
+   "get-lapsadpassword\\s+(-identity\\s+)?nb-0457\\s+.*-asplaintext"
+  ],
+  "ex": "Get-LapsADPassword -Identity NB-0457 -AsPlainText",
+  "out": "ComputerName : NB-0457\nAccount      : Administrator\nPassword     : k7#Pq...(única desta máquina)\nExpiration   : 05/01/2027",
+  "why": "Leitura auditada; restrinja quem pode ler."
+ },
+ {
+  "id": "ad-t-10",
+  "topic": "Contas de serviço, LAPS e delegação",
+  "q": "Crie a gMSA gmsa-sql usada pelos servidores do grupo G-Servidores-SQL.",
+  "a": [
+   "new-adserviceaccount\\s+(-name\\s+)?gmsa-sql.*-principalsallowedtoretrievemanagedpassword"
+  ],
+  "ex": "New-ADServiceAccount -Name gmsa-sql -DNSHostName gmsa-sql.empresa.local -PrincipalsAllowedToRetrieveManagedPassword G-Servidores-SQL",
+  "out": "(sem saída: conta criada)",
+  "why": "Depois: Install-ADServiceAccount no servidor e configurar o serviço com EMPRESA\\gmsa-sql$."
+ },
+ {
+  "id": "ad-t-11",
+  "topic": "Usuários, grupos e escopos (AGDLP)",
+  "q": "Desative a conta de joao.silva (desligado hoje).",
+  "a": [
+   "disable-adaccount\\s+(-identity\\s+)?joao\\.silva"
+  ],
+  "ex": "Disable-ADAccount -Identity joao.silva",
+  "out": "(sem saída: conta desativada; evento 4725)",
+  "why": "Leaver: desative, remova de grupos e mova para OU de desligados."
+ },
+ {
+  "id": "ad-t-12",
+  "topic": "Estrutura: floresta, domínio, OU e sites",
+  "q": "Liste os DCs do domínio.",
+  "a": [
+   "(nltest\\s+/dclist:?\\S*|get-addomaincontroller\\s+-filter\\s+\\*)"
+  ],
+  "ex": "Get-ADDomainController -Filter *",
+  "out": "Name  IPv4Address  Site  IsGlobalCatalog\nDC01  10.0.0.10    SP    True\nDC02  10.0.0.11    SP    True",
+  "why": "Ou nltest /dclist:empresa.local."
+ }
+]

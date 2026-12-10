@@ -1,0 +1,37 @@
+[
+ {
+  "id": "zt-p-1",
+  "type": "match",
+  "title": "Princípio → exemplo",
+  "intro": "Ligue o princípio ao exemplo.",
+  "pairs": [
+   [
+    "Verificar explicitamente",
+    "CA avalia usuário, dispositivo, local e risco a cada acesso"
+   ],
+   [
+    "Menor privilégio",
+    "Admin ativa papel por 2h no PIM"
+   ],
+   [
+    "Assumir a violação",
+    "Segmentar a rede e monitorar como se o invasor já estivesse dentro"
+   ]
+  ],
+  "why": "Os três trabalham juntos."
+ },
+ {
+  "id": "zt-p-2",
+  "type": "order",
+  "title": "Roteiro Zero Trust",
+  "intro": "Ordene por prioridade típica.",
+  "items": [
+   "MFA para todos e bloquear autenticação legada",
+   "MFA resistente a phishing e PIM para admins",
+   "Dispositivo compliant para apps sensíveis",
+   "ZTNA no lugar da VPN para apps internos",
+   "Classificação e proteção de dados"
+  ],
+  "why": "Identidade primeiro."
+ }
+]

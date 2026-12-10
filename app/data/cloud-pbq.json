@@ -1,0 +1,46 @@
+[
+ {
+  "id": "cloud-p-1",
+  "type": "match",
+  "title": "Conceito → nuvem",
+  "intro": "Ligue o conceito ao equivalente.",
+  "pairs": [
+   [
+    "Managed identity (Azure)",
+    "IAM role de instância (AWS)"
+   ],
+   [
+    "Subscription (Azure)",
+    "Conta (AWS)"
+   ],
+   [
+    "Activity log (Azure)",
+    "CloudTrail (AWS)"
+   ],
+   [
+    "Azure Policy / deny assignment",
+    "SCP (AWS)"
+   ],
+   [
+    "Service account (GCP)",
+    "Service principal (Azure)"
+   ]
+  ],
+  "why": "Mesmos conceitos, nomes diferentes."
+ },
+ {
+  "id": "cloud-p-2",
+  "type": "order",
+  "title": "Entra ID → AWS Identity Center",
+  "intro": "Ordene a integração.",
+  "items": [
+   "Escolher IdP externo no Identity Center e trocar metadados SAML",
+   "Configurar o app 'AWS IAM Identity Center' no Entra (SAML)",
+   "Habilitar provisionamento SCIM (URL + token)",
+   "Selecionar grupos do Entra para provisionar",
+   "Criar permission sets e atribuir grupos às contas",
+   "Proteger o app com Conditional Access"
+  ],
+  "why": "SSO, provisionamento, autorização, proteção."
+ }
+]

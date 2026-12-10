@@ -1,0 +1,311 @@
+{
+ "level": "Módulo 10",
+ "sections": [
+  {
+   "title": "Princípios do Zero Trust",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um fornecedor de ar-condicionado tinha acesso VPN à rede da empresa para monitorar os equipamentos. A partir dele, atacantes chegaram aos servidores de pagamento.",
+      "ask": "Que princípio de Zero Trust foi ignorado?",
+      "answer": "<b>Menor privilégio</b> e <b>assumir a violação</b>: o fornecedor só precisava do sistema do ar-condicionado, não da rede inteira. Com ZTNA, ele acessaria só aquele app, com identidade verificada, e a rede de pagamentos ficaria segmentada."
+     }
+    },
+    {
+     "analogy": "Castelo com fosso (modelo antigo): passou da ponte, anda livre. Zero Trust é o aeroporto: mesmo dentro, cada portão confere o cartão de embarque, o documento e a bagagem de novo."
+    },
+    {
+     "table": [
+      [
+       "Modelo de perímetro",
+       "Zero Trust"
+      ],
+      [
+       "Confia em quem está na rede interna",
+       "Confia em sinais verificados a cada acesso"
+      ],
+      [
+       "VPN dá acesso à rede inteira",
+       "Acesso só ao app autorizado"
+      ],
+      [
+       "Firewall de borda é a principal defesa",
+       "Identidade + dispositivo + política são a principal defesa"
+      ],
+      [
+       "Invasor dentro anda livre",
+       "Segmentação limita o movimento lateral"
+      ]
+     ]
+    },
+    {
+     "red": "No modelo de perímetro, um notebook infectado na VPN enxerga servidores, impressoras e DCs: o paraíso do movimento lateral.",
+     "blue": "Acesso por aplicação, verificado por identidade e dispositivo, com segmentação e monitoramento."
+    },
+    {
+     "tip": "Os 3 princípios caem muito em prova (SC-900): verify explicitly, use least privilege access, assume breach."
+    }
+   ]
+  },
+  {
+   "title": "Dispositivos confiáveis: Intune e conformidade",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um funcionário usa o computador de casa, sem antivírus, para baixar a planilha de clientes do SharePoint.",
+      "ask": "Que controle teria evitado?",
+      "answer": "Conditional Access exigindo <b>dispositivo compliant</b> para o SharePoint (bloqueando o computador de casa) ou permitindo só acesso web sem download em dispositivos não gerenciados (controle de sessão)."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Intune",
+       "what": "Gerencia dispositivos e apps (MDM/MAM) e avalia se cada dispositivo está em conformidade.",
+       "simple": "O sistema que configura os notebooks e celulares da empresa e diz se estão 'saudáveis'.",
+       "analogy": "É a vistoria do carro antes de entrar na garagem.",
+       "problem": [
+        "Qualquer computador, mesmo infectado ou sem criptografia, acessa dados da empresa.",
+        "Só dispositivos que cumprem as regras são marcados como compliant e passam no Conditional Access."
+       ],
+       "does": [
+        "Compliance policies (criptografia, versão, EDR, senha).",
+        "Configuration profiles (Windows Hello, BitLocker, VPN, Wi-Fi).",
+        "App protection policies (MAM) para BYOD.",
+        "Windows Autopilot para preparar máquinas novas."
+       ],
+       "how": [
+        "Intune admin center → Devices → Compliance → Create policy.",
+        "No Conditional Access: Grant → Require device to be marked as compliant."
+       ],
+       "ex": "O notebook da Ana desligou o BitLocker; em minutos fica não compliant e perde acesso ao SharePoint até corrigir.",
+       "vs": [
+        [
+         "GPO",
+         "GPO exige AD e rede interna; Intune funciona pela internet."
+        ],
+        [
+         "Jamf",
+         "Outra plataforma MDM, comum para Mac."
+        ]
+       ],
+       "exam": "Sinal 'dispositivo compliant' no CA vem do Intune (ou parceiro de compliance).",
+       "terms": [
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "Intune",
+         "Serviço da Microsoft que gerencia dispositivos e diz se estão em conformidade (compliant)."
+        ],
+        [
+         "compliant",
+         "Dispositivo que cumpre as regras (criptografia, antivírus, atualização)."
+        ],
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Dispositivos"
+      }
+     ]
+    },
+    {
+     "analogy": "Não basta o motorista ter carteira (identidade); o carro precisa passar na vistoria (dispositivo compliant) para entrar na garagem da empresa."
+    },
+    {
+     "table": [
+      [
+       "Exemplo de regra de conformidade",
+       "Por quê"
+      ],
+      [
+       "BitLocker/FileVault ativo",
+       "Perda/roubo não expõe dados"
+      ],
+      [
+       "Versão mínima do sistema",
+       "Sem falhas antigas conhecidas"
+      ],
+      [
+       "Antivírus/EDR ativo, risco baixo",
+       "Máquina sem infecção conhecida"
+      ],
+      [
+       "Firewall ligado",
+       "Reduz exposição"
+      ],
+      [
+       "Senha/PIN de desbloqueio",
+       "Protege acesso físico"
+      ],
+      [
+       "Sem jailbreak/root (celular)",
+       "Proteções do SO intactas"
+      ]
+     ]
+    },
+    {
+     "red": "Infostealer num computador pessoal sem gestão rouba cookies de sessão do Microsoft 365.",
+     "blue": "Apps sensíveis só de dispositivos compliant; BYOD só com MAM e sem baixar dados."
+    },
+    {
+     "tip": "BYOD (celular pessoal): MAM com app protection policy. Notebook corporativo: MDM + compliance."
+    }
+   ]
+  },
+  {
+   "title": "ZTNA e o fim da VPN tradicional",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O concentrador de VPN da empresa tem uma vulnerabilidade crítica divulgada hoje e já explorada na internet.",
+      "ask": "Como o ZTNA reduz esse tipo de risco?",
+      "answer": "No ZTNA não existe uma porta de VPN aberta na internet esperando conexões: os conectores internos fazem conexões de saída para o serviço na nuvem, que só repassa tráfego de usuários autenticados (identidade + dispositivo + CA) para apps específicos."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Entra Private Access",
+       "what": "Serviço ZTNA da Microsoft (Global Secure Access) para acessar apps e recursos internos sem VPN tradicional.",
+       "simple": "Acessar o sistema interno de qualquer lugar, sem 'entrar na rede', com as regras do Conditional Access.",
+       "analogy": "É o crachá que abre só as salas permitidas, conferido a cada porta.",
+       "problem": [
+        "VPN expõe a rede inteira e é um alvo exposto na internet.",
+        "Acesso por app/recurso, com MFA, dispositivo compliant e CA, via cliente Global Secure Access."
+       ],
+       "does": [
+        "Conectores privados instalados na rede interna (conexão de saída).",
+        "Quick Access e apps por aplicação (inclusive RDP, SMB, não só web).",
+        "Conditional Access aplicado aos apps privados."
+       ],
+       "how": [
+        "Instale o conector na rede interna.",
+        "Configure Quick Access ou apps privados com os FQDNs/IPs.",
+        "Instale o cliente Global Secure Access nos dispositivos e aplique CA."
+       ],
+       "ex": "O ERP interno é acessível de casa só para o grupo Financeiro, em notebook compliant e com MFA; o resto da rede é invisível.",
+       "vs": [
+        [
+         "Entra application proxy",
+         "Publica apps WEB internos; Private Access cobre também outros protocolos."
+        ],
+        [
+         "AWS Verified Access",
+         "Equivalente na AWS para apps hospedados lá."
+        ]
+       ],
+       "exam": "Substituir VPN por acesso por app com CA = Entra Private Access (ZTNA).",
+       "terms": [
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "Conditional Access",
+         "Motor de políticas do Entra: 'SE usuário/app/local/dispositivo/risco ENTÃO bloquear, exigir MFA...'."
+        ],
+        [
+         "ZTNA",
+         "Zero Trust Network Access: acesso a aplicações específicas sem colocar o usuário dentro da rede (substitui a VPN)."
+        ],
+        [
+         "compliant",
+         "Dispositivo que cumpre as regras (criptografia, antivírus, atualização)."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ]
+       ],
+       "group": "Acesso a apps"
+      }
+     ]
+    },
+    {
+     "analogy": "VPN é dar a chave do prédio inteiro. ZTNA é dar um cartão que abre só a sala de reunião marcada, e que confere seu rosto toda vez."
+    },
+    {
+     "table": [
+      [
+       "",
+       "VPN tradicional",
+       "ZTNA"
+      ],
+      [
+       "O que o usuário alcança",
+       "A rede (sub-redes inteiras)",
+       "Só as apps autorizadas"
+      ],
+      [
+       "Exposição",
+       "Concentrador de VPN na internet",
+       "Conectores saindo para a nuvem (sem porta de entrada)"
+      ],
+      [
+       "Verificação",
+       "No momento de conectar",
+       "Contínua, por app e sessão"
+      ],
+      [
+       "Movimento lateral",
+       "Fácil",
+       "Muito limitado"
+      ]
+     ]
+    },
+    {
+     "red": "Concentradores de VPN são alvos frequentes de exploits e de password spray; uma vez dentro, a rede é plana.",
+     "blue": "Migrar apps para ZTNA aos poucos, aplicando Conditional Access por app; segmentar o que ficar."
+    },
+    {
+     "tip": "'Acesso de terceiros a um único sistema interno, sem colocá-los na rede' = ZTNA (ex.: Entra Private Access, AWS Verified Access)."
+    }
+   ]
+  },
+  {
+   "title": "Zero Trust na prática: plano de adoção",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A diretoria quer 'implantar Zero Trust' e pediu para comprar um produto que faça isso.",
+      "ask": "Como responder?",
+      "answer": "Zero Trust é uma <b>estratégia</b>, não um produto. Proponha um roteiro por pilares começando pela identidade (quick wins de alto impacto), com métricas de progresso. Produtos (CA, Intune, ZTNA, PIM) são peças do plano."
+     }
+    },
+    {
+     "analogy": "Zero Trust é uma reforma de casa habitada: você troca as fechaduras primeiro (identidade), depois instala câmeras e alarmes (dispositivos e monitoramento), e por último reorganiza os cômodos (rede e dados), sem precisar se mudar."
+    },
+    {
+     "h": "Roteiro de 90 dias (identidade primeiro)"
+    },
+    {
+     "table": [
+      [
+       "Fase",
+       "Ações"
+      ],
+      [
+       "Dias 1–30",
+       "MFA para todos, bloquear autenticação legada, 2 break-glass, admins com MFA resistente a phishing, revisar Global Admins"
+      ],
+      [
+       "Dias 31–60",
+       "PIM para papéis privilegiados, políticas de risco (P2), SSPR, apps no SSO, lista de senhas proibidas"
+      ],
+      [
+       "Dias 61–90",
+       "Dispositivo compliant para apps sensíveis, MAM para BYOD, ZTNA para 1–2 apps internos, access reviews de convidados"
+      ]
+     ]
+    },
+    {
+     "tip": "Pergunta de entrevista: 'por onde você começaria um projeto de Zero Trust?' → Identidade: MFA forte, bloqueio de legada, CA, menor privilégio para admins."
+    }
+   ]
+  }
+ ]
+}

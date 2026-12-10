@@ -1,0 +1,57 @@
+[
+ {
+  "id": "hib-t-1",
+  "topic": "Entra Connect Sync × Cloud Sync",
+  "q": "Force uma sincronização delta no Entra Connect.",
+  "a": [
+   "start-adsyncsynccycle\\s+-policytype\\s+delta"
+  ],
+  "ex": "Start-ADSyncSyncCycle -PolicyType Delta",
+  "out": "Result\n------\nSuccess",
+  "why": "Leva as mudanças recentes do AD para o Entra."
+ },
+ {
+  "id": "hib-t-2",
+  "topic": "Entra Connect Sync × Cloud Sync",
+  "q": "Veja a agenda e o estado do agendador de sincronização.",
+  "a": [
+   "get-adsyncscheduler"
+  ],
+  "ex": "Get-ADSyncScheduler",
+  "out": "AllowedSyncCycleInterval : 00:30:00\nSyncCycleEnabled         : True\nStagingModeEnabled       : False\nNextSyncCycleStartTimeInUTC : ...",
+  "why": "StagingModeEnabled True = servidor de contingência."
+ },
+ {
+  "id": "hib-t-3",
+  "topic": "Entra Connect Sync × Cloud Sync",
+  "q": "Pause o agendador antes de uma mudança de configuração.",
+  "a": [
+   "set-adsyncscheduler\\s+-synccycleenabled\\s+\\$?false"
+  ],
+  "ex": "Set-ADSyncScheduler -SyncCycleEnabled $false",
+  "out": "(sem saída: agendador pausado)",
+  "why": "Lembre de reativar com $true."
+ },
+ {
+  "id": "hib-t-4",
+  "topic": "Dispositivos: joined, hybrid joined e registered",
+  "q": "Verifique o estado de ingresso deste computador.",
+  "a": [
+   "dsregcmd\\s+/status"
+  ],
+  "ex": "dsregcmd /status",
+  "out": "+------ Device State ------+\n AzureAdJoined : YES\n DomainJoined  : YES\n+------ SSO State ---------+\n AzureAdPrt    : YES",
+  "why": "Hybrid joined com PRT: SSO e sinal para CA OK."
+ },
+ {
+  "id": "hib-t-5",
+  "topic": "Segurança do ambiente híbrido",
+  "q": "Liste no Entra os usuários sincronizados do AD local.",
+  "a": [
+   "get-mguser\\s+.*-filter\\s+[\\\"']onpremisessyncenabled eq true[\\\"']"
+  ],
+  "ex": "Get-MgUser -Filter \"onPremisesSyncEnabled eq true\" -ConsistencyLevel eventual -CountVariable c -All",
+  "out": "DisplayName   UserPrincipalName\nAna Souza     ana@empresa.com\nadmin.ti      admin.ti@empresa.com   ← admin sincronizado?",
+  "why": "Revise se algum tem papel privilegiado."
+ }
+]

@@ -1,0 +1,90 @@
+[
+ {
+  "id": "adsec-t-1",
+  "topic": "Ataques ao Kerberos",
+  "q": "[Defesa] Liste contas de USUÁRIO que têm SPN (candidatas a Kerberoasting).",
+  "a": [
+   "get-aduser\\s+-filter\\s+[\\\"'{]?\\s*serviceprincipalname\\s+-like\\s+[\\\"']?\\*[\\\"']?.*"
+  ],
+  "ex": "Get-ADUser -Filter {ServicePrincipalName -like \"*\"} -Properties ServicePrincipalName, PasswordLastSet",
+  "out": "Name       ServicePrincipalName                    PasswordLastSet\nsvc-sql    MSSQLSvc/sql01.empresa.local:1433       14/02/2015\nsvc-web    HTTP/intranet.empresa.local             03/07/2019",
+  "why": "Senha de 2015 numa conta com SPN = prioridade para gMSA."
+ },
+ {
+  "id": "adsec-t-2",
+  "topic": "Ataques ao Kerberos",
+  "q": "[Defesa] Encontre contas sem pré-autenticação Kerberos (AS-REP roastable).",
+  "a": [
+   "get-aduser\\s+-filter\\s+[\\\"'{]?\\s*doesnotrequirepreauth\\s+-eq\\s+\\$?true"
+  ],
+  "ex": "Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true}",
+  "out": "Name\n----\nteste.antigo",
+  "why": "Desmarque a opção ou desative a conta."
+ },
+ {
+  "id": "adsec-t-3",
+  "topic": "Ataques ao Kerberos",
+  "q": "[Defesa] Veja quando a senha do krbtgt foi trocada pela última vez.",
+  "a": [
+   "get-aduser\\s+krbtgt\\s+-properties\\s+passwordlastset"
+  ],
+  "ex": "Get-ADUser krbtgt -Properties PasswordLastSet",
+  "out": "Name    PasswordLastSet\nkrbtgt  22/09/2019 10:14:03   ← nunca trocada desde a criação",
+  "why": "Troque periodicamente (2x, com intervalo)."
+ },
+ {
+  "id": "adsec-t-4",
+  "topic": "Ataques ao Kerberos",
+  "q": "[Defesa] Ache computadores (não DCs) com unconstrained delegation.",
+  "a": [
+   "get-adcomputer\\s+-filter\\s+[\\\"'{]?\\s*trustedfordelegation\\s+-eq\\s+\\$?true"
+  ],
+  "ex": "Get-ADComputer -Filter {TrustedForDelegation -eq $true}",
+  "out": "Name\n----\nDC01\nDC02\nSRV-PRINT01   ← servidor de impressão com delegação irrestrita",
+  "why": "Remova de servidores comuns; prefira constrained/RBCD."
+ },
+ {
+  "id": "adsec-t-5",
+  "topic": "Detecção: eventos e ferramentas",
+  "q": "[Defesa] Busque no DC os últimos eventos 4769 (tickets de serviço).",
+  "a": [
+   "get-winevent\\s+.*(filterhashtable|-filterxpath).*4769"
+  ],
+  "ex": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} -MaxEvents 50",
+  "out": "TimeCreated          Id  Message\n10:12:01  4769  Account: marcos  Service: svc-sql  Ticket Encryption: 0x17\n10:12:01  4769  Account: marcos  Service: svc-web  Ticket Encryption: 0x17\n... (45 em 30 s)",
+  "why": "0x17 = RC4; muitos SPNs em segundos = Kerberoasting."
+ },
+ {
+  "id": "adsec-t-6",
+  "topic": "Detecção: eventos e ferramentas",
+  "q": "[Defesa] Liste contas protegidas pelo AdminSDHolder (adminCount = 1).",
+  "a": [
+   "get-aduser\\s+-filter\\s+[\\\"'{]?\\s*admincount\\s+-eq\\s+1"
+  ],
+  "ex": "Get-ADUser -Filter {AdminCount -eq 1} -Properties AdminCount",
+  "out": "Name\n----\nAdministrator\nadm-ana\nsvc-backup\nex.estagiario   ← já foi admin um dia?",
+  "why": "adminCount=1 mostra quem é ou foi privilegiado; revise sobras."
+ },
+ {
+  "id": "adsec-t-7",
+  "topic": "Roubo e reuso de credenciais",
+  "q": "[Defesa] Verifique se a LSA protection (RunAsPPL) está ligada no registro.",
+  "a": [
+   "(reg\\s+query\\s+hklm\\\\system\\\\currentcontrolset\\\\control\\\\lsa\\s+/v\\s+runasppl|get-itemproperty.*control\\\\lsa.*runasppl)"
+  ],
+  "ex": "reg query HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa /v RunAsPPL",
+  "out": "RunAsPPL    REG_DWORD    0x1",
+  "why": "1 (ou 2) = LSASS rodando como processo protegido."
+ },
+ {
+  "id": "adsec-t-8",
+  "topic": "Detecção: eventos e ferramentas",
+  "q": "[Defesa] Liste os membros atuais de Enterprise Admins.",
+  "a": [
+   "get-adgroupmember\\s+(-identity\\s+)?[\\\"']?enterprise admins[\\\"']?"
+  ],
+  "ex": "Get-ADGroupMember \"Enterprise Admins\"",
+  "out": "Name\n----\nAdministrator",
+  "why": "Deve ficar praticamente vazio no dia a dia."
+ }
+]

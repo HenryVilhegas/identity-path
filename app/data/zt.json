@@ -1,0 +1,270 @@
+{
+ "level": "Módulo 10",
+ "name": "10 · Zero Trust",
+ "description": "Princípios, dispositivos confiáveis, ZTNA e plano de adoção.",
+ "flashcards": [
+  {
+   "id": "zt-fc-1",
+   "topic": "Dispositivos confiáveis: Intune e conformidade",
+   "front": "Microsoft Intune",
+   "back": "Gerencia dispositivos e apps (MDM/MAM) e avalia se cada dispositivo está em conformidade."
+  },
+  {
+   "id": "zt-fc-2",
+   "topic": "ZTNA e o fim da VPN tradicional",
+   "front": "Microsoft Entra Private Access",
+   "back": "Serviço ZTNA da Microsoft (Global Secure Access) para acessar apps e recursos internos sem VPN tradicional."
+  },
+  {
+   "id": "zt-fc-3",
+   "topic": "Princípios do Zero Trust",
+   "front": "Zero Trust (3 princípios)",
+   "back": "Verify explicitly · Least privilege · Assume breach."
+  },
+  {
+   "id": "zt-fc-4",
+   "topic": "Princípios do Zero Trust",
+   "front": "PDP × PEP",
+   "back": "Decide × aplica (NIST 800-207)."
+  },
+  {
+   "id": "zt-fc-5",
+   "topic": "Dispositivos confiáveis: Intune e conformidade",
+   "front": "MDM × MAM",
+   "back": "Gerencia o dispositivo × protege só os apps/dados corporativos."
+  },
+  {
+   "id": "zt-fc-6",
+   "topic": "ZTNA e o fim da VPN tradicional",
+   "front": "ZTNA",
+   "back": "Acesso por aplicação com verificação contínua, sem pôr o usuário na rede."
+  },
+  {
+   "id": "zt-fc-7",
+   "topic": "ZTNA e o fim da VPN tradicional",
+   "front": "SSE",
+   "back": "Secure Service Edge: ZTNA + proxy web seguro + CASB, entregue pela nuvem."
+  },
+  {
+   "id": "zt-fc-8",
+   "topic": "Zero Trust na prática: plano de adoção",
+   "front": "Pilares CISA",
+   "back": "Identidade, dispositivos, redes, aplicações/workloads, dados."
+  }
+ ],
+ "questions": [
+  {
+   "id": "zt-q-1",
+   "topic": "Princípios do Zero Trust",
+   "difficulty": "facil",
+   "question": "Quais são os três princípios do Zero Trust segundo a Microsoft?",
+   "options": [
+    "Criptografar, fazer backup e usar antivírus",
+    "Confiar na rede interna, bloquear a externa e usar VPN",
+    "Firewall, IDS e DMZ",
+    "Verificar explicitamente, usar menor privilégio e assumir a violação"
+   ],
+   "answer": 3,
+   "explanation": "Verify explicitly, least privilege, assume breach.",
+   "wrong": {
+    "Confiar na rede interna, bloquear a externa e usar VPN": "Isso é o modelo de perímetro.",
+    "Criptografar, fazer backup e usar antivírus": "São controles, não os princípios.",
+    "Firewall, IDS e DMZ": "Modelo tradicional de rede."
+   }
+  },
+  {
+   "id": "zt-q-2",
+   "topic": "Princípios do Zero Trust",
+   "difficulty": "medio",
+   "question": "No NIST SP 800-207, qual componente decide se o acesso é concedido?",
+   "options": [
+    "PDP (Policy Decision Point)",
+    "DMZ",
+    "PEP (Policy Enforcement Point)",
+    "SIEM"
+   ],
+   "answer": 0,
+   "explanation": "PDP decide, PEP aplica.",
+   "wrong": {
+    "PEP (Policy Enforcement Point)": "O PEP aplica a decisão.",
+    "DMZ": "Conceito de rede tradicional.",
+    "SIEM": "Coleta logs."
+   }
+  },
+  {
+   "id": "zt-q-3",
+   "topic": "Princípios do Zero Trust",
+   "difficulty": "medio",
+   "question": "O que significa 'a identidade é o novo perímetro'?",
+   "options": [
+    "Como apps e pessoas estão fora da rede corporativa, a identidade (com seus sinais) vira o principal ponto de controle",
+    "Que firewalls não são mais usados",
+    "Que senhas são suficientes",
+    "Que só o AD importa"
+   ],
+   "answer": 0,
+   "explanation": "Controle no acesso, não na rede.",
+   "wrong": {
+    "Que firewalls não são mais usados": "Ainda são usados.",
+    "Que senhas são suficientes": "Não.",
+    "Que só o AD importa": "Não."
+   }
+  },
+  {
+   "id": "zt-q-4",
+   "topic": "Dispositivos confiáveis: Intune e conformidade",
+   "difficulty": "medio",
+   "question": "Celular pessoal (BYOD) precisa acessar o e-mail corporativo sem a empresa gerenciar o aparelho inteiro. O que usar?",
+   "options": [
+    "MAM (app protection policies) do Intune",
+    "VPN sempre ligada",
+    "GPO",
+    "MDM completo do aparelho pessoal"
+   ],
+   "answer": 0,
+   "explanation": "Protege só os dados corporativos nos apps.",
+   "wrong": {
+    "MDM completo do aparelho pessoal": "Invasivo para BYOD.",
+    "GPO": "Não se aplica a celulares.",
+    "VPN sempre ligada": "Não protege os dados no app."
+   }
+  },
+  {
+   "id": "zt-q-5",
+   "topic": "Dispositivos confiáveis: Intune e conformidade",
+   "difficulty": "medio",
+   "question": "De onde vem o sinal 'dispositivo compliant' usado pelo Conditional Access?",
+   "options": [
+    "Do próprio usuário",
+    "Do AD FS",
+    "Do DNS",
+    "Do Intune (ou de uma solução de compliance parceira integrada)"
+   ],
+   "answer": 3,
+   "explanation": "Políticas de conformidade avaliadas pelo MDM.",
+   "wrong": {
+    "Do DNS": "Não.",
+    "Do AD FS": "Não.",
+    "Do próprio usuário": "Não pode ser autodeclarado."
+   }
+  },
+  {
+   "id": "zt-q-6",
+   "topic": "Dispositivos confiáveis: Intune e conformidade",
+   "difficulty": "dificil",
+   "question": "O Defender for Endpoint marca um notebook com risco alto. Com a integração ao Intune, o que pode acontecer automaticamente?",
+   "options": [
+    "O notebook é formatado na hora",
+    "O dispositivo fica não compliant e o Conditional Access bloqueia o acesso aos apps",
+    "Nada, são sistemas separados",
+    "O usuário é excluído do Entra"
+   ],
+   "answer": 1,
+   "explanation": "Assumir violação na prática.",
+   "wrong": {
+    "O usuário é excluído do Entra": "Não.",
+    "O notebook é formatado na hora": "Não por padrão.",
+    "Nada, são sistemas separados": "Integram."
+   }
+  },
+  {
+   "id": "zt-q-7",
+   "topic": "ZTNA e o fim da VPN tradicional",
+   "difficulty": "facil",
+   "question": "Qual a principal diferença entre VPN tradicional e ZTNA?",
+   "options": [
+    "VPN usa MFA e ZTNA não",
+    "VPN dá acesso à rede; ZTNA dá acesso só a aplicações específicas, verificando a cada sessão",
+    "ZTNA é mais rápida apenas",
+    "São iguais"
+   ],
+   "answer": 1,
+   "explanation": "Menos superfície e movimento lateral.",
+   "wrong": {
+    "ZTNA é mais rápida apenas": "A diferença é de modelo de acesso.",
+    "VPN usa MFA e ZTNA não": "ZTNA usa CA/MFA.",
+    "São iguais": "Não são."
+   }
+  },
+  {
+   "id": "zt-q-8",
+   "topic": "ZTNA e o fim da VPN tradicional",
+   "difficulty": "medio",
+   "question": "Um terceiro precisa acessar um único sistema interno. Qual abordagem segue o Zero Trust?",
+   "options": [
+    "Abrir a porta do sistema na internet",
+    "ZTNA por aplicação com identidade verificada e dispositivo avaliado",
+    "Compartilhar a conta de um funcionário",
+    "VPN com acesso à rede inteira"
+   ],
+   "answer": 1,
+   "explanation": "Acesso só ao necessário.",
+   "wrong": {
+    "VPN com acesso à rede inteira": "Viola o menor privilégio.",
+    "Abrir a porta do sistema na internet": "Expõe o sistema.",
+    "Compartilhar a conta de um funcionário": "Proibido."
+   }
+  },
+  {
+   "id": "zt-q-9",
+   "topic": "ZTNA e o fim da VPN tradicional",
+   "difficulty": "medio",
+   "question": "Qual serviço da Microsoft oferece ZTNA para apps internos (inclusive não web) com Conditional Access?",
+   "options": [
+    "Azure Key Vault",
+    "Microsoft Entra Private Access",
+    "Microsoft Intune",
+    "Entra Connect"
+   ],
+   "answer": 1,
+   "explanation": "Parte do Global Secure Access.",
+   "wrong": {
+    "Microsoft Intune": "Gerencia dispositivos.",
+    "Entra Connect": "Sincroniza identidades.",
+    "Azure Key Vault": "Cofre de segredos."
+   }
+  },
+  {
+   "id": "zt-q-10",
+   "topic": "Zero Trust na prática: plano de adoção",
+   "difficulty": "medio",
+   "question": "Por onde a maioria das organizações deve começar a adoção de Zero Trust?",
+   "options": [
+    "Comprar um produto 'Zero Trust'",
+    "Trocar todos os switches",
+    "Identidade: MFA forte, bloqueio de autenticação legada, Conditional Access e menor privilégio para admins",
+    "Desligar a internet"
+   ],
+   "answer": 2,
+   "explanation": "Maior redução de risco por esforço.",
+   "wrong": {
+    "Trocar todos os switches": "Não é o maior retorno inicial.",
+    "Comprar um produto 'Zero Trust'": "Não é um produto.",
+    "Desligar a internet": "Inviável."
+   }
+  },
+  {
+   "id": "zt-q-11",
+   "topic": "Zero Trust na prática: plano de adoção",
+   "difficulty": "medio",
+   "question": "Quais são pilares do modelo de maturidade Zero Trust da CISA?",
+   "options": [
+    "Impressoras",
+    "Dados",
+    "Marketing",
+    "Dispositivos",
+    "Identidade"
+   ],
+   "answer": [
+    4,
+    3,
+    1
+   ],
+   "explanation": "Identidade, dispositivos, redes, aplicações/workloads, dados.",
+   "wrong": {
+    "Impressoras": "Não é um pilar.",
+    "Marketing": "Não."
+   }
+  }
+ ]
+}

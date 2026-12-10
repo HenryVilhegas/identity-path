@@ -1,0 +1,542 @@
+{
+ "level": "Módulo 5",
+ "name": "5 · Ataque e defesa no AD",
+ "description": "Como atacam o AD (visão conceitual) e como prevenir e detectar.",
+ "flashcards": [
+  {
+   "id": "adsec-fc-1",
+   "topic": "Como um ataque ao AD acontece",
+   "front": "BloodHound (Community Edition)",
+   "back": "Mapeia o AD (e o Entra) como um grafo e mostra caminhos de ataque até contas privilegiadas."
+  },
+  {
+   "id": "adsec-fc-2",
+   "topic": "Como um ataque ao AD acontece",
+   "front": "PingCastle / Purple Knight",
+   "back": "Ferramentas de avaliação que dão uma nota de risco ao AD e listam problemas de configuração."
+  },
+  {
+   "id": "adsec-fc-3",
+   "topic": "Roubo e reuso de credenciais",
+   "front": "Windows Defender Credential Guard",
+   "back": "Isola hashes e tickets numa área protegida por virtualização (VBS), fora do alcance do LSASS comum."
+  },
+  {
+   "id": "adsec-fc-4",
+   "topic": "Roubo e reuso de credenciais",
+   "front": "Remote Credential Guard / Restricted Admin",
+   "back": "Modos de RDP que não deixam credenciais reutilizáveis no servidor acessado."
+  },
+  {
+   "id": "adsec-fc-5",
+   "topic": "Ataques ao Kerberos",
+   "front": "Script oficial de reset do krbtgt",
+   "back": "Script da Microsoft que troca a senha do krbtgt com checagens de replicação."
+  },
+  {
+   "id": "adsec-fc-6",
+   "topic": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "front": "Auditoria de permissões de replicação",
+   "back": "Verificar quais contas têm os direitos que permitem DCSync."
+  },
+  {
+   "id": "adsec-fc-7",
+   "topic": "Modelo de tiers e acesso privilegiado",
+   "front": "PAW (Privileged Access Workstation)",
+   "back": "Computador dedicado só para tarefas administrativas sensíveis."
+  },
+  {
+   "id": "adsec-fc-8",
+   "topic": "Modelo de tiers e acesso privilegiado",
+   "front": "Authentication policies e silos",
+   "back": "Recurso do AD que restringe ONDE contas privilegiadas podem fazer logon e limita a vida do TGT."
+  },
+  {
+   "id": "adsec-fc-9",
+   "topic": "Detecção: eventos e ferramentas",
+   "front": "Microsoft Defender for Identity (MDI)",
+   "back": "Sensor nos DCs (e AD FS/AD CS/Entra Connect) que detecta ataques de identidade e envia alertas ao Defender XDR."
+  },
+  {
+   "id": "adsec-fc-10",
+   "topic": "Detecção: eventos e ferramentas",
+   "front": "Honeytokens (contas-isca)",
+   "back": "Contas, SPNs ou credenciais falsas que ninguém legítimo usa; qualquer uso gera alerta."
+  },
+  {
+   "id": "adsec-fc-11",
+   "topic": "Como um ataque ao AD acontece",
+   "front": "Kill chain no AD",
+   "back": "Acesso → reconhecimento → credenciais → movimento lateral → escalada → domínio → persistência."
+  },
+  {
+   "id": "adsec-fc-12",
+   "topic": "Roubo e reuso de credenciais",
+   "front": "Pass-the-Ticket",
+   "back": "Reusar um ticket Kerberos roubado."
+  },
+  {
+   "id": "adsec-fc-13",
+   "topic": "Roubo e reuso de credenciais",
+   "front": "Overpass-the-Hash",
+   "back": "Usar o NT hash para pedir um TGT."
+  },
+  {
+   "id": "adsec-fc-14",
+   "topic": "Roubo e reuso de credenciais",
+   "front": "LSA protection (RunAsPPL)",
+   "back": "Executa o LSASS como processo protegido."
+  },
+  {
+   "id": "adsec-fc-15",
+   "topic": "Ataques ao Kerberos",
+   "front": "Kerberoasting",
+   "back": "Pedir tickets de SPNs e quebrar offline a senha da conta de serviço."
+  },
+  {
+   "id": "adsec-fc-16",
+   "topic": "Ataques ao Kerberos",
+   "front": "AS-REP roasting",
+   "back": "Atacar contas sem pré-autenticação Kerberos."
+  },
+  {
+   "id": "adsec-fc-17",
+   "topic": "Ataques ao Kerberos",
+   "front": "Unconstrained delegation",
+   "back": "Servidor guarda TGTs de quem o acessa: perigoso."
+  },
+  {
+   "id": "adsec-fc-18",
+   "topic": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "front": "DCSync",
+   "back": "Pedir hashes via replicação. Detecção: 4662 + GUIDs de replicação fora de DC."
+  },
+  {
+   "id": "adsec-fc-19",
+   "topic": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "front": "ESC1",
+   "back": "Template do AD CS que deixa o solicitante escolher o nome e serve para autenticação."
+  },
+  {
+   "id": "adsec-fc-20",
+   "topic": "Modelo de tiers e acesso privilegiado",
+   "front": "Tier 0/1/2",
+   "back": "Identidade / servidores / estações."
+  },
+  {
+   "id": "adsec-fc-21",
+   "topic": "Detecção: eventos e ferramentas",
+   "front": "4769 + RC4",
+   "back": "Pista de Kerberoasting."
+  },
+  {
+   "id": "adsec-fc-22",
+   "topic": "Detecção: eventos e ferramentas",
+   "front": "4662",
+   "back": "Operação em objeto do AD; DCSync quando envolve GUIDs de replicação."
+  }
+ ],
+ "questions": [
+  {
+   "id": "adsec-q-1",
+   "topic": "Como um ataque ao AD acontece",
+   "difficulty": "medio",
+   "question": "Por que o AD é o principal alvo em ataques de ransomware corporativo?",
+   "options": [
+    "Porque o AD não tem senha",
+    "Porque o AD fica na internet",
+    "Quem controla o AD controla autenticação e configuração de todas as máquinas do domínio",
+    "Porque o AD guarda os arquivos dos usuários"
+   ],
+   "answer": 2,
+   "explanation": "Domínio total = implantar o ransomware em massa.",
+   "wrong": {
+    "Porque o AD guarda os arquivos dos usuários": "O AD guarda identidades, não os arquivos.",
+    "Porque o AD não tem senha": "Tem.",
+    "Porque o AD fica na internet": "Não deveria ficar."
+   }
+  },
+  {
+   "id": "adsec-q-2",
+   "topic": "Como um ataque ao AD acontece",
+   "difficulty": "medio",
+   "question": "Para que a equipe de defesa usa o BloodHound?",
+   "options": [
+    "Para substituir o antivírus",
+    "Para quebrar senhas",
+    "Para fazer backup do AD",
+    "Para enxergar e cortar caminhos de ataque até contas privilegiadas"
+   ],
+   "answer": 3,
+   "explanation": "Mesma visão do atacante, usada para fechar caminhos.",
+   "wrong": {
+    "Para quebrar senhas": "Não é a função.",
+    "Para fazer backup do AD": "Não faz backup.",
+    "Para substituir o antivírus": "Não é proteção de endpoint."
+   }
+  },
+  {
+   "id": "adsec-q-3",
+   "topic": "Roubo e reuso de credenciais",
+   "difficulty": "facil",
+   "question": "Onde o Windows mantém credenciais de quem fez logon, alvo de ferramentas de dump?",
+   "options": [
+    "No registro HKCU",
+    "Na memória do processo LSASS",
+    "No SYSVOL",
+    "No arquivo hosts"
+   ],
+   "answer": 1,
+   "explanation": "Por isso não se faz logon de admin em estações.",
+   "wrong": {
+    "No arquivo hosts": "Arquivo de nomes.",
+    "No SYSVOL": "Guarda GPOs e scripts.",
+    "No registro HKCU": "Não é onde ficam os hashes de logon."
+   }
+  },
+  {
+   "id": "adsec-q-4",
+   "topic": "Roubo e reuso de credenciais",
+   "difficulty": "medio",
+   "question": "Qual recurso isola hashes e tickets em uma área protegida por virtualização?",
+   "options": [
+    "Windows Firewall",
+    "SmartScreen",
+    "BitLocker",
+    "Credential Guard"
+   ],
+   "answer": 3,
+   "explanation": "VBS + LSAIso.",
+   "wrong": {
+    "BitLocker": "Cifra o disco, não protege a memória em uso.",
+    "Windows Firewall": "Controla tráfego.",
+    "SmartScreen": "Protege contra downloads."
+   }
+  },
+  {
+   "id": "adsec-q-5",
+   "topic": "Roubo e reuso de credenciais",
+   "difficulty": "medio",
+   "question": "Um Domain Admin faz logon interativo numa estação infectada para instalar uma impressora. Qual o risco?",
+   "options": [
+    "Nenhum, se ele fizer logoff depois",
+    "A credencial dele fica em memória e pode ser extraída e reutilizada",
+    "O DC é desligado",
+    "Só a impressora é comprometida"
+   ],
+   "answer": 1,
+   "explanation": "Use contas Tier 2 + LAPS para suporte.",
+   "wrong": {
+    "Nenhum, se ele fizer logoff depois": "Pode ser extraída enquanto está logado (e às vezes fica em cache).",
+    "Só a impressora é comprometida": "O problema é a credencial privilegiada.",
+    "O DC é desligado": "Não."
+   }
+  },
+  {
+   "id": "adsec-q-6",
+   "topic": "Roubo e reuso de credenciais",
+   "difficulty": "dificil",
+   "question": "Qual tipo de logon por RDP evita deixar credenciais reutilizáveis no servidor remoto?",
+   "options": [
+    "Remote Credential Guard (ou Restricted Admin)",
+    "RDP padrão com 'lembrar credenciais'",
+    "RDP com NLA apenas",
+    "RDP via VPN"
+   ],
+   "answer": 0,
+   "explanation": "Credencial não fica no destino.",
+   "wrong": {
+    "RDP padrão com 'lembrar credenciais'": "Deixa a credencial.",
+    "RDP via VPN": "A VPN protege o canal, não a credencial no servidor.",
+    "RDP com NLA apenas": "NLA autentica antes, mas ainda entrega credenciais no modo comum."
+   }
+  },
+  {
+   "id": "adsec-q-7",
+   "topic": "Ataques ao Kerberos",
+   "difficulty": "medio",
+   "question": "O que torna uma conta vulnerável a Kerberoasting?",
+   "options": [
+    "Ser uma gMSA",
+    "Estar desativada",
+    "Ter MFA ativado",
+    "Ser uma conta de usuário com SPN e senha fraca"
+   ],
+   "answer": 3,
+   "explanation": "O ticket é cifrado com a senha da conta de serviço.",
+   "wrong": {
+    "Ter MFA ativado": "MFA não afeta tickets de serviço.",
+    "Ser uma gMSA": "gMSA tem senha impossível de quebrar.",
+    "Estar desativada": "Contas desativadas não emitem tickets."
+   }
+  },
+  {
+   "id": "adsec-q-8",
+   "topic": "Ataques ao Kerberos",
+   "difficulty": "medio",
+   "question": "Qual configuração de conta permite AS-REP roasting?",
+   "options": [
+    "Senha nunca expira",
+    "'Não exigir pré-autenticação Kerberos' habilitado",
+    "Conta no Protected Users",
+    "SPN registrado"
+   ],
+   "answer": 1,
+   "explanation": "Sem pré-autenticação, o DC devolve material quebrável a qualquer um.",
+   "wrong": {
+    "Senha nunca expira": "Ruim, mas não habilita AS-REP roasting.",
+    "Conta no Protected Users": "Aumenta a proteção.",
+    "SPN registrado": "Isso é Kerberoasting."
+   }
+  },
+  {
+   "id": "adsec-q-9",
+   "topic": "Ataques ao Kerberos",
+   "difficulty": "dificil",
+   "question": "Qual a resposta correta após suspeita de Golden Ticket?",
+   "options": [
+    "Trocar a senha do Administrator",
+    "Desativar o Kerberos",
+    "Trocar a senha do krbtgt duas vezes, respeitando a replicação e a vida dos tickets",
+    "Reiniciar todos os DCs"
+   ],
+   "answer": 2,
+   "explanation": "Duas trocas eliminam a chave antiga.",
+   "wrong": {
+    "Trocar a senha do Administrator": "Não invalida tickets forjados com o krbtgt.",
+    "Reiniciar todos os DCs": "Não muda a chave.",
+    "Desativar o Kerberos": "Inviável e não resolve."
+   }
+  },
+  {
+   "id": "adsec-q-10",
+   "topic": "Ataques ao Kerberos",
+   "difficulty": "medio",
+   "question": "Qual sinal no log sugere Kerberoasting?",
+   "options": [
+    "Um 4720 de criação de usuário",
+    "Muitos eventos 4769 de um mesmo usuário para vários SPNs, com cifra RC4",
+    "Um 4740 de bloqueio",
+    "Um 4624 de logon normal"
+   ],
+   "answer": 1,
+   "explanation": "Volume + RC4 + muitos SPNs.",
+   "wrong": {
+    "Um 4624 de logon normal": "É logon comum.",
+    "Um 4740 de bloqueio": "Indica tentativas de senha.",
+    "Um 4720 de criação de usuário": "Criação de conta."
+   }
+  },
+  {
+   "id": "adsec-q-11",
+   "topic": "Ataques ao Kerberos",
+   "difficulty": "dificil",
+   "question": "Qual a diferença entre Golden e Silver Ticket?",
+   "options": [
+    "São iguais, mudam só de nome",
+    "Golden é para Linux e Silver para Windows",
+    "Golden forja o TGT (chave do krbtgt, acesso amplo); Silver forja o ticket de um serviço (chave da conta do serviço, acesso só a ele)",
+    "Silver precisa do hash do krbtgt"
+   ],
+   "answer": 2,
+   "explanation": "Silver nem passa pelo DC.",
+   "wrong": {
+    "Golden é para Linux e Silver para Windows": "Sem relação com SO.",
+    "Silver precisa do hash do krbtgt": "Precisa da chave da conta do serviço.",
+    "São iguais, mudam só de nome": "Diferem no escopo e na chave."
+   }
+  },
+  {
+   "id": "adsec-q-12",
+   "topic": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "difficulty": "medio",
+   "question": "O que é DCSync?",
+   "options": [
+    "Usar direitos de replicação para pedir a um DC os hashes de senha, fingindo ser um DC",
+    "Sincronizar o relógio dos DCs",
+    "Copiar GPOs entre DCs",
+    "Sincronizar o AD com o Entra ID"
+   ],
+   "answer": 0,
+   "explanation": "Alerta: 4662 com GUIDs de replicação vindo de não-DC.",
+   "wrong": {
+    "Sincronizar o relógio dos DCs": "Isso é NTP.",
+    "Copiar GPOs entre DCs": "Isso é replicação de SYSVOL.",
+    "Sincronizar o AD com o Entra ID": "Isso é o Entra Connect, embora ele use direitos parecidos."
+   }
+  },
+  {
+   "id": "adsec-q-13",
+   "topic": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "difficulty": "dificil",
+   "question": "Um usuário comum tem WriteDACL sobre o grupo Domain Admins. O que ele pode fazer?",
+   "options": [
+    "Nada, WriteDACL só permite leitura",
+    "Apagar o domínio",
+    "Só mudar a descrição do grupo",
+    "Dar a si mesmo permissão para alterar membros e entrar no grupo"
+   ],
+   "answer": 3,
+   "explanation": "Abuso de ACL é escalada silenciosa.",
+   "wrong": {
+    "Nada, WriteDACL só permite leitura": "Permite reescrever permissões.",
+    "Só mudar a descrição do grupo": "Pode muito mais.",
+    "Apagar o domínio": "Não diretamente."
+   }
+  },
+  {
+   "id": "adsec-q-14",
+   "topic": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "difficulty": "medio",
+   "question": "Por que o servidor do Entra Connect deve ser tratado como Tier 0?",
+   "options": [
+    "Porque guarda os arquivos do OneDrive",
+    "A conta dele tem direitos de replicação de hashes de senha (para o PHS)",
+    "Porque substitui o Global Catalog",
+    "Porque é um DC"
+   ],
+   "answer": 1,
+   "explanation": "Comprometer o Entra Connect ≈ DCSync.",
+   "wrong": {
+    "Porque é um DC": "Não é um DC.",
+    "Porque guarda os arquivos do OneDrive": "Não guarda.",
+    "Porque substitui o Global Catalog": "Não substitui."
+   }
+  },
+  {
+   "id": "adsec-q-15",
+   "topic": "Modelo de tiers e acesso privilegiado",
+   "difficulty": "facil",
+   "question": "No modelo de tiers, onde ficam os DCs?",
+   "options": [
+    "Fora do modelo",
+    "Tier 0",
+    "Tier 1",
+    "Tier 2"
+   ],
+   "answer": 1,
+   "explanation": "Tier 0 controla a identidade.",
+   "wrong": {
+    "Tier 1": "Tier 1 são servidores de aplicação.",
+    "Tier 2": "Tier 2 são estações.",
+    "Fora do modelo": "São o centro do modelo."
+   }
+  },
+  {
+   "id": "adsec-q-16",
+   "topic": "Modelo de tiers e acesso privilegiado",
+   "difficulty": "medio",
+   "question": "Qual regra central do tiering?",
+   "options": [
+    "Todos os admins usam a mesma conta",
+    "Tier 2 administra Tier 0",
+    "Estações podem administrar DCs",
+    "Credenciais de um tier superior nunca fazem logon em sistemas de tier inferior"
+   ],
+   "answer": 3,
+   "explanation": "Evita expor credenciais privilegiadas.",
+   "wrong": {
+    "Todos os admins usam a mesma conta": "É o oposto.",
+    "Estações podem administrar DCs": "Viola o modelo.",
+    "Tier 2 administra Tier 0": "Inverte a lógica."
+   }
+  },
+  {
+   "id": "adsec-q-17",
+   "topic": "Modelo de tiers e acesso privilegiado",
+   "difficulty": "medio",
+   "question": "O que é uma PAW?",
+   "options": [
+    "Um tipo de firewall",
+    "Estação dedicada e blindada usada só para tarefas administrativas",
+    "Um protocolo de autenticação",
+    "Uma conta de serviço"
+   ],
+   "answer": 1,
+   "explanation": "Sem e-mail, sem navegação livre.",
+   "wrong": {
+    "Um tipo de firewall": "Não.",
+    "Um protocolo de autenticação": "Não.",
+    "Uma conta de serviço": "Não."
+   }
+  },
+  {
+   "id": "adsec-q-18",
+   "topic": "Detecção: eventos e ferramentas",
+   "difficulty": "facil",
+   "question": "Qual Event ID indica que um usuário foi adicionado a um grupo global de segurança (ex.: Domain Admins)?",
+   "options": [
+    "4769",
+    "4728",
+    "4624",
+    "1102"
+   ],
+   "answer": 1,
+   "explanation": "4732 = local; 4756 = universal.",
+   "wrong": {
+    "4624": "Logon bem-sucedido.",
+    "4769": "Ticket de serviço.",
+    "1102": "Log apagado."
+   }
+  },
+  {
+   "id": "adsec-q-19",
+   "topic": "Detecção: eventos e ferramentas",
+   "difficulty": "medio",
+   "question": "O evento 1102 no DC indica:",
+   "options": [
+    "Ticket Kerberos emitido",
+    "Conta bloqueada",
+    "Que o log de segurança foi apagado",
+    "Falha de logon"
+   ],
+   "answer": 2,
+   "explanation": "Sinal forte de tentativa de esconder rastros.",
+   "wrong": {
+    "Falha de logon": "Isso é 4625.",
+    "Ticket Kerberos emitido": "4768/4769.",
+    "Conta bloqueada": "4740."
+   }
+  },
+  {
+   "id": "adsec-q-20",
+   "topic": "Detecção: eventos e ferramentas",
+   "difficulty": "medio",
+   "question": "Qual solução da Microsoft detecta Kerberoasting, DCSync e Pass-the-Ticket a partir de sensores nos DCs?",
+   "options": [
+    "Microsoft Defender for Identity",
+    "Azure Policy",
+    "Entra Password Protection",
+    "Microsoft Intune"
+   ],
+   "answer": 0,
+   "explanation": "MDI = detecção de ataques de identidade on-premises.",
+   "wrong": {
+    "Microsoft Intune": "Gerencia dispositivos.",
+    "Entra Password Protection": "Bloqueia senhas fracas.",
+    "Azure Policy": "Governa recursos do Azure."
+   }
+  },
+  {
+   "id": "adsec-q-21",
+   "topic": "Detecção: eventos e ferramentas",
+   "difficulty": "dificil",
+   "question": "Quais controles reduzem o risco de Kerberoasting?",
+   "options": [
+    "Ativar LLMNR",
+    "Desativar RC4 e exigir AES",
+    "Migrar contas de serviço para gMSA",
+    "Dar Domain Admin às contas de serviço"
+   ],
+   "answer": [
+    2,
+    1
+   ],
+   "explanation": "Senha impossível de quebrar + criptografia forte.",
+   "wrong": {
+    "Ativar LLMNR": "Aumenta outro risco e não ajuda.",
+    "Dar Domain Admin às contas de serviço": "Aumenta o impacto."
+   }
+  }
+ ]
+}

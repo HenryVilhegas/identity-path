@@ -1,0 +1,63 @@
+{
+ "level": "Módulo 10",
+ "sections": [
+  {
+   "title": "Princípios do Zero Trust",
+   "blocks": [
+    {
+     "list": [
+      "Zero Trust: <b>nunca confiar só pela localização</b> ('está na rede interna'); verificar cada acesso.",
+      "Três princípios (Microsoft): <b>verificar explicitamente</b> (identidade, dispositivo, local, risco), <b>usar o menor privilégio</b> (JIT/JEA) e <b>assumir a violação</b> (segmentar, criptografar, monitorar).",
+      "No NIST SP 800-207: o <b>PDP</b> (Policy Decision Point) decide e o <b>PEP</b> (Policy Enforcement Point) aplica. No mundo Microsoft, o Conditional Access é o motor de decisão.",
+      "A <b>identidade é o novo perímetro</b>: os dados estão em SaaS e nuvem, as pessoas trabalham de qualquer lugar.",
+      "Zero Trust não é um produto: é uma estratégia que junta identidade, dispositivo, rede, apps e dados."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dispositivos confiáveis: Intune e conformidade",
+   "blocks": [
+    {
+     "list": [
+      "O dispositivo é um sinal de confiança: gerenciado? criptografado? atualizado? com EDR? sem jailbreak?",
+      "<b>Intune</b> (MDM/MAM da Microsoft): gerencia configurações e aplica <b>políticas de conformidade</b>. O resultado (compliant ou não) vai para o Entra ID.",
+      "<b>MDM</b>: gerencia o dispositivo inteiro (corporativo). <b>MAM</b>: protege só os apps corporativos e os dados neles (ótimo para BYOD).",
+      "No Conditional Access: 'exigir dispositivo compliant' ou 'exigir app protegido' (MAM).",
+      "Integração com EDR (Defender for Endpoint): risco da máquina alto → não compliant → acesso bloqueado.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Intune. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ZTNA e o fim da VPN tradicional",
+   "blocks": [
+    {
+     "list": [
+      "VPN tradicional coloca o usuário <b>dentro da rede</b>: ele alcança tudo que a rede permite.",
+      "<b>ZTNA</b> (Zero Trust Network Access): o usuário acessa <b>aplicações específicas</b>, depois de verificar identidade, dispositivo e contexto a cada sessão.",
+      "Exemplos: <b>Microsoft Entra Private Access</b> (parte do Global Secure Access), <b>Entra application proxy</b> (apps web internos), <b>AWS Verified Access</b>, Zscaler Private Access, Cloudflare Access, Google BeyondCorp.",
+      "Benefícios: menos superfície (nada de porta de VPN exposta), menos movimento lateral, políticas por app com CA.",
+      "Complementos: <b>microssegmentação</b> da rede interna e <b>SSE</b> (Secure Service Edge: ZTNA + proxy web seguro + CASB).",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Entra Private Access. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zero Trust na prática: plano de adoção",
+   "blocks": [
+    {
+     "list": [
+      "Pilares (modelo de maturidade da CISA): <b>identidade</b>, <b>dispositivos</b>, <b>redes</b>, <b>aplicações/workloads</b> e <b>dados</b>, com visibilidade, automação e governança transversais.",
+      "Comece pela identidade (é onde está o maior retorno): MFA resistente a phishing, bloquear legada, CA, PIM, admins cloud-only.",
+      "Depois: dispositivos gerenciados e compliant como requisito; ZTNA para apps internos; segmentação; classificação de dados (ex.: Purview).",
+      "Meça: % de usuários com MFA forte, % de logins de dispositivos compliant, nº de admins permanentes, % de apps no SSO.",
+      "Adoção incremental: não precisa (nem dá) fazer tudo de uma vez."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+[
+ {
+  "id": "pam-p-1",
+  "type": "match",
+  "title": "Necessidade → ferramenta",
+  "intro": "Ligue a necessidade ao recurso.",
+  "pairs": [
+   [
+    "Global Admin só quando precisar",
+    "Entra PIM (elegível)"
+   ],
+   [
+    "Pacote de acessos com expiração",
+    "Access package"
+   ],
+   [
+    "Confirmar trimestralmente quem precisa",
+    "Access reviews"
+   ],
+   [
+    "Gravar sessão RDP no servidor do banco",
+    "PAM corporativo (CyberArk, BeyondTrust, Delinea)"
+   ],
+   [
+    "Senha do banco fora do código",
+    "Cofre de segredos (Key Vault, Secrets Manager, Vault)"
+   ]
+  ],
+  "why": "Cada peça resolve uma parte da governança."
+ },
+ {
+  "id": "pam-p-2",
+  "type": "order",
+  "title": "Ativação no PIM",
+  "intro": "Ordene a ativação de um papel elegível.",
+  "items": [
+   "Admin abre My roles e escolhe o papel elegível",
+   "Informa justificativa e chamado",
+   "Faz MFA (authentication context)",
+   "Aprovador aprova",
+   "Papel fica ativo pela duração definida e expira sozinho"
+  ],
+  "why": "JIT com controles e prazo."
+ }
+]

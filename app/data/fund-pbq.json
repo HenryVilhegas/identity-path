@@ -1,0 +1,45 @@
+[
+ {
+  "id": "fund-p-1",
+  "type": "match",
+  "title": "Modelo → exemplo",
+  "intro": "Ligue o modelo de controle ao exemplo.",
+  "pairs": [
+   [
+    "DAC",
+    "Dono da pasta compartilha com um colega"
+   ],
+   [
+    "MAC",
+    "Documento 'Secreto' só para quem tem habilitação 'Secreto'"
+   ],
+   [
+    "RBAC",
+    "Grupo 'Vendas' acessa o CRM"
+   ],
+   [
+    "ABAC",
+    "Acesso se departamento do usuário = departamento do recurso"
+   ],
+   [
+    "ReBAC",
+    "Quem é dono do documento pode editar"
+   ]
+  ],
+  "why": "Quem decide: dono, rótulo central, papel, atributos ou relação."
+ },
+ {
+  "id": "fund-p-2",
+  "type": "order",
+  "title": "Desligamento seguro",
+  "intro": "Ordene as ações do desligamento de alguém de alto risco.",
+  "items": [
+   "RH registra o desligamento (gatilho)",
+   "Desativar a conta no diretório",
+   "Revogar sessões e refresh tokens",
+   "Desativar chaves/tokens pessoais e trocar segredos compartilhados",
+   "Revisar e transferir dados e acessos"
+  ],
+  "why": "Gatilho → bloquear → derrubar sessões → limpar segredos → organizar."
+ }
+]

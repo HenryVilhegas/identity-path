@@ -1,0 +1,468 @@
+{
+ "level": "Módulo 1",
+ "name": "1 · Fundamentos",
+ "description": "Identidade, AAA, princípios, modelos de acesso, ciclo de vida e diretórios.",
+ "flashcards": [
+  {
+   "id": "fund-fc-1",
+   "topic": "Identidade, autenticação e autorização",
+   "front": "Provedor de identidade (IdP)",
+   "back": "O sistema central que autentica as pessoas e entrega a 'prova' para as aplicações."
+  },
+  {
+   "id": "fund-fc-2",
+   "topic": "Identidade, autenticação e autorização",
+   "front": "Log de auditoria",
+   "back": "O registro de quem fez o quê, quando e de onde."
+  },
+  {
+   "id": "fund-fc-3",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "front": "SCIM (provisionamento)",
+   "back": "Padrão aberto que cria, atualiza e desativa contas nos aplicativos automaticamente a partir do IdP."
+  },
+  {
+   "id": "fund-fc-4",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "front": "Sistema de RH como fonte autoritativa",
+   "back": "O sistema de RH (Workday, SuccessFactors, SAP) é quem dispara criação, mudança e desligamento das contas."
+  },
+  {
+   "id": "fund-fc-5",
+   "topic": "Diretórios e provedores de identidade",
+   "front": "LDAP (protocolo de diretório)",
+   "back": "Protocolo padrão para buscar e alterar informações num diretório: usuários, grupos e atributos."
+  },
+  {
+   "id": "fund-fc-6",
+   "topic": "Diretórios e provedores de identidade",
+   "front": "Microsoft Entra ID",
+   "back": "O provedor de identidade em nuvem da Microsoft (antigo Azure AD)."
+  },
+  {
+   "id": "fund-fc-7",
+   "topic": "Diretórios e provedores de identidade",
+   "front": "Okta / Ping / Keycloak",
+   "back": "Outros provedores de identidade muito usados no mercado."
+  },
+  {
+   "id": "fund-fc-8",
+   "topic": "Identidade, autenticação e autorização",
+   "front": "AAA",
+   "back": "Authentication (quem é), Authorization (o que pode), Accounting/Auditing (o que fez)."
+  },
+  {
+   "id": "fund-fc-9",
+   "topic": "Identidade, autenticação e autorização",
+   "front": "3 fatores",
+   "back": "Algo que você sabe, algo que você tem, algo que você é."
+  },
+  {
+   "id": "fund-fc-10",
+   "topic": "Princípios: menor privilégio, need-to-know e SoD",
+   "front": "Privilege creep",
+   "back": "Acúmulo de acessos antigos quando a pessoa muda de função."
+  },
+  {
+   "id": "fund-fc-11",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "front": "Conta órfã",
+   "back": "Conta ativa de alguém que já saiu ou de um sistema desativado."
+  },
+  {
+   "id": "fund-fc-12",
+   "topic": "Princípios: menor privilégio, need-to-know e SoD",
+   "front": "SoD",
+   "back": "Segregação de funções: tarefas críticas divididas entre pessoas."
+  },
+  {
+   "id": "fund-fc-13",
+   "topic": "Modelos de controle de acesso",
+   "front": "DAC × MAC × RBAC × ABAC",
+   "back": "Dono decide × rótulos centrais × papel/cargo × atributos e contexto."
+  },
+  {
+   "id": "fund-fc-14",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "front": "JML",
+   "back": "Joiner, Mover, Leaver: entrada, mudança e saída."
+  },
+  {
+   "id": "fund-fc-15",
+   "topic": "Diretórios e provedores de identidade",
+   "front": "AD DS × Entra ID",
+   "back": "Local (Kerberos/LDAP/GPO) × nuvem (SAML/OIDC/Conditional Access)."
+  },
+  {
+   "id": "fund-fc-16",
+   "topic": "Diretórios e provedores de identidade",
+   "front": "Entra Domain Services",
+   "back": "Domínio gerenciado na nuvem com LDAP/Kerberos/NTLM, para apps legados."
+  }
+ ],
+ "questions": [
+  {
+   "id": "fund-q-1",
+   "topic": "Identidade, autenticação e autorização",
+   "difficulty": "facil",
+   "question": "Um usuário digita a senha e confirma um login no app autenticador. Esse processo é:",
+   "options": [
+    "Autorização",
+    "Autenticação",
+    "Auditoria",
+    "Provisionamento"
+   ],
+   "answer": 1,
+   "explanation": "Provar quem é = autenticação.",
+   "wrong": {
+    "Autorização": "Autorização vem depois: decide o que ele pode fazer.",
+    "Auditoria": "Auditoria registra o que foi feito.",
+    "Provisionamento": "Provisionamento cria a conta; não é o login."
+   }
+  },
+  {
+   "id": "fund-q-2",
+   "topic": "Identidade, autenticação e autorização",
+   "difficulty": "facil",
+   "question": "Qual combinação é MFA de verdade?",
+   "options": [
+    "Duas senhas diferentes",
+    "Senha + pergunta secreta",
+    "Senha + PIN",
+    "Senha + código do app autenticador no celular"
+   ],
+   "answer": 3,
+   "explanation": "MFA exige fatores de tipos diferentes: sabe + tem, por exemplo.",
+   "wrong": {
+    "Senha + PIN": "Os dois são 'algo que você sabe'.",
+    "Senha + pergunta secreta": "Mesma categoria (sabe).",
+    "Duas senhas diferentes": "Continua sendo um tipo de fator só."
+   }
+  },
+  {
+   "id": "fund-q-3",
+   "topic": "Identidade, autenticação e autorização",
+   "difficulty": "medio",
+   "question": "Uma regra 'o grupo Financeiro pode ler a pasta Orçamento, mas não apagar' é um exemplo de:",
+   "options": [
+    "Autenticação",
+    "Federação",
+    "Autorização",
+    "Identificação"
+   ],
+   "answer": 2,
+   "explanation": "Definir o que a identidade pode fazer = autorização.",
+   "wrong": {
+    "Autenticação": "Autenticação só confirma a identidade.",
+    "Identificação": "Identificação é dizer quem é, sem provar.",
+    "Federação": "Federação é confiança entre sistemas de identidade."
+   }
+  },
+  {
+   "id": "fund-q-4",
+   "topic": "Identidade, autenticação e autorização",
+   "difficulty": "medio",
+   "question": "Por que identidades não humanas (contas de serviço, apps, chaves de API) são um alvo frequente?",
+   "options": [
+    "Sempre usam MFA",
+    "Costumam ter permissão alta, segredo fixo e pouca vigilância",
+    "Não podem ter senha",
+    "Não aparecem em logs"
+   ],
+   "answer": 1,
+   "explanation": "Muitas vezes são esquecidas, com segredo que nunca troca e permissão exagerada.",
+   "wrong": {
+    "Não podem ter senha": "Podem ter senha, chave ou certificado.",
+    "Sempre usam MFA": "Normalmente não conseguem usar MFA interativo, por isso precisam de outros controles.",
+    "Não aparecem em logs": "Aparecem; o problema é que ninguém olha."
+   }
+  },
+  {
+   "id": "fund-q-5",
+   "topic": "Princípios: menor privilégio, need-to-know e SoD",
+   "difficulty": "facil",
+   "question": "Um analista mudou do suporte para o financeiro e continua com os acessos de administrador do helpdesk. Isso é:",
+   "options": [
+    "Need-to-know",
+    "Segregação de funções",
+    "Privilege creep (acúmulo de privilégios)",
+    "Conta órfã"
+   ],
+   "answer": 2,
+   "explanation": "Acumular acessos antigos ao mudar de função = privilege creep.",
+   "wrong": {
+    "Segregação de funções": "SoD é dividir tarefas; aqui é acúmulo.",
+    "Conta órfã": "Conta órfã é de quem saiu da empresa.",
+    "Need-to-know": "Need-to-know é um princípio, e foi violado, não é o nome do problema."
+   }
+  },
+  {
+   "id": "fund-q-6",
+   "topic": "Princípios: menor privilégio, need-to-know e SoD",
+   "difficulty": "medio",
+   "question": "Quem cadastra um fornecedor no sistema não pode aprovar pagamentos para ele. Qual princípio?",
+   "options": [
+    "Segregação de funções (SoD)",
+    "Menor privilégio",
+    "Defesa em profundidade",
+    "Need-to-know"
+   ],
+   "answer": 0,
+   "explanation": "Dividir etapas críticas entre pessoas diferentes evita fraude = SoD.",
+   "wrong": {
+    "Menor privilégio": "Relacionado, mas o foco aqui é dividir funções conflitantes.",
+    "Defesa em profundidade": "Fala de camadas de proteção.",
+    "Need-to-know": "Fala de acesso à informação, não de dividir tarefas."
+   }
+  },
+  {
+   "id": "fund-q-7",
+   "topic": "Princípios: menor privilégio, need-to-know e SoD",
+   "difficulty": "medio",
+   "question": "Qual prática aplica menor privilégio para administradores?",
+   "options": [
+    "Usar a conta admin para ler e-mail",
+    "Contas admin separadas, com o papel ativado só quando necessário (JIT)",
+    "Compartilhar uma conta admin entre o time",
+    "Todos os admins como Global Administrator permanentemente"
+   ],
+   "answer": 1,
+   "explanation": "Conta separada + privilégio sob demanda e com prazo.",
+   "wrong": {
+    "Todos os admins como Global Administrator permanentemente": "É o oposto de menor privilégio.",
+    "Usar a conta admin para ler e-mail": "Expõe o privilégio a phishing.",
+    "Compartilhar uma conta admin entre o time": "Perde rastreabilidade e controle."
+   }
+  },
+  {
+   "id": "fund-q-8",
+   "topic": "Modelos de controle de acesso",
+   "difficulty": "facil",
+   "question": "O acesso é dado de acordo com o cargo da pessoa (ex.: grupo 'Vendas'). Esse modelo é:",
+   "options": [
+    "ABAC",
+    "DAC",
+    "MAC",
+    "RBAC"
+   ],
+   "answer": 3,
+   "explanation": "Role-Based Access Control: permissões por papel.",
+   "wrong": {
+    "MAC": "MAC usa rótulos de classificação definidos centralmente.",
+    "DAC": "No DAC, o dono do recurso decide.",
+    "ABAC": "ABAC usa vários atributos, não só o papel."
+   }
+  },
+  {
+   "id": "fund-q-9",
+   "topic": "Modelos de controle de acesso",
+   "difficulty": "medio",
+   "question": "Uma política permite acessar um recurso só se a tag 'Projeto' do recurso for igual à tag 'Projeto' do usuário. Qual modelo?",
+   "options": [
+    "ABAC",
+    "RBAC",
+    "DAC",
+    "MAC"
+   ],
+   "answer": 0,
+   "explanation": "Decisão por atributos (tags) = ABAC.",
+   "wrong": {
+    "RBAC": "RBAC usaria um papel/grupo por projeto.",
+    "DAC": "O dono não está decidindo caso a caso.",
+    "MAC": "Não são níveis de classificação."
+   }
+  },
+  {
+   "id": "fund-q-10",
+   "topic": "Modelos de controle de acesso",
+   "difficulty": "medio",
+   "question": "Em qual modelo o próprio dono do arquivo decide com quem compartilhar?",
+   "options": [
+    "ABAC",
+    "DAC",
+    "RBAC",
+    "MAC"
+   ],
+   "answer": 1,
+   "explanation": "Discretionary Access Control: a critério do dono.",
+   "wrong": {
+    "MAC": "No MAC o usuário não pode alterar os rótulos.",
+    "RBAC": "No RBAC o admin define por papel.",
+    "ABAC": "No ABAC regras centrais com atributos decidem."
+   }
+  },
+  {
+   "id": "fund-q-11",
+   "topic": "Modelos de controle de acesso",
+   "difficulty": "dificil",
+   "question": "Uma empresa com centenas de grupos quase idênticos sofre de 'explosão de papéis'. Qual mudança mais ajuda?",
+   "options": [
+    "Migrar para DAC",
+    "Criar ainda mais grupos específicos",
+    "Usar atributos (ABAC) para regras genéricas, reduzindo grupos",
+    "Dar permissão de admin a todos"
+   ],
+   "answer": 2,
+   "explanation": "Regras por atributo substituem combinações de grupos.",
+   "wrong": {
+    "Criar ainda mais grupos específicos": "Agrava o problema.",
+    "Dar permissão de admin a todos": "Viola o menor privilégio.",
+    "Migrar para DAC": "DAC descentraliza e piora a governança."
+   }
+  },
+  {
+   "id": "fund-q-12",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "difficulty": "facil",
+   "question": "Um funcionário foi desligado e a conta dele continuou ativa por 3 meses. Qual etapa falhou?",
+   "options": [
+    "Mover",
+    "Leaver (saída)",
+    "Joiner",
+    "Autenticação"
+   ],
+   "answer": 1,
+   "explanation": "Desligamento deve desativar a conta imediatamente.",
+   "wrong": {
+    "Joiner": "Joiner é a entrada.",
+    "Mover": "Mover é a mudança de cargo.",
+    "Autenticação": "O problema é de processo, não do login."
+   }
+  },
+  {
+   "id": "fund-q-13",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "difficulty": "medio",
+   "question": "Qual deveria ser a fonte autoritativa para criar e desativar contas de funcionários?",
+   "options": [
+    "A planilha da TI",
+    "O gestor por e-mail",
+    "O próprio funcionário",
+    "O sistema de RH"
+   ],
+   "answer": 3,
+   "explanation": "Quem contrata e demite é o RH; ele deve disparar o ciclo de vida.",
+   "wrong": {
+    "O gestor por e-mail": "Manual e sujeito a esquecimento.",
+    "A planilha da TI": "Desatualizada e sem gatilho automático.",
+    "O próprio funcionário": "Não pode controlar o próprio acesso."
+   }
+  },
+  {
+   "id": "fund-q-14",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "difficulty": "medio",
+   "question": "Qual padrão aberto automatiza criar e desativar contas em aplicações SaaS a partir do IdP?",
+   "options": [
+    "LDAP",
+    "Kerberos",
+    "SCIM",
+    "SAML"
+   ],
+   "answer": 2,
+   "explanation": "System for Cross-domain Identity Management.",
+   "wrong": {
+    "SAML": "SAML faz login (SSO), não provisionamento completo.",
+    "LDAP": "LDAP consulta diretórios, não provisiona SaaS.",
+    "Kerberos": "Kerberos autentica no domínio."
+   }
+  },
+  {
+   "id": "fund-q-15",
+   "topic": "Ciclo de vida da identidade (JML)",
+   "difficulty": "dificil",
+   "question": "Um admin desativou a conta de um funcionário demitido, mas ele continuou lendo e-mails por cerca de uma hora. O que faltou?",
+   "options": [
+    "Revogar as sessões e refresh tokens ativos",
+    "Trocar a licença",
+    "Apagar o grupo do departamento",
+    "Mudar o nome de usuário"
+   ],
+   "answer": 0,
+   "explanation": "Tokens já emitidos continuam válidos até expirar ou serem revogados.",
+   "wrong": {
+    "Trocar a licença": "Licença não encerra sessões.",
+    "Apagar o grupo do departamento": "Não encerra os tokens já emitidos.",
+    "Mudar o nome de usuário": "Não invalida tokens."
+   }
+  },
+  {
+   "id": "fund-q-16",
+   "topic": "Diretórios e provedores de identidade",
+   "difficulty": "facil",
+   "question": "Qual protocolo é usado para consultar um diretório como o Active Directory?",
+   "options": [
+    "LDAP",
+    "RDP",
+    "SMTP",
+    "SCIM"
+   ],
+   "answer": 0,
+   "explanation": "Lightweight Directory Access Protocol.",
+   "wrong": {
+    "SMTP": "SMTP é e-mail.",
+    "SCIM": "SCIM provisiona contas em apps, não é a consulta clássica ao AD.",
+    "RDP": "RDP é área de trabalho remota."
+   }
+  },
+  {
+   "id": "fund-q-17",
+   "topic": "Diretórios e provedores de identidade",
+   "difficulty": "medio",
+   "question": "Qual afirmação sobre o Microsoft Entra ID é correta?",
+   "options": [
+    "É um IdP em nuvem que usa SAML, OAuth e OIDC e não tem OUs nem GPOs como o AD",
+    "Só funciona com AD local sincronizado",
+    "Usa LDAP como protocolo principal",
+    "É o AD DS hospedado na nuvem, com GPO e Kerberos"
+   ],
+   "answer": 0,
+   "explanation": "Entra ID é IdP moderno, não um controlador de domínio.",
+   "wrong": {
+    "É o AD DS hospedado na nuvem, com GPO e Kerberos": "Isso seria o Entra Domain Services, não o Entra ID.",
+    "Só funciona com AD local sincronizado": "Pode ser usado só na nuvem.",
+    "Usa LDAP como protocolo principal": "O principal é HTTP (Graph, SAML, OIDC)."
+   }
+  },
+  {
+   "id": "fund-q-18",
+   "topic": "Diretórios e provedores de identidade",
+   "difficulty": "medio",
+   "question": "Uma aplicação consulta o AD pela porta 389 sem TLS. Qual é o risco principal?",
+   "options": [
+    "Credenciais e dados trafegarem sem criptografia (bind simples em texto claro)",
+    "Nenhum, a porta 389 é cifrada",
+    "Bloqueio de contas",
+    "Lentidão"
+   ],
+   "answer": 0,
+   "explanation": "Use LDAPS (636) ou StartTLS e exija assinatura LDAP.",
+   "wrong": {
+    "Nenhum, a porta 389 é cifrada": "A 389 não é cifrada por padrão; LDAPS usa 636.",
+    "Bloqueio de contas": "Não é o risco principal.",
+    "Lentidão": "Não é um risco de segurança."
+   }
+  },
+  {
+   "id": "fund-q-19",
+   "topic": "Diretórios e provedores de identidade",
+   "difficulty": "dificil",
+   "question": "Quais são características do AD DS que o Entra ID NÃO oferece da mesma forma? (Escolha 2)",
+   "options": [
+    "MFA e Conditional Access",
+    "SSO com SaaS via SAML",
+    "Autenticação Kerberos para servidores Windows locais",
+    "GPO para configurar computadores do domínio"
+   ],
+   "answer": [
+    3,
+    2
+   ],
+   "explanation": "GPO e Kerberos clássico são do AD DS.",
+   "wrong": {
+    "SSO com SaaS via SAML": "O Entra ID faz isso nativamente.",
+    "MFA e Conditional Access": "São recursos do Entra ID."
+   }
+  }
+ ]
+}

@@ -1,0 +1,260 @@
+{
+ "level": "Labs",
+ "sections": [
+  {
+   "title": "Lab 0 · Montando o laboratório",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Hypervisor: Hyper-V (Windows Pro), VirtualBox ou VMware Workstation. Reserve 16 GB de RAM se possível.",
+      "Baixe o <b>Windows Server 2025 Evaluation</b> (180 dias) e o <b>Windows 11 Enterprise Evaluation</b> no Microsoft Evaluation Center.",
+      "Crie uma rede virtual interna (sem acesso direto da internet às VMs) com NAT para atualizações.",
+      "VM DC01: 2 vCPU, 4 GB, IP fixo 10.10.0.10. VM CLI01: 2 vCPU, 4 GB, DNS apontando para 10.10.0.10.",
+      "Tenant Entra: crie uma conta gratuita do Azure (gera um tenant com Entra ID Free) e ative o <b>trial do Entra ID P2</b> para usar CA, Identity Protection e PIM. O programa de desenvolvedor do Microsoft 365 hoje é restrito a quem tem assinaturas qualificadas.",
+      "AWS: use a conta do seu estudo de AWS (para o Lab 9)."
+     ]
+    },
+    {
+     "warn": "Faça tudo num laboratório isolado (máquinas virtuais suas). Ferramentas de avaliação e de ataque só podem ser usadas em ambientes seus ou com autorização por escrito."
+    },
+    {
+     "tip": "Tire snapshots das VMs depois de cada lab: se algo quebrar, você volta em segundos."
+    }
+   ]
+  },
+  {
+   "title": "Lab 1 · Criando o domínio",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "No DC01, renomeie para DC01 e defina IP fixo.",
+      "Instale a função AD DS.",
+      "Promova a novo domínio/floresta lab.local (defina a senha do DSRM e guarde).",
+      "Reinicie e confira com Get-ADDomain.",
+      "No CLI01, aponte o DNS para o DC e ingresse no domínio."
+     ]
+    },
+    {
+     "code": "# No DC01 (PowerShell como admin)\nRename-Computer DC01 -Restart\nInstall-WindowsFeature AD-Domain-Services -IncludeManagementTools\nInstall-ADDSForest -DomainName lab.local -DomainNetbiosName LAB -InstallDns\n\n# Depois do reboot\nGet-ADDomain | Select-Object DNSRoot, PDCEmulator\n\n# No CLI01\nAdd-Computer -DomainName lab.local -Restart"
+    }
+   ]
+  },
+  {
+   "title": "Lab 2 · OUs, usuários e AGDLP",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Crie as OUs Usuarios, Computadores, Grupos, Admin.",
+      "Crie 5 usuários de teste (ana, bruno, carla, diego, eva) na OU Usuarios.",
+      "Crie G-Financeiro (Global) e DL-Orcamento-RW (Domain Local); coloque G-Financeiro dentro do DL.",
+      "Crie a pasta C:\\Orcamento compartilhada e dê RW ao DL-Orcamento-RW.",
+      "Coloque ana no G-Financeiro, faça login no CLI01 e teste o acesso; teste com bruno (deve negar)."
+     ]
+    },
+    {
+     "code": "'Usuarios','Computadores','Grupos','Admin' | ForEach-Object { New-ADOrganizationalUnit -Name $_ -Path 'DC=lab,DC=local' }\n$pwd = Read-Host -AsSecureString 'Senha inicial'\n'ana','bruno','carla','diego','eva' | ForEach-Object {\n  New-ADUser -Name $_ -SamAccountName $_ -Path 'OU=Usuarios,DC=lab,DC=local' -AccountPassword $pwd -Enabled $true }\nNew-ADGroup G-Financeiro -GroupScope Global -Path 'OU=Grupos,DC=lab,DC=local'\nNew-ADGroup DL-Orcamento-RW -GroupScope DomainLocal -Path 'OU=Grupos,DC=lab,DC=local'\nAdd-ADGroupMember DL-Orcamento-RW -Members G-Financeiro\nAdd-ADGroupMember G-Financeiro -Members ana"
+    },
+    {
+     "tip": "Depois de colocar alguém num grupo, faça logoff/logon (ou klist purge) para o novo grupo entrar no ticket."
+    }
+   ]
+  },
+  {
+   "title": "Lab 3 · GPOs de segurança",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "No GPMC, crie a GPO 'SEG - Desativar LLMNR' e vincule ao domínio: Computer Configuration → Administrative Templates → Network → DNS Client → Turn off multicast name resolution = Enabled.",
+      "Crie 'SEG - SMB Signing': Security Options → Microsoft network client/server: Digitally sign communications (always) = Enabled.",
+      "No CLI01: gpupdate /force e gpresult /h C:\\temp\\gp.html; confira as GPOs aplicadas."
+     ]
+    },
+    {
+     "code": "gpupdate /force\ngpresult /h C:\\temp\\gp.html\nstart C:\\temp\\gp.html"
+    }
+   ]
+  },
+  {
+   "title": "Lab 4 · Windows LAPS",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "No DC: atualize o esquema e dê permissão às máquinas de gravarem a própria senha.",
+      "Crie uma GPO: Computer Configuration → Administrative Templates → System → LAPS → Configure password backup directory = Active Directory; Password Settings conforme desejado.",
+      "No CLI01: gpupdate /force e Invoke-LapsPolicyProcessing.",
+      "No DC: leia a senha e confira a expiração."
+     ]
+    },
+    {
+     "code": "Update-LapsADSchema\nSet-LapsADComputerSelfPermission -Identity 'OU=Computadores,DC=lab,DC=local'\n# (mova o CLI01 para a OU Computadores antes)\nGet-LapsADPassword -Identity CLI01 -AsPlainText"
+    }
+   ]
+  },
+  {
+   "title": "Lab 5 · Auditoria, eventos e avaliação",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Ative a auditoria avançada (logon, Kerberos, gerenciamento de contas) numa GPO para os DCs.",
+      "No CLI01, erre a senha do bruno 3 vezes; no DC, procure 4625/4771.",
+      "Adicione diego ao grupo Domain Admins e procure o 4728; depois remova.",
+      "Crie uma conta de serviço svc-teste com SPN e veja os 4769 ao acessar.",
+      "Rode o PingCastle (ou Purple Knight) no seu lab e leia o relatório."
+     ]
+    },
+    {
+     "code": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625,4771} -MaxEvents 20\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4728} -MaxEvents 5\nsetspn -S HTTP/app.lab.local LAB\\svc-teste"
+    },
+    {
+     "warn": "Faça tudo num laboratório isolado (máquinas virtuais suas). Ferramentas de avaliação e de ataque só podem ser usadas em ambientes seus ou com autorização por escrito."
+    }
+   ]
+  },
+  {
+   "title": "Lab 6 · Primeiros passos no Entra ID",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "No Entra admin center, crie 2 usuários de teste e um grupo de segurança.",
+      "Crie um grupo dinâmico: (user.department -eq \"Financeiro\") e coloque department = Financeiro num usuário.",
+      "Crie 2 contas break-glass (cloud-only) e guarde as credenciais com segurança.",
+      "Em Authentication methods, habilite Microsoft Authenticator e Passkeys (FIDO2) e registre no seu usuário em aka.ms/mysecurityinfo."
+     ]
+    },
+    {
+     "code": "Connect-MgGraph -Scopes \"User.ReadWrite.All\",\"Group.ReadWrite.All\"\nGet-MgUser -All | Select-Object DisplayName, UserPrincipalName"
+    }
+   ]
+  },
+  {
+   "title": "Lab 7 · Conditional Access sem se trancar",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Desative os security defaults (o CA substitui).",
+      "Crie 'CA01 - Bloquear autenticação legada' (report-only), excluindo as break-glass.",
+      "Crie 'CA02 - MFA para todos' (report-only).",
+      "Crie 'CA03 - MFA resistente a phishing para admins' com authentication strength.",
+      "Use o What If com vários cenários; veja os sign-in logs (aba Report-only).",
+      "Ative uma de cada vez e confira se ainda consegue entrar com um admin e com a break-glass."
+     ]
+    },
+    {
+     "warn": "Sempre exclua as contas break-glass e teste em report-only antes de ativar."
+    },
+    {
+     "tip": "Treine antes no 🕹️ Simulador de Conditional Access deste app."
+    }
+   ]
+  },
+  {
+   "title": "Lab 8 · Sincronizando o AD do lab com o Entra (Cloud Sync)",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Adicione um sufixo UPN roteável ao AD (o domínio verificado do tenant, ou use o onmicrosoft.com no lab) e ajuste o UPN dos usuários de teste.",
+      "No Entra: Hybrid management → Cloud Sync → baixe o agente de provisionamento e instale num servidor do domínio (pode ser o DC01 no lab).",
+      "Crie a configuração para lab.local, escopo na OU Usuarios, com password hash sync.",
+      "Aguarde e confira os usuários no Entra (onPremisesSyncEnabled = true).",
+      "Altere o cargo de um usuário no AD e veja a mudança chegar."
+     ]
+    },
+    {
+     "code": "Get-ADUser ana -Properties UserPrincipalName\nSet-ADUser ana -UserPrincipalName ana@<seu-tenant>.onmicrosoft.com\n# Depois, no Graph:\nGet-MgUser -Filter \"onPremisesSyncEnabled eq true\" -ConsistencyLevel eventual -CountVariable c -All"
+    }
+   ]
+  },
+  {
+   "title": "Lab 9 · SSO do Entra ID com a AWS (Identity Center + SCIM)",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Na AWS (conta de gerenciamento/Organization): habilite o IAM Identity Center.",
+      "Identity source → External identity provider; baixe o metadado SAML da AWS.",
+      "No Entra: Enterprise applications → New → 'AWS IAM Identity Center'; configure SAML com o metadado da AWS; baixe o Federation Metadata XML e envie à AWS.",
+      "Na AWS: habilite Automatic provisioning; copie a URL SCIM e o token.",
+      "No Entra: Provisioning → Automatic → cole URL e token → teste → escolha o grupo AWS-Admins → Start.",
+      "Na AWS: crie o permission set ReadOnlyAccess e atribua o grupo a uma conta.",
+      "Entre pelo portal de acesso da AWS com o usuário do Entra."
+     ]
+    },
+    {
+     "code": "aws configure sso\naws sso login --profile lab\naws sts get-caller-identity --profile lab"
+    },
+    {
+     "clean": "Na AWS, remova atribuições e desative o Identity Center se não for usar; no Entra, remova o app de teste."
+    }
+   ]
+  },
+  {
+   "title": "Lab 10 · Kerberos e NTLM ao vivo",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "No CLI01 logado como ana: klist (veja o TGT).",
+      "Acesse \\\\DC01\\SYSVOL e rode klist de novo: apareceu o ticket cifs/DC01.",
+      "klist purge, depois acesse \\\\10.10.0.10\\SYSVOL e rode klist: não aparece ticket (foi NTLM).",
+      "No DC, compare os eventos 4769 (Kerberos) e 4776 (NTLM).",
+      "Opcional: Wireshark no CLI01 filtrando kerberos || ntlmssp."
+     ]
+    },
+    {
+     "code": "klist\nklist purge\nGet-WinEvent -FilterHashtable @{LogName='Security'; Id=4776} -MaxEvents 5"
+    }
+   ]
+  },
+  {
+   "title": "Lab 11 · Limpeza e boas práticas",
+   "blocks": [
+    {
+     "h": "Passo a passo"
+    },
+    {
+     "list": [
+      "Exporte suas anotações e prints.",
+      "Desligue as VMs (ou tire snapshot final).",
+      "No Entra: remova apps de teste e, se não for continuar, cancele trials que gerem cobrança.",
+      "Na AWS: remova o que criou para o lab.",
+      "Nunca reutilize senhas do lab em contas reais."
+     ]
+    },
+    {
+     "clean": "Confira na fatura da Azure e da AWS no mês seguinte se nada ficou ligado."
+    }
+   ]
+  }
+ ]
+}

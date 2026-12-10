@@ -1,0 +1,103 @@
+{
+ "level": "Plano",
+ "sections": [
+  {
+   "title": "Como este app funciona",
+   "blocks": [
+    {
+     "analogy": "Pense no app como uma academia: o resumo é o aquecimento, o 'a fundo' é o treino, a caixa de ferramentas são os aparelhos explicados, os simuladores são o treino funcional e o simulado é a competição."
+    },
+    {
+     "list": [
+      "Ordem sugerida em cada módulo: Resumo → A fundo → Caixa de ferramentas → Flashcards → Quiz → Terminal/Cenários → Simulado do módulo.",
+      "Antes de estudar algo novo, faça a revisão do caderno de erros do dia."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ordem de estudo",
+   "blocks": [
+    {
+     "table": [
+      [
+       "Semana",
+       "Foco",
+       "Prática"
+      ],
+      [
+       "1",
+       "Fundamentos + Autenticação",
+       "Simulador de JWT, quiz"
+      ],
+      [
+       "2",
+       "Protocolos",
+       "Fluxos animados, terminal"
+      ],
+      [
+       "3–4",
+       "AD + Ataque e defesa",
+       "Labs 0–5, caça nos logs"
+      ],
+      [
+       "5–6",
+       "Entra ID + Híbrido",
+       "Labs 6–9, simulador de CA"
+      ],
+      [
+       "7",
+       "AWS/multicloud + PAM + Zero Trust",
+       "Lab 9 (AWS + Entra), calculadora de permissões"
+      ],
+      [
+       "8",
+       "Revisão",
+       "Simulados gerais + caderno de erros"
+      ]
+     ]
+    },
+    {
+     "tip": "Estude com o laboratório aberto: cada conceito fica 3x mais fácil quando você vê o comando funcionando."
+    }
+   ]
+  },
+  {
+   "title": "Certificações e carreira",
+   "blocks": [
+    {
+     "table": [
+      [
+       "Certificação",
+       "Nível",
+       "Módulos do app"
+      ],
+      [
+       "SC-900",
+       "Fundamentos",
+       "1, 2, 6, 10"
+      ],
+      [
+       "SC-300",
+       "Associate (identidade Microsoft)",
+       "2, 3, 6, 7, 9, 10"
+      ],
+      [
+       "AZ-802",
+       "Associate (Windows Server/AD)",
+       "4, 5, 7"
+      ],
+      [
+       "AWS Security – Specialty",
+       "Specialty",
+       "8 + app AWS"
+      ]
+     ]
+    },
+    {
+     "warn": "Datas e conteúdos de prova mudam. Confira sempre a página oficial (Microsoft Learn, AWS Training) antes de agendar."
+    }
+   ]
+  }
+ ]
+}

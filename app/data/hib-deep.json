@@ -1,0 +1,529 @@
+{
+ "level": "Módulo 7",
+ "sections": [
+  {
+   "title": "Identidade híbrida: por que e quais peças",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O RH alterou o cargo de 50 pessoas direto no portal do Entra ID. No dia seguinte, os cargos antigos voltaram.",
+      "ask": "Por quê?",
+      "answer": "Esses usuários são <b>sincronizados do AD</b>: o AD é a fonte de autoridade. A sincronização sobrescreveu o Entra com os valores do AD. A mudança precisa ser feita no AD (ou no sistema de RH que alimenta o AD)."
+     }
+    },
+    {
+     "analogy": "O AD é o cartório de origem; o Entra ID é a filial na nuvem que recebe cópias autenticadas dos registros. A sincronização é o malote diário; o método de autenticação decide quem confere a assinatura: a filial (PHS) ou o cartório de origem (PTA/federação)."
+    },
+    {
+     "code": "AD DS (fonte)  ──Entra Connect / Cloud Sync──►  Microsoft Entra ID  ──►  Microsoft 365, SaaS, Azure\n   usuários, grupos, (hash do hash)                    login + MFA + CA"
+    },
+    {
+     "tip": "Objeto sincronizado: altere no AD, não no Entra. Mudou no Entra e voltou ao original? A próxima sincronização sobrescreveu."
+    }
+   ]
+  },
+  {
+   "title": "PHS, PTA ou federação",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma enchente derruba o datacenter da empresa por 2 dias. A empresa usa federação com AD FS.",
+      "ask": "O que acontece com o acesso ao Microsoft 365?",
+      "answer": "Com federação, o login depende do AD FS local: ninguém entra no Microsoft 365. Com <b>PHS</b> (mesmo como reserva), seria possível mudar a autenticação para a nuvem e manter todos trabalhando."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Password Hash Synchronization (PHS)",
+       "what": "Sincroniza um hash derivado da senha do AD para o Entra ID validar o login na nuvem.",
+       "simple": "O Entra passa a conferir a senha sozinho, sem depender do datacenter da empresa.",
+       "analogy": "É a filial ter uma cópia lacrada da assinatura para conferir sem ligar para a matriz.",
+       "problem": [
+        "Login na nuvem cai junto com o datacenter; vazamentos de senha não são detectados.",
+        "Login funciona mesmo com o AD fora e o Identity Protection compara com credenciais vazadas."
+       ],
+       "does": [
+        "Sincroniza a cada ~2 minutos.",
+        "O hash enviado é derivado (MD4 → salt → PBKDF2 com HMAC-SHA256, 1.000 iterações).",
+        "Pode ser método principal ou de reserva."
+       ],
+       "how": [
+        "No Entra Connect: opção Password Hash Synchronization.",
+        "No Cloud Sync: habilitar password hash sync na configuração."
+       ],
+       "ex": "Mesmo com o datacenter em manutenção no fim de semana, todos acessam Teams e Outlook.",
+       "vs": [
+        [
+         "PTA",
+         "PTA valida no AD na hora, mas depende dos agentes locais."
+        ],
+        [
+         "AD FS",
+         "Federação local: mais controle, muito mais complexidade e risco."
+        ]
+       ],
+       "exam": "Recomendação Microsoft: PHS (resiliência + leaked credentials).",
+       "terms": [
+        [
+         "hash",
+         "Resultado de uma função de mão única sobre a senha. Não dá para 'desfazer', mas dá para tentar adivinhar e comparar."
+        ],
+        [
+         "salt",
+         "Valor aleatório misturado à senha antes do hash, para que senhas iguais gerem hashes diferentes."
+        ],
+        [
+         "PHS",
+         "Password Hash Synchronization: sincroniza um hash do hash da senha do AD para o Entra ID."
+        ],
+        [
+         "Entra Connect",
+         "Ferramenta que sincroniza usuários e grupos do AD local para o Entra ID."
+        ],
+        [
+         "Cloud Sync",
+         "Sincronização leve do AD para o Entra ID, com agentes e configuração na nuvem."
+        ]
+       ],
+       "group": "Autenticação híbrida"
+      },
+      {
+       "name": "Staged rollout",
+       "what": "Move grupos de usuários da federação/PTA para autenticação na nuvem (PHS) aos poucos.",
+       "simple": "Testar a migração com um grupo pequeno antes de mudar a empresa inteira.",
+       "analogy": "É mudar de casa cômodo por cômodo, não tudo numa noite.",
+       "problem": [
+        "Desligar o AD FS de uma vez é arriscado e pode trancar todo mundo.",
+        "Grupos piloto passam para a nuvem; se der problema, tira do grupo."
+       ],
+       "does": [
+        "Funciona por grupos de segurança.",
+        "Suporta PHS e PTA como destino.",
+        "Permite validar MFA, CA e apps antes do corte."
+       ],
+       "how": [
+        "Entra Connect: habilite PHS.",
+        "Entra → Hybrid management → Staged rollout → adicionar grupos."
+       ],
+       "ex": "Semana 1: TI (30 pessoas). Semana 3: financeiro. Mês 2: todos. Depois, AD FS desligado.",
+       "vs": [
+        [
+         "Corte completo (convert domain)",
+         "Muda o domínio inteiro de federado para gerenciado; staged rollout é gradual."
+        ]
+       ],
+       "terms": [
+        [
+         "autenticação",
+         "Provar que você é quem diz ser (senha, MFA, certificado). Pergunta: 'quem é você?'."
+        ],
+        [
+         "MFA",
+         "Autenticação multifator: exigir dois ou mais fatores de tipos diferentes (algo que sabe, tem ou é)."
+        ],
+        [
+         "federação",
+         "Confiança entre dois sistemas: um autentica (IdP) e o outro aceita essa prova (SP/RP)."
+        ],
+        [
+         "PHS",
+         "Password Hash Synchronization: sincroniza um hash do hash da senha do AD para o Entra ID."
+        ],
+        [
+         "PTA",
+         "Pass-through Authentication: o Entra valida a senha consultando agentes no AD local."
+        ],
+        [
+         "AD FS",
+         "Active Directory Federation Services: servidor de federação local (SAML/WS-Fed) da Microsoft."
+        ],
+        [
+         "Entra Connect",
+         "Ferramenta que sincroniza usuários e grupos do AD local para o Entra ID."
+        ],
+        [
+         "CA",
+         "Certificate Authority: quem emite e assina certificados (no contexto de PKI)."
+        ]
+       ],
+       "group": "Autenticação híbrida"
+      }
+     ]
+    },
+    {
+     "analogy": "PHS: a filial tem uma cópia lacrada da assinatura e confere sozinha. PTA: a filial liga para o cartório de origem a cada assinatura. Federação: a filial manda você ir ao cartório de origem e voltar com um carimbo."
+    },
+    {
+     "table": [
+      [
+       "",
+       "PHS",
+       "PTA",
+       "Federação (AD FS)"
+      ],
+      [
+       "Quem valida a senha",
+       "Entra ID",
+       "Agentes locais → AD",
+       "Servidor de federação local"
+      ],
+      [
+       "Infra local exigida",
+       "Só o sync",
+       "Agentes PTA (2–3)",
+       "AD FS + WAP, certificados, balanceador"
+      ],
+      [
+       "Se o AD local cair",
+       "Login na nuvem continua",
+       "Login falha",
+       "Login falha"
+      ],
+      [
+       "Detecção de credencial vazada",
+       "Sim",
+       "Não (sem PHS habilitado junto)",
+       "Não (sem PHS habilitado junto)"
+      ],
+      [
+       "Respeita bloqueio/expiração do AD na hora",
+       "Com atraso (sync)",
+       "Sim",
+       "Sim"
+      ],
+      [
+       "Complexidade/risco",
+       "Baixa",
+       "Média",
+       "Alta (Golden SAML, Tier 0 extra)"
+      ]
+     ]
+    },
+    {
+     "h": "Migrando do AD FS"
+    },
+    {
+     "list": [
+      "Habilite PHS em paralelo (mesmo que como reserva).",
+      "Use <b>staged rollout</b> para mover grupos de usuários para autenticação na nuvem gradualmente.",
+      "Migre as aplicações SAML que estavam no AD FS para o Entra ID.",
+      "Desative o AD FS: menos um sistema Tier 0 exposto."
+     ]
+    },
+    {
+     "red": "Servidores AD FS e agentes PTA comprometidos permitem forjar tokens ou interceptar senhas: são Tier 0.",
+     "blue": "Preferir PHS (+ MFA forte); se manter PTA/AD FS, tratar como Tier 0 e monitorar."
+    },
+    {
+     "tip": "Pergunta clássica: 'login na nuvem deve continuar mesmo se o datacenter local cair' → PHS."
+    },
+    {
+     "warn": "PHS não envia a senha nem o NT hash original: envia um hash derivado (do hash) com salt e iterações. Ainda assim, o servidor de sync tem acesso aos hashes do AD: é Tier 0."
+    }
+   ]
+  },
+  {
+   "title": "Entra Connect Sync × Cloud Sync",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O servidor do Entra Connect é uma VM esquecida, administrada pelo time de infraestrutura geral, com versão de 3 anos atrás.",
+      "ask": "Quais os problemas?",
+      "answer": "Versão antiga pode perder suporte e parar de sincronizar. E, principalmente, é um sistema <b>Tier 0</b> (direitos de replicação no AD + sincronização no Entra) administrado como se fosse comum. Atualizar, restringir administradores e proteger como DC."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Entra Connect Sync",
+       "what": "Ferramenta instalada localmente que sincroniza usuários, grupos e hashes do AD para o Entra ID.",
+       "simple": "O 'malote' que leva as contas do AD para a nuvem e traz algumas mudanças de volta (writeback).",
+       "analogy": "É a transportadora que leva cópias dos registros do cartório para a filial.",
+       "problem": [
+        "Duas listas de usuários separadas, senhas diferentes e desligamentos que não chegam à nuvem.",
+        "Uma fonte (AD) e o Entra sempre alinhado, com senha igual (PHS)."
+       ],
+       "does": [
+        "Sync Service Manager e Synchronization Rules Editor para diagnosticar e customizar.",
+        "Ciclo delta a cada 30 min; pode forçar com PowerShell.",
+        "Staging mode para contingência."
+       ],
+       "how": [
+        "Instale em servidor dedicado (Tier 0) com a versão atual.",
+        "Escolha PHS e filtre OUs.",
+        "Configure um segundo servidor em staging mode."
+       ],
+       "ex": "O RH desliga o funcionário no AD às 17h; até 17h30 a conta está desativada também no Entra.",
+       "vs": [
+        [
+         "Cloud Sync",
+         "Agente leve e motor na nuvem; preferido quando atende aos requisitos."
+        ]
+       ],
+       "code": "Start-ADSyncSyncCycle -PolicyType Delta\nGet-ADSyncScheduler",
+       "terms": [
+        [
+         "PHS",
+         "Password Hash Synchronization: sincroniza um hash do hash da senha do AD para o Entra ID."
+        ],
+        [
+         "Entra Connect",
+         "Ferramenta que sincroniza usuários e grupos do AD local para o Entra ID."
+        ],
+        [
+         "Tier 0",
+         "O nível mais crítico: DCs, AD, Entra Connect, PKI e contas que os administram."
+        ],
+        [
+         "PowerShell",
+         "Linguagem e terminal de automação da Microsoft; usado para administrar AD e Entra."
+        ]
+       ],
+       "group": "Sincronização"
+      },
+      {
+       "name": "Microsoft Entra Cloud Sync",
+       "what": "Sincronização do AD para o Entra com agentes leves e configuração gerenciada na nuvem.",
+       "simple": "Uma forma mais simples de sincronizar, sem manter um servidor de sync complexo.",
+       "analogy": "É usar uma transportadora que só deixa um coletor pequeno no seu prédio.",
+       "problem": [
+        "Fusões com várias florestas sem conexão entre si eram difíceis de sincronizar.",
+        "Vários agentes leves, alta disponibilidade natural e configuração pelo portal."
+       ],
+       "does": [
+        "Agentes de provisionamento instalados em servidores membros/DCs.",
+        "Suporta múltiplas florestas desconectadas.",
+        "Pode coexistir com Connect Sync em migrações."
+       ],
+       "how": [
+        "Entra → Hybrid management → Cloud Sync → baixe e instale o agente.",
+        "Crie a configuração (domínio, escopo de OUs, PHS)."
+       ],
+       "ex": "Após comprar uma empresa com outra floresta, a TI sincroniza as duas florestas para o mesmo tenant só instalando agentes.",
+       "vs": [
+        [
+         "Connect Sync",
+         "Mais recursos e customização; mais infraestrutura para manter."
+        ]
+       ],
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "floresta",
+         "O conjunto de um ou mais domínios do AD que compartilham o mesmo esquema e confiam entre si. É a fronteira real de segurança."
+        ],
+        [
+         "tenant",
+         "A instância do Entra ID da sua organização, com seus usuários, apps e políticas."
+        ],
+        [
+         "PHS",
+         "Password Hash Synchronization: sincroniza um hash do hash da senha do AD para o Entra ID."
+        ],
+        [
+         "Cloud Sync",
+         "Sincronização leve do AD para o Entra ID, com agentes e configuração na nuvem."
+        ]
+       ],
+       "group": "Sincronização"
+      }
+     ]
+    },
+    {
+     "analogy": "Connect Sync é ter uma gráfica própria no escritório (você mantém a máquina). Cloud Sync é usar uma gráfica online com um pequeno scanner no escritório (o agente)."
+    },
+    {
+     "table": [
+      [
+       "",
+       "Entra Connect Sync",
+       "Entra Cloud Sync"
+      ],
+      [
+       "Onde roda o motor",
+       "Servidor local",
+       "Nuvem (agente local leve)"
+      ],
+      [
+       "Alta disponibilidade",
+       "Servidor em staging mode",
+       "Vários agentes ativos"
+      ],
+      [
+       "Florestas desconectadas",
+       "Limitado",
+       "Suportado"
+      ],
+      [
+       "Customização de regras",
+       "Ampla",
+       "Mais simples (expressões)"
+      ],
+      [
+       "Exchange híbrido e write-backs avançados",
+       "Completo",
+       "Parcial (vem crescendo)"
+      ],
+      [
+       "Recomendação",
+       "Cenários complexos",
+       "Preferido quando atende"
+      ]
+     ]
+    },
+    {
+     "red": "O servidor do Entra Connect tem uma conta com direitos de replicação no AD (para ler hashes) e uma conta no Entra com papel de sincronização: comprometido, entrega os dois lados.",
+     "blue": "Servidor dedicado, tratado como Tier 0, com MFA para admins, patch em dia e monitoramento."
+    },
+    {
+     "tip": "Mudança no AD não aparece no Entra? Force um ciclo delta: Start-ADSyncSyncCycle -PolicyType Delta (Connect Sync)."
+    }
+   ]
+  },
+  {
+   "title": "Dispositivos: joined, hybrid joined e registered",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma empresa quer que só notebooks corporativos acessem o SharePoint, mas os funcionários também podem ler e-mail pelo celular pessoal via app.",
+      "ask": "Como combinar os tipos de dispositivo?",
+      "answer": "Notebooks <b>Entra joined/hybrid joined</b> + Intune (compliant) para o SharePoint, exigido por CA. Celulares pessoais <b>registered</b> com política de proteção de app (MAM) do Intune e CA exigindo app aprovado/protegido."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "dsregcmd /status",
+       "what": "Comando do Windows que mostra o estado de ingresso do dispositivo no Entra e no AD, e se há PRT.",
+       "simple": "Diz se o computador está 'ligado' ao Entra, ao AD, aos dois, e se tem o token de SSO.",
+       "analogy": "É a ficha cadastral do computador.",
+       "problem": [
+        "Usuários sem SSO ou bloqueados por 'dispositivo não compliant' sem saber por quê.",
+        "Mostra AzureAdJoined, DomainJoined, AzureAdPrt e erros de registro."
+       ],
+       "does": [
+        "Seção Device State: AzureAdJoined / EnterpriseJoined / DomainJoined.",
+        "Seção SSO State: AzureAdPrt = YES?",
+        "Diagnóstico de falhas de registro híbrido."
+       ],
+       "how": [
+        "Abra o prompt como o usuário e rode dsregcmd /status."
+       ],
+       "ex": "Ana não passa na política 'hybrid joined': o comando mostra DomainJoined YES e AzureAdJoined NO. O registro híbrido falhou (SCP/sync do computador).",
+       "vs": [
+        [
+         "Intune (portal)",
+         "O portal mostra conformidade; o dsregcmd mostra o ingresso visto da máquina."
+        ]
+       ],
+       "code": "dsregcmd /status",
+       "terms": [
+        [
+         "SSO",
+         "Single sign-on: entrar uma vez e acessar vários sistemas sem digitar a senha de novo."
+        ]
+       ],
+       "group": "Dispositivos"
+      }
+     ]
+    },
+    {
+     "analogy": "Registered é o visitante com crachá temporário. Entra joined é o funcionário contratado direto pela matriz na nuvem. Hybrid joined é o funcionário com crachá da filial local E da matriz."
+    },
+    {
+     "table": [
+      [
+       "Tipo",
+       "Dono típico",
+       "Login no Windows",
+       "Exige AD?"
+      ],
+      [
+       "Registered",
+       "Pessoal (BYOD)",
+       "Conta pessoal",
+       "Não"
+      ],
+      [
+       "Entra joined",
+       "Empresa",
+       "Conta Entra (Windows Hello)",
+       "Não"
+      ],
+      [
+       "Hybrid joined",
+       "Empresa",
+       "Conta do AD (sincronizada)",
+       "Sim"
+      ]
+     ]
+    },
+    {
+     "red": "Roubo do PRT ou de tokens do dispositivo dá acesso como o usuário; atacantes tentam isso em máquinas comprometidas.",
+     "blue": "TPM obrigatório (protege o PRT), Credential Guard, token protection e dispositivo compliant como requisito."
+    },
+    {
+     "tip": "Empresa nova, sem AD, quer gerenciar notebooks pela nuvem: Entra joined + Intune. Empresa com GPOs e AD: hybrid joined (e planejar ir para Entra joined)."
+    }
+   ]
+  },
+  {
+   "title": "Segurança do ambiente híbrido",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Durante um incidente, o atacante já é Domain Admin. A conta 'admin.ti', sincronizada do AD, também é Global Administrator no Entra.",
+      "ask": "O que o atacante consegue na nuvem?",
+      "answer": "Ele pode trocar a senha da 'admin.ti' no AD (o PHS leva para a nuvem) e, se o MFA for fraco ou contornável, entrar como Global Admin. Por isso: admins de nuvem <b>cloud-only</b>, MFA resistente a phishing e PIM."
+     }
+    },
+    {
+     "analogy": "Híbrido é uma ponte entre duas cidades. A ponte (sync/federação) precisa de guarda reforçada: quem controla a ponte entra nas duas cidades."
+    },
+    {
+     "table": [
+      [
+       "Componente",
+       "Por que é Tier 0"
+      ],
+      [
+       "Entra Connect / Cloud Sync",
+       "Direitos de replicação no AD + escrita no Entra"
+      ],
+      [
+       "AD FS",
+       "Chave de assinatura de tokens (Golden SAML)"
+      ],
+      [
+       "Agentes PTA",
+       "Validam as senhas de todos os usuários"
+      ],
+      [
+       "AZUREADSSOACC",
+       "Chave usada para emitir tickets do Seamless SSO"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Do AD para a nuvem: um Domain Admin que é também Global Admin sincronizado entrega o tenant.",
+      "Golden SAML a partir do AD FS para entrar no Microsoft 365 como qualquer um."
+     ],
+     "blue": [
+      "Admins da nuvem cloud-only com PIM.",
+      "Filtrar a sincronização (sem contas Tier 0 do AD).",
+      "Migrar do AD FS para autenticação na nuvem.",
+      "Defender for Identity cobrindo DCs, AD FS, AD CS e Entra Connect."
+     ]
+    },
+    {
+     "tip": "Pergunta de arquitetura: 'qual é a primeira medida para que um ransomware no AD não tome também o Microsoft 365?' → admins da nuvem cloud-only + MFA resistente a phishing + PIM."
+    }
+   ]
+  }
+ ]
+}

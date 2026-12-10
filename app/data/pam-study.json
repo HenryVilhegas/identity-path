@@ -1,0 +1,80 @@
+{
+ "level": "Módulo 9",
+ "sections": [
+  {
+   "title": "PAM: proteger contas privilegiadas",
+   "blocks": [
+    {
+     "list": [
+      "<b>Conta privilegiada</b>: qualquer credencial que altera configuração ou acessa muitos dados (Domain Admin, Global Admin, root, admin local, DBA, contas de serviço poderosas, chaves de API).",
+      "<b>PAM</b> (Privileged Access Management): descobrir essas contas, guardar as credenciais num <b>cofre</b>, <b>rotacionar</b> senhas, liberar acesso <b>just-in-time</b>, <b>gravar sessões</b> e auditar.",
+      "Princípio: <b>zero standing privilege</b> (ninguém tem privilégio permanente; ativa quando precisa, por tempo limitado e com aprovação).",
+      "Ferramentas de mercado: CyberArk, BeyondTrust, Delinea, além de recursos nativos (Entra PIM, AWS Identity Center com acesso temporário, HashiCorp Vault).",
+      "Brasil: auditorias (SOX em multinacionais, ISO 27001, BACEN 4.893 para instituições financeiras, LGPD) costumam pedir evidência de controle de acesso privilegiado.",
+      "🧰 <b>Ferramentas desta seção</b>: CyberArk / BeyondTrust / Delinea. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Microsoft Entra PIM",
+   "blocks": [
+    {
+     "list": [
+      "<b>Privileged Identity Management</b> (P2 ou Entra ID Governance): papéis do Entra, papéis do Azure e associação a grupos <b>just-in-time</b>.",
+      "Atribuição <b>elegível</b>: a pessoa pode ativar o papel quando precisar. Atribuição <b>ativa</b>: já tem o papel (evitar para papéis críticos).",
+      "Configurações de ativação: duração máxima (ex.: 1–8 h), exigir <b>MFA</b> (ou authentication context), <b>justificativa</b>, número do chamado e <b>aprovação</b>.",
+      "<b>PIM for Groups</b>: JIT para associação a grupos (útil para grupos que dão acesso a apps, à AWS etc.).",
+      "Alertas e auditoria: quem ativou, quando, por quê; alertas de papéis atribuídos fora do PIM e de admins demais. Combine com access reviews.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Entra Privileged Identity Management. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "IGA: governança do ciclo de vida",
+   "blocks": [
+    {
+     "list": [
+      "<b>IGA</b> (Identity Governance and Administration): garantir que as pessoas certas tenham o acesso certo, pelo tempo certo, com prova disso.",
+      "Pilares: <b>ciclo de vida</b> (JML automatizado), <b>solicitação de acesso</b> com aprovação, <b>revisões</b> periódicas, <b>SoD</b>, <b>relatórios</b> para auditoria.",
+      "No Microsoft Entra ID Governance: <b>lifecycle workflows</b> (tarefas automáticas na entrada/saída), <b>entitlement management</b> (catálogos e <b>access packages</b>), <b>access reviews</b>.",
+      "<b>Access package</b>: um 'pacote' de acessos (grupos, apps, sites) que a pessoa solicita, com aprovação e data de expiração.",
+      "Mercado: SailPoint, Saviynt, One Identity, Omada; integram RH, AD, Entra e centenas de sistemas.",
+      "🧰 <b>Ferramentas desta seção</b>: Entitlement management, Lifecycle workflows. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Revisões de acesso, SoD e auditoria",
+   "blocks": [
+    {
+     "list": [
+      "<b>Revisão de acesso</b> (recertificação): o dono do recurso ou o gestor confirma periodicamente se cada pessoa ainda precisa do acesso.",
+      "Boas práticas: revisor que <b>conhece</b> o acesso (gestor ou dono do recurso), recomendações automáticas (ex.: sem login há 30 dias), <b>auto-apply</b> das remoções e prazo definido.",
+      "<b>SoD</b>: regras que impedem combinações perigosas (ex.: 'cadastrar fornecedor' + 'aprovar pagamento'). Detectar e bloquear na solicitação.",
+      "Evidência para auditoria: quem revisou, o que decidiu, quando, e o que foi removido.",
+      "Normas que cobram isso: ISO/IEC 27001 (controle de acesso), SOX (sistemas financeiros), PCI DSS, LGPD (acesso a dados pessoais), BACEN 4.893 (instituições financeiras no Brasil).",
+      "🧰 <b>Ferramentas desta seção</b>: Access reviews. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Segredos de máquinas e cofres",
+   "blocks": [
+    {
+     "list": [
+      "Aplicações também têm credenciais: senhas de banco, chaves de API, certificados, tokens. Elas não podem ficar no código nem em arquivos de configuração.",
+      "<b>Cofres de segredos</b>: Azure Key Vault, AWS Secrets Manager, Google Secret Manager, HashiCorp Vault, CyberArk Conjur.",
+      "Boas práticas: acesso ao cofre por identidade de workload (managed identity/role), <b>rotação</b> automática, versões, logs de acesso e alerta de leitura anômala.",
+      "<b>Segredos dinâmicos</b> (ex.: HashiCorp Vault): credencial de banco criada na hora para cada aplicação, com validade curta, e apagada depois.",
+      "Varredura de segredos em repositórios (GitHub secret scanning, ferramentas como gitleaks) para pegar vazamentos antes do atacante.",
+      "🧰 <b>Ferramentas desta seção</b>: Azure Key Vault, HashiCorp Vault. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  }
+ ]
+}

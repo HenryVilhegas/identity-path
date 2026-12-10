@@ -1,0 +1,41 @@
+[
+ {
+  "id": "hib-p-1",
+  "type": "match",
+  "title": "Requisito → método",
+  "intro": "Escolha o método de autenticação híbrida.",
+  "pairs": [
+   [
+    "Login deve continuar se o datacenter cair",
+    "PHS"
+   ],
+   [
+    "Bloqueio de conta do AD deve valer na hora, sem servidor de federação",
+    "PTA"
+   ],
+   [
+    "Exigência de um IdP local com claims muito customizadas (legado)",
+    "Federação (AD FS)"
+   ],
+   [
+    "Detectar credenciais vazadas",
+    "PHS"
+   ]
+  ],
+  "why": "PHS é o padrão recomendado; os outros são exceção."
+ },
+ {
+  "id": "hib-p-2",
+  "type": "order",
+  "title": "Sair do AD FS",
+  "intro": "Ordene a migração.",
+  "items": [
+   "Habilitar PHS em paralelo",
+   "Staged rollout com grupo piloto",
+   "Migrar apps SAML do AD FS para o Entra",
+   "Converter o domínio para autenticação gerenciada",
+   "Desativar os servidores AD FS"
+  ],
+  "why": "Gradual e reversível até o fim."
+ }
+]

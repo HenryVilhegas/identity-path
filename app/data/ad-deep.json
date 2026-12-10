@@ -1,0 +1,732 @@
+{
+ "level": "Módulo 4",
+ "sections": [
+  {
+   "title": "Estrutura: floresta, domínio, OU e sites",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma empresa criou um domínio separado 'filial.empresa.local' achando que, se a filial fosse invadida, a matriz ficaria protegida.",
+      "ask": "Isso funciona?",
+      "answer": "Não. Domínios da mesma <b>floresta</b> confiam entre si, e quem vira admin de um domínio consegue escalar para a floresta. Para isolar de verdade, só florestas diferentes (com trust controlado) ou nenhum trust."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Active Directory Users and Computers (ADUC)",
+       "what": "Console gráfico clássico para gerenciar usuários, grupos, computadores e OUs.",
+       "simple": "A 'tela' onde o admin cria usuário, reseta senha e move objetos entre OUs.",
+       "analogy": "É o fichário do RH com as fichas de todo mundo.",
+       "problem": [
+        "Sem uma ferramenta central, cada mudança exigiria editar o diretório na mão.",
+        "Cria e altera objetos, delega controle de OUs e vê atributos (com Advanced Features)."
+       ],
+       "does": [
+        "Parte do RSAT (ferramentas de administração remota).",
+        "View → Advanced Features mostra a aba Attribute Editor e a segurança dos objetos.",
+        "Delegate Control (assistente de delegação nas OUs)."
+       ],
+       "how": [
+        "Instale o RSAT no seu computador administrativo (não no DC).",
+        "Abra dsa.msc."
+       ],
+       "ex": "O helpdesk recebe delegação só para 'resetar senha' na OU Usuarios, sem ser Domain Admin.",
+       "vs": [
+        [
+         "Active Directory Administrative Center (ADAC)",
+         "ADAC é o console mais novo, com histórico de PowerShell e lixeira do AD."
+        ],
+        [
+         "PowerShell AD",
+         "Mesmas tarefas em lote e automatizadas."
+        ]
+       ],
+       "code": "dsa.msc",
+       "terms": [
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ],
+        [
+         "OU",
+         "Organizational Unit: pasta dentro do domínio para organizar objetos e aplicar GPOs ou delegar administração."
+        ]
+       ],
+       "group": "Consoles"
+      },
+      {
+       "name": "Módulo ActiveDirectory do PowerShell",
+       "what": "Comandos (Get-ADUser, New-ADGroup...) para administrar o AD por script.",
+       "simple": "Fazer em segundos, para mil usuários, o que no console levaria um dia.",
+       "analogy": "É trocar o carimbo manual por uma máquina que carimba em série.",
+       "problem": [
+        "Tarefas repetitivas manuais geram erros e não deixam rastro reproduzível.",
+        "Scripts consultam, criam e corrigem objetos em lote, e viram relatórios."
+       ],
+       "does": [
+        "Get-ADUser, Get-ADGroupMember, Search-ADAccount, New-ADUser, Set-ADUser, Add-ADGroupMember...",
+        "Filtros com -Filter e -Properties.",
+        "Vem com o RSAT/função AD DS."
+       ],
+       "how": [
+        "Import-Module ActiveDirectory",
+        "Teste com Get-ADDomain."
+       ],
+       "ex": "Relatório de contas sem login há 90 dias, para desativar.",
+       "vs": [
+        [
+         "Microsoft Graph PowerShell",
+         "Graph administra o Entra ID; o módulo AD administra o AD local."
+        ]
+       ],
+       "code": "Import-Module ActiveDirectory\nSearch-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |\n  Select-Object Name, LastLogonDate",
+       "terms": [
+        [
+         "PowerShell",
+         "Linguagem e terminal de automação da Microsoft; usado para administrar AD e Entra."
+        ]
+       ],
+       "group": "Consoles"
+      }
+     ]
+    },
+    {
+     "analogy": "A floresta é o grupo empresarial; cada domínio é uma empresa do grupo; as OUs são os departamentos no organograma; os sites são os prédios físicos onde as pessoas trabalham."
+    },
+    {
+     "h": "Desenho típico de OUs"
+    },
+    {
+     "code": "empresa.local\n├── Admin (Tier 0, contas e grupos privilegiados)\n├── Usuarios\n│   ├── RH\n│   └── Financeiro\n├── Computadores\n│   ├── Notebooks\n│   └── Servidores\n├── Contas de Servico\n└── Grupos"
+    },
+    {
+     "list": [
+      "Desenhe OUs pensando em <b>GPO</b> e <b>delegação</b>, não no organograma inteiro.",
+      "Não deixe objetos nos containers padrão (Users e Computers): eles não aceitam GPO vinculada diretamente.",
+      "Separe contas e máquinas administrativas numa OU protegida."
+     ]
+    },
+    {
+     "h": "Domínio é fronteira de segurança?"
+    },
+    {
+     "list": [
+      "Não totalmente: um Enterprise Admin manda em todos os domínios da floresta e um Domain Admin de qualquer domínio pode chegar à floresta inteira.",
+      "Isolamento forte exige <b>florestas separadas</b> (ex.: floresta administrativa dedicada, conhecida como ESAE/red forest, hoje substituída por modelos de acesso privilegiado)."
+     ]
+    },
+    {
+     "tip": "OU = organizar + GPO + delegar. Grupo = dar permissão. Não confunda os dois."
+    },
+    {
+     "warn": "A floresta, não o domínio, é a fronteira de segurança do AD."
+    }
+   ]
+  },
+  {
+   "title": "Controladores de domínio, FSMO e replicação",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O ambiente virtualizado roda os DCs. Um admin do VMware (que não é admin do AD) tira um snapshot do DC e baixa o disco 'para testar'.",
+      "ask": "Qual o risco?",
+      "answer": "Com o disco do DC, ele extrai o <b>NTDS.dit</b> e os hashes de todas as contas, inclusive do krbtgt. Quem administra a virtualização dos DCs é, na prática, <b>Tier 0</b>."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "repadmin",
+       "what": "Ferramenta de linha de comando para checar e forçar a replicação entre DCs.",
+       "simple": "Mostra se os DCs estão trocando as mudanças entre si, e quando foi a última vez.",
+       "analogy": "É conferir se todas as filiais do cartório receberam a lista atualizada.",
+       "problem": [
+        "Um DC para de replicar e metade da empresa vê senha antiga, grupo antigo e GPO antiga.",
+        "Você vê erros de replicação e força a sincronização."
+       ],
+       "does": [
+        "<code>repadmin /replsummary</code>: resumo de falhas.",
+        "<code>repadmin /showrepl</code>: detalhe por DC.",
+        "<code>repadmin /syncall /AdeP</code>: força replicação."
+       ],
+       "how": [
+        "Execute num DC ou num computador com RSAT, como admin."
+       ],
+       "ex": "Depois de criar um usuário na matriz, a filial não o enxerga: o replsummary mostra o DC da filial com erro de DNS.",
+       "vs": [
+        [
+         "dcdiag",
+         "dcdiag testa a saúde geral do DC (DNS, serviços); repadmin foca na replicação."
+        ]
+       ],
+       "code": "repadmin /replsummary\nrepadmin /showrepl dc02",
+       "terms": [
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ]
+       ],
+       "group": "Saúde do AD"
+      },
+      {
+       "name": "netdom / dcdiag",
+       "what": "Comandos para ver quem tem as funções FSMO e testar a saúde do DC.",
+       "simple": "Diz qual servidor faz cada tarefa única e se o DC está saudável.",
+       "analogy": "É o check-up do cartório.",
+       "problem": [
+        "Um DC com problema silencioso derruba logins e GPOs sem aviso.",
+        "Mostra quem é o PDC Emulator, RID Master etc. e roda dezenas de testes."
+       ],
+       "does": [
+        "<code>netdom query fsmo</code>.",
+        "<code>dcdiag /v</code> e <code>dcdiag /test:dns</code>."
+       ],
+       "how": [
+        "Rode num DC ou com RSAT."
+       ],
+       "ex": "Antes de desligar um DC antigo, você confirma que ele não tem nenhuma função FSMO.",
+       "vs": [
+        [
+         "Get-ADDomain / Get-ADForest",
+         "O PowerShell também mostra os donos das FSMO (PDCEmulator, RIDMaster...)."
+        ]
+       ],
+       "code": "netdom query fsmo\ndcdiag /test:dns /v",
+       "terms": [
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ]
+       ],
+       "group": "Saúde do AD"
+      }
+     ]
+    },
+    {
+     "analogy": "Os DCs são cartórios espalhados com a mesma lista de cidadãos; qualquer um aceita um registro novo e avisa os outros (multimaster). Mas algumas tarefas só a sede faz (FSMO), como emitir os números de série (RID)."
+    },
+    {
+     "h": "As 5 funções FSMO"
+    },
+    {
+     "table": [
+      [
+       "Função",
+       "Escopo",
+       "O que faz",
+       "Se cair"
+      ],
+      [
+       "Schema Master",
+       "Floresta",
+       "Altera o esquema",
+       "Não dá para estender o esquema (raro)"
+      ],
+      [
+       "Domain Naming Master",
+       "Floresta",
+       "Adiciona/remove domínios",
+       "Não cria domínios (raro)"
+      ],
+      [
+       "RID Master",
+       "Domínio",
+       "Distribui blocos de RIDs para criar SIDs",
+       "Com o tempo, DCs param de criar objetos"
+      ],
+      [
+       "PDC Emulator",
+       "Domínio",
+       "Hora de referência, troca de senha urgente, bloqueio de conta, edição de GPO",
+       "Problemas de hora e senha: o mais sentido"
+      ],
+      [
+       "Infrastructure Master",
+       "Domínio",
+       "Atualiza referências entre domínios",
+       "Nomes desatualizados em grupos entre domínios"
+      ]
+     ]
+    },
+    {
+     "h": "Por que o DC é a joia da coroa"
+    },
+    {
+     "list": [
+      "O NTDS.dit tem os hashes de todas as senhas: quem copia o arquivo (ou faz DCSync) tem o domínio.",
+      "Backups de DC são tão sensíveis quanto o próprio DC.",
+      "DC não deveria navegar na internet, ter apps extras ou admins que não sejam Tier 0."
+     ]
+    },
+    {
+     "red": "Atacantes procuram backups de DC, snapshots de VMs de DC e o NTDS.dit em servidores de backup mal protegidos.",
+     "blue": "Proteja DCs, backups e o hypervisor que roda DCs como Tier 0; monitore replicação anômala (DCSync)."
+    },
+    {
+     "tip": "PDC Emulator é a referência de horário do domínio: configure-o para sincronizar com uma fonte NTP confiável."
+    }
+   ]
+  },
+  {
+   "title": "Usuários, grupos e escopos (AGDLP)",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um auditor pergunta quem tem acesso de escrita à pasta 'Folha de Pagamento'. A permissão foi dada diretamente a 37 usuários, alguns já desligados.",
+      "ask": "Como reorganizar?",
+      "answer": "Aplicar <b>AGDLP</b>: um grupo DL-Folha-RW recebe a permissão; o grupo global G-RH-Folha entra nele; as pessoas entram no G-RH-Folha. A resposta ao auditor vira 'quem está no G-RH-Folha', e a saída de alguém do RH remove o acesso."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Protected Users",
+       "what": "Grupo especial que aplica proteções fortes às contas membro (pensado para admins).",
+       "simple": "Colocar um admin nesse grupo deixa a conta dele muito mais difícil de roubar e reaproveitar.",
+       "analogy": "É colocar o diretor num carro blindado: menos conforto, muito mais proteção.",
+       "problem": [
+        "Credenciais de admins ficam em cache nas máquinas e servem para NTLM, RC4 e delegação.",
+        "Sem NTLM, sem DES/RC4 no Kerberos, sem delegação, sem cache de credenciais, TGT de 4 horas."
+       ],
+       "does": [
+        "Para contas de usuário (não use em contas de serviço/computador).",
+        "Exige DCs modernos (nível funcional 2012 R2+).",
+        "Teste antes: apps que dependem de NTLM vão quebrar para esses usuários."
+       ],
+       "how": [
+        "Adicione as contas admin (adm-ana) ao grupo Protected Users.",
+        "Mantenha uma conta break-glass fora dele."
+       ],
+       "ex": "Mesmo que um atacante roube o hash do adm-ana numa estação, não consegue usá-lo com NTLM.",
+       "vs": [
+        [
+         "AdminSDHolder",
+         "AdminSDHolder protege as permissões dos objetos privilegiados; Protected Users muda como a conta se autentica."
+        ]
+       ],
+       "code": "Add-ADGroupMember -Identity \"Protected Users\" -Members adm-ana",
+       "exam": "Protected Users: sem NTLM, sem RC4, sem delegação, sem cache, TGT de 4h.",
+       "terms": [
+        [
+         "NTLM",
+         "Protocolo antigo de autenticação por desafio e resposta com o hash da senha. Está sendo desligado pela Microsoft."
+        ],
+        [
+         "hash",
+         "Resultado de uma função de mão única sobre a senha. Não dá para 'desfazer', mas dá para tentar adivinhar e comparar."
+        ],
+        [
+         "break-glass",
+         "Conta de emergência, excluída das políticas normais, usada só se todo o resto falhar."
+        ]
+       ],
+       "group": "Grupos"
+      }
+     ]
+    },
+    {
+     "analogy": "AGDLP é como funciona o acesso no prédio: a pessoa (Account) entra no cargo (Global: 'Analista Financeiro'); o cargo entra na lista da sala (Domain Local: 'Sala do Cofre - leitura'); a sala tem a fechadura (Permission). Para dar acesso a outra pessoa, só muda o cargo dela."
+    },
+    {
+     "h": "Escopos lado a lado"
+    },
+    {
+     "table": [
+      [
+       "Escopo",
+       "Quem pode ser membro",
+       "Onde pode receber permissão",
+       "Uso no AGDLP"
+      ],
+      [
+       "Global",
+       "Contas e grupos globais do mesmo domínio",
+       "Em qualquer domínio da floresta (e trusts)",
+       "Pessoas por função"
+      ],
+      [
+       "Domain Local",
+       "Contas/grupos de qualquer domínio confiável",
+       "Só no próprio domínio",
+       "Permissão em um recurso"
+      ],
+      [
+       "Universal",
+       "Contas/grupos de qualquer domínio da floresta",
+       "Em qualquer domínio da floresta",
+       "Agrupar globais de vários domínios"
+      ]
+     ]
+    },
+    {
+     "h": "Grupos que dão poder demais"
+    },
+    {
+     "table": [
+      [
+       "Grupo",
+       "Por que é perigoso"
+      ],
+      [
+       "Domain Admins",
+       "Controle total do domínio"
+      ],
+      [
+       "Enterprise Admins",
+       "Controle da floresta inteira"
+      ],
+      [
+       "Schema Admins",
+       "Altera o esquema (deixe vazio)"
+      ],
+      [
+       "Backup Operators",
+       "Pode ler o NTDS.dit via backup e logar em DCs"
+      ],
+      [
+       "Server/Account/Print Operators",
+       "Caminhos conhecidos para virar admin"
+      ],
+      [
+       "DnsAdmins",
+       "Historicamente podia carregar DLL no serviço DNS do DC"
+      ],
+      [
+       "Group Policy Creator Owners",
+       "Cria GPOs (e pode influenciar máquinas)"
+      ]
+     ]
+    },
+    {
+     "red": "Atacantes mapeiam grupos aninhados: o usuário X está no grupo Y, que está em Z, que é membro de Domain Admins. Ninguém percebe o caminho.",
+     "blue": "Revisar membros dos grupos privilegiados (recursivamente), mantê-los quase vazios, colocar admins em Protected Users e alertar em mudanças (eventos 4728/4732/4756)."
+    },
+    {
+     "tip": "AGDLP: dê permissão a grupos Domain Local, coloque grupos Globais dentro deles, e pessoas nos Globais. Nunca dê permissão direto a usuário."
+    }
+   ]
+  },
+  {
+   "title": "GPO na prática",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma GPO que desativa o USB foi vinculada à OU 'Notebooks', mas os notebooks do financeiro continuam com USB liberado.",
+      "ask": "Onde investigar?",
+      "answer": "Rode <b>gpresult /h</b> num notebook do financeiro. Causas comuns: os computadores estão em outra OU (ou no container Computers), há <b>Block inheritance</b> na sub-OU, o <b>security filtering</b> exclui esses computadores, ou outra GPO mais próxima libera o USB."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Group Policy Management Console (GPMC)",
+       "what": "Console para criar, vincular, filtrar, fazer backup e relatórios de GPOs.",
+       "simple": "Onde se cria a regra (ex.: 'bloquear USB') e se escolhe a quem ela vale.",
+       "analogy": "É o quadro de avisos central do condomínio.",
+       "problem": [
+        "Configurar centenas de máquinas uma a uma, sem padrão.",
+        "Uma GPO vinculada à OU configura todas as máquinas dela automaticamente."
+       ],
+       "does": [
+        "Criar e editar GPOs (gpedit da política de domínio).",
+        "Vincular a site, domínio ou OU; Enforced; security filtering.",
+        "Group Policy Results e Modeling para simular."
+       ],
+       "how": [
+        "gpmc.msc → Group Policy Objects → New.",
+        "Edite as configurações.",
+        "Vincule à OU desejada."
+       ],
+       "ex": "GPO 'SEG - Desativar LLMNR' vinculada no domínio inteiro.",
+       "vs": [
+        [
+         "Intune",
+         "Intune configura dispositivos pela nuvem (inclusive fora do domínio); GPO exige o AD."
+        ]
+       ],
+       "code": "gpmc.msc\ngpupdate /force\ngpresult /h C:\\temp\\gp.html",
+       "exam": "LSDOU, Enforced > Block inheritance, gpresult para diagnosticar.",
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "OU",
+         "Organizational Unit: pasta dentro do domínio para organizar objetos e aplicar GPOs ou delegar administração."
+        ],
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Política de grupo"
+      }
+     ]
+    },
+    {
+     "analogy": "As GPOs são as regras do condomínio, depois as do prédio, depois as do andar. Se o andar diz 'pode cachorro' e o condomínio diz 'proibido' com carimbo 'obrigatório' (Enforced), vale o condomínio."
+    },
+    {
+     "h": "GPOs de segurança essenciais"
+    },
+    {
+     "list": [
+      "Desativar LLMNR e NBT-NS.",
+      "Exigir assinatura SMB e LDAP.",
+      "Windows LAPS (senha do admin local).",
+      "Restringir quem faz logon em servidores e DCs (User Rights Assignment).",
+      "Auditoria avançada (logon, Kerberos, alteração de grupos).",
+      "Bloquear macros da internet e scripts.",
+      "Firewall do Windows ligado."
+     ]
+    },
+    {
+     "red": "Quem pode editar uma GPO vinculada a muitos computadores consegue rodar código em todos eles (tarefa agendada, script de logon). Permissão de edição de GPO é um caminho clássico para virar admin.",
+     "blue": "Auditar quem pode editar/vincular GPOs, monitorar alterações (evento 5136) e versionar/backup de GPOs."
+    },
+    {
+     "tip": "Mudou a GPO e não aplicou? gpupdate /force e gpresult /r no cliente. Lembre do LSDOU, do Enforced e do security filtering."
+    }
+   ]
+  },
+  {
+   "title": "Contas de serviço, LAPS e delegação",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um atacante invade um notebook, extrai o hash do administrador local e, com ele, entra em 1.800 outras estações.",
+      "ask": "Que controle teria barrado o movimento lateral?",
+      "answer": "<b>Windows LAPS</b>: cada computador teria uma senha de admin local diferente e rotativa. O hash de um notebook não serviria em nenhum outro."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Windows LAPS",
+       "what": "Gera, troca e guarda a senha do administrador local de cada computador (no AD ou no Entra ID).",
+       "simple": "Cada máquina ganha uma senha de admin local diferente, que troca sozinha; o suporte consulta quando precisa.",
+       "analogy": "É cada apartamento com uma chave única, guardada no cofre da portaria.",
+       "problem": [
+        "Mesma senha de admin local em todas as máquinas: um vazamento vira o parque inteiro.",
+        "Senhas únicas, rotativas, com controle de quem pode ler e registro de leitura."
+       ],
+       "does": [
+        "Nativo no Windows 10/11 e Server 2019+ atualizados (desde abril de 2023).",
+        "Backup no AD (pode ser cifrado) ou no Entra ID (gerenciado pelo Intune).",
+        "Pode rotacionar após o uso (post-authentication actions)."
+       ],
+       "how": [
+        "Atualize o esquema: Update-LapsADSchema.",
+        "Dê às máquinas permissão de escrever a própria senha: Set-LapsADComputerSelfPermission.",
+        "Configure por GPO/Intune (backup directory, complexidade, idade).",
+        "Delegue leitura só ao grupo de suporte."
+       ],
+       "ex": "O técnico precisa do admin local da máquina NB-0457: consulta a senha, usa, e ela é trocada automaticamente depois.",
+       "vs": [
+        [
+         "LAPS legado (Microsoft LAPS)",
+         "A versão antiga era um MSI separado; a nova é nativa e suporta Entra ID e criptografia."
+        ],
+        [
+         "gMSA",
+         "gMSA gerencia contas de SERVIÇO no domínio; LAPS gerencia o admin LOCAL."
+        ]
+       ],
+       "code": "Update-LapsADSchema\nSet-LapsADComputerSelfPermission -Identity \"OU=Computadores,DC=empresa,DC=local\"\nGet-LapsADPassword -Identity NB-0457 -AsPlainText",
+       "exam": "Movimento lateral com o mesmo admin local → Windows LAPS.",
+       "terms": [
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ],
+        [
+         "OU",
+         "Organizational Unit: pasta dentro do domínio para organizar objetos e aplicar GPOs ou delegar administração."
+        ],
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Intune",
+         "Serviço da Microsoft que gerencia dispositivos e diz se estão em conformidade (compliant)."
+        ],
+        [
+         "LAPS",
+         "Local Administrator Password Solution: senha única e trocada automaticamente para o admin local de cada máquina."
+        ]
+       ],
+       "group": "Credenciais gerenciadas"
+      },
+      {
+       "name": "gMSA (Group Managed Service Account)",
+       "what": "Conta de serviço com senha longa gerada e trocada automaticamente pelo AD.",
+       "simple": "Uma conta para rodar serviços (IIS, SQL, tarefas) cuja senha ninguém conhece nem precisa trocar.",
+       "analogy": "É o robô que troca o segredo do cofre todo mês e só os servidores autorizados conseguem pegar.",
+       "problem": [
+        "Contas de serviço com senha 'Servico@2015' nunca trocada, quebráveis por Kerberoasting.",
+        "Senha de 240 bytes trocada a cada 30 dias; só os servidores autorizados recuperam."
+       ],
+       "does": [
+        "Requer a KDS Root Key no domínio (uma vez).",
+        "PrincipalsAllowedToRetrieveManagedPassword define quais servidores usam.",
+        "Instala no servidor com Install-ADServiceAccount."
+       ],
+       "how": [
+        "Add-KdsRootKey -EffectiveImmediately (lab) ou esperar 10h (produção).",
+        "New-ADServiceAccount ...",
+        "No servidor: Install-ADServiceAccount e configurar o serviço com EMPRESA\\gmsa-sql$ (sem senha)."
+       ],
+       "ex": "O SQL Server roda com gmsa-sql$; Kerberoasting contra ele não produz nada quebrável.",
+       "vs": [
+        [
+         "Conta de usuário comum",
+         "Senha humana e fixa; quebrável."
+        ],
+        [
+         "Managed identity (Azure)",
+         "É o equivalente na nuvem: identidade sem senha para recursos do Azure."
+        ]
+       ],
+       "code": "New-ADServiceAccount -Name gmsa-sql -DNSHostName gmsa-sql.empresa.local `\n  -PrincipalsAllowedToRetrieveManagedPassword \"G-Servidores-SQL\"\nInstall-ADServiceAccount gmsa-sql\nTest-ADServiceAccount gmsa-sql",
+       "exam": "Mitigação de Kerberoasting = gMSA (ou senhas de 25+ caracteres aleatórias).",
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "gMSA",
+         "Group Managed Service Account: conta de serviço cuja senha longa é gerada e trocada pelo AD."
+        ],
+        [
+         "Kerberoasting",
+         "Ataque que pede tickets de serviço e tenta quebrar offline a senha da conta de serviço."
+        ]
+       ],
+       "group": "Credenciais gerenciadas"
+      }
+     ]
+    },
+    {
+     "analogy": "gMSA é uma conta com senha trocada por um robô e que nenhum humano sabe. LAPS é cada casa da rua ter uma chave diferente, em vez de a mesma chave abrir todas."
+    },
+    {
+     "h": "Por que LAPS é tão importante"
+    },
+    {
+     "list": [
+      "Sem LAPS, a senha do 'Administrator' local costuma ser igual em todas as máquinas (veio da imagem).",
+      "Comprometeu uma, usa o mesmo hash em todas (Pass-the-Hash, movimento lateral).",
+      "Com LAPS, cada máquina tem senha diferente e trocada periodicamente; quem pode ler é controlado."
+     ]
+    },
+    {
+     "table": [
+      [
+       "",
+       "Conta de usuário comum como serviço",
+       "gMSA"
+      ],
+      [
+       "Senha",
+       "Humana, raramente trocada",
+       "240 bytes, trocada automaticamente"
+      ],
+      [
+       "Kerberoasting",
+       "Quebrável se fraca",
+       "Inviável"
+      ],
+      [
+       "Quem sabe a senha",
+       "Quem criou",
+       "Ninguém"
+      ],
+      [
+       "Uso interativo",
+       "Possível",
+       "Não"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Kerberoasting em contas de serviço com SPN e senha de 2015.",
+      "Mesmo hash de admin local em 2.000 máquinas = movimento lateral em minutos."
+     ],
+     "blue": [
+      "Migrar serviços para gMSA.",
+      "Windows LAPS em todas as estações e servidores (exceto DCs, que usam DSRM).",
+      "Delegar só o necessário nas OUs e revisar delegações."
+     ]
+    },
+    {
+     "tip": "'Senha do administrador local igual em todas as máquinas' → solução: Windows LAPS."
+    }
+   ]
+  },
+  {
+   "title": "Trusts entre domínios e florestas",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Depois de comprar outra empresa, a TI criou um forest trust bidirecional 'para facilitar'. Dois anos depois, a empresa comprada sofre ransomware.",
+      "ask": "Qual o risco para a matriz?",
+      "answer": "Com trust bidirecional e sem selective authentication, contas da empresa comprada podem autenticar nos recursos da matriz, e um admin comprometido lá vira um ponto de partida. Restrinja com <b>selective authentication</b>, mantenha <b>SID filtering</b> e remova trusts sem necessidade."
+     }
+    },
+    {
+     "analogy": "Trust é um convênio entre empresas: a empresa A aceita o crachá da empresa B. Quem tem o crachá B pode entrar na A, não o contrário (a não ser que seja mão dupla)."
+    },
+    {
+     "table": [
+      [
+       "Tipo",
+       "Transitivo?",
+       "Uso"
+      ],
+      [
+       "Parent-child / tree-root",
+       "Sim (automático)",
+       "Dentro da floresta"
+      ],
+      [
+       "Forest trust",
+       "Sim (entre as florestas)",
+       "Fusões, parceiros grandes"
+      ],
+      [
+       "External trust",
+       "Não",
+       "Um domínio específico de outra floresta"
+      ],
+      [
+       "Shortcut",
+       "Sim",
+       "Acelerar autenticação entre domínios da mesma floresta"
+      ],
+      [
+       "Realm trust",
+       "Configurável",
+       "Kerberos não Windows (MIT)"
+      ]
+     ]
+    },
+    {
+     "red": "Trust com SID filtering desligado permite que um admin da floresta parceira injete SIDs privilegiados (SID history) e vire admin na sua.",
+     "blue": "Mantenha SID filtering, use selective authentication e revise trusts antigos de fusões que ninguém lembra."
+    },
+    {
+     "tip": "O acesso flui no sentido contrário da confiança: se A confia em B, usuários de B acessam recursos de A."
+    }
+   ]
+  }
+ ]
+}

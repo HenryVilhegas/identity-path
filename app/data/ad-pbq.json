@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ad-p-1",
+  "type": "match",
+  "title": "FSMO → função",
+  "intro": "Ligue cada função FSMO.",
+  "pairs": [
+   [
+    "Schema Master",
+    "Alterar o esquema da floresta"
+   ],
+   [
+    "Domain Naming Master",
+    "Adicionar ou remover domínios"
+   ],
+   [
+    "RID Master",
+    "Distribuir blocos para criar SIDs"
+   ],
+   [
+    "PDC Emulator",
+    "Hora, bloqueio de conta e senhas recentes"
+   ],
+   [
+    "Infrastructure Master",
+    "Referências a objetos de outros domínios"
+   ]
+  ],
+  "why": "2 por floresta, 3 por domínio."
+ },
+ {
+  "id": "ad-p-2",
+  "type": "order",
+  "title": "AGDLP na prática",
+  "intro": "Ordene a cadeia de acesso.",
+  "items": [
+   "Conta da Ana",
+   "Grupo Global G-Financeiro",
+   "Grupo Domain Local DL-Orcamento-RW",
+   "Permissão RW na pasta Orçamento"
+  ],
+  "why": "Pessoa → função → recurso → permissão."
+ }
+]

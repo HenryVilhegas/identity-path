@@ -1,0 +1,78 @@
+{
+ "level": "Módulo 8",
+ "sections": [
+  {
+   "title": "AWS IAM para quem vem do AD",
+   "blocks": [
+    {
+     "list": [
+      "Na AWS, cada <b>conta</b> é um contêiner isolado de recursos e de IAM (pense numa 'floresta' própria). Empresas usam dezenas de contas com <b>AWS Organizations</b>.",
+      "<b>Root user</b>: dono da conta (e-mail do cadastro). Só para tarefas raras; MFA obrigatório, sem access keys.",
+      "<b>IAM users</b> (credencial fixa) são exceção hoje; pessoas entram por <b>IAM Identity Center</b> e apps usam <b>roles</b> (credenciais temporárias via STS).",
+      "<b>Policies</b> em JSON: Effect, Action, Resource, Condition. Identity-based (na identidade) e resource-based (no recurso, ex.: bucket policy).",
+      "Equivalências: grupo do AD ≈ grupo/permission set; conta de serviço ≈ role; GPO ≈ SCP (limite de conta); Event logs ≈ CloudTrail.",
+      "🧰 <b>Ferramentas desta seção</b>: AWS STS e IAM roles. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "AWS IAM Identity Center + Entra ID",
+   "blocks": [
+    {
+     "list": [
+      "<b>AWS IAM Identity Center</b> centraliza o acesso de pessoas a todas as contas da Organization (e a apps).",
+      "Fonte de identidade: diretório próprio, AD (via AWS Directory Service) ou <b>IdP externo</b> (Entra ID, Okta, Google) via <b>SAML 2.0</b>.",
+      "Com o Entra ID: <b>SAML</b> para o login (SSO) + <b>SCIM</b> para provisionar usuários e grupos automaticamente.",
+      "<b>Permission sets</b>: modelos de permissão (ex.: ReadOnly, DevPowerUser) atribuídos a grupos em contas específicas; viram roles em cada conta.",
+      "No CLI: <b>aws configure sso</b> e <b>aws sso login</b> dão credenciais temporárias, sem access keys.",
+      "🧰 <b>Ferramentas desta seção</b>: AWS IAM Identity Center. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Como a AWS decide: avaliação de políticas",
+   "blocks": [
+    {
+     "list": [
+      "Tudo começa <b>negado</b> (implicit deny).",
+      "Um <b>Deny explícito</b> em qualquer política aplicável vence tudo.",
+      "Limites que precisam permitir (teto): <b>SCP</b> (Organization), <b>RCP</b> (recursos da Organization), <b>permissions boundary</b> (identidade) e <b>session policy</b> (sessão).",
+      "Depois, precisa haver um <b>Allow</b> na política de identidade ou numa política baseada em recurso (bucket policy, key policy...).",
+      "<b>ABAC</b> com tags: condições como aws:PrincipalTag/Projeto = aws:ResourceTag/Projeto evitam criar uma policy por projeto.",
+      "🧰 <b>Ferramentas desta seção</b>: IAM Access Analyzer. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Azure RBAC × AWS IAM × Google Cloud IAM",
+   "blocks": [
+    {
+     "list": [
+      "Os três grandes usam o mesmo princípio (quem + o quê + onde), com nomes diferentes.",
+      "<b>Azure RBAC</b>: atribuição = <b>principal</b> + <b>role definition</b> + <b>escopo</b> (management group, subscription, resource group, recurso). Herança para baixo.",
+      "<b>AWS IAM</b>: políticas JSON anexadas a identidades ou recursos; a conta é a fronteira; SCPs e boundaries limitam.",
+      "<b>Google Cloud IAM</b>: <b>allow policy</b> no recurso (organization, folder, project, recurso) ligando principals a <b>roles</b>; também há deny policies.",
+      "Em todos: prefira grupos, papéis pré-definidos mínimos, identidades de workload sem chave e logs centralizados."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Identidades de workload e multicloud",
+   "blocks": [
+    {
+     "list": [
+      "Identidades de workload (apps, pipelines, servidores) já superam as humanas; chaves de longa duração são o ponto fraco.",
+      "Padrão moderno: <b>federação OIDC</b> entre provedores. Ex.: GitHub Actions → AWS (IAM OIDC provider + role) ou → Azure (federated credential).",
+      "Entre nuvens: um workload na AWS pode obter token do Entra (workload identity federation) e vice-versa, sem segredos copiados.",
+      "Fora da nuvem: <b>IAM Roles Anywhere</b> (AWS, com certificados da sua PKI) ou Azure Arc para servidores on-premises.",
+      "Visão consolidada de permissões multicloud: ferramentas de <b>CIEM</b> (gerenciamento de direitos na nuvem), como o Microsoft Entra Permissions Management (descontinuado como produto em 2025) ou recursos equivalentes em plataformas CNAPP."
+     ]
+    }
+   ]
+  }
+ ]
+}

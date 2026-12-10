@@ -1,0 +1,900 @@
+{
+ "level": "Módulo 5",
+ "sections": [
+  {
+   "title": "Como um ataque ao AD acontece",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Uma estagiária abre um anexo malicioso. Em 6 horas, todos os 900 computadores da empresa estão criptografados.",
+      "ask": "Como o atacante saiu de uma estação comum para todos os computadores tão rápido?",
+      "answer": "Provável caminho: dump de credenciais na estação → mesma senha de admin local em todas (sem LAPS) → numa máquina, havia sessão de um Domain Admin (sem tiering) → com essa credencial, criou uma GPO ou usou ferramentas remotas para executar o ransomware em todos. Cada elo tem uma defesa conhecida."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "BloodHound (Community Edition)",
+       "what": "Mapeia o AD (e o Entra) como um grafo e mostra caminhos de ataque até contas privilegiadas.",
+       "simple": "Desenha 'quem consegue chegar em quem': de um usuário comum até Domain Admins, passo a passo.",
+       "analogy": "É o mapa do metrô do atacante. O defensor usa o mesmo mapa para fechar estações.",
+       "problem": [
+        "Ninguém enxerga que o grupo 'Helpdesk' tem permissão sobre um grupo que leva a Domain Admins.",
+        "O gráfico mostra o caminho e você remove a permissão que o cria."
+       ],
+       "does": [
+        "Coleta (SharpHound/AzureHound) dados de grupos, sessões, ACLs, delegações.",
+        "Consultas prontas: 'caminhos mais curtos até Domain Admins'.",
+        "Usado por red team e blue team; rode só com autorização."
+       ],
+       "how": [
+        "Obtenha autorização formal.",
+        "Suba o BloodHound CE (Docker) e rode o coletor com uma conta de leitura.",
+        "Analise os caminhos até o Tier 0 e trate os mais curtos primeiro."
+       ],
+       "ex": "O mapa revela: 'Usuários do Domínio' têm GenericWrite sobre um GPO vinculado aos servidores. Remover isso fechou 300 caminhos.",
+       "vs": [
+        [
+         "PingCastle / Purple Knight",
+         "Dão uma nota e lista de riscos de configuração; BloodHound mostra os caminhos em grafo."
+        ]
+       ],
+       "exam": "Ferramenta de grafo de caminhos de ataque no AD = BloodHound.",
+       "terms": [
+        [
+         "autorização",
+         "Decidir o que uma identidade já autenticada pode fazer. Pergunta: 'o que você pode fazer?'."
+        ],
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Tier 0",
+         "O nível mais crítico: DCs, AD, Entra Connect, PKI e contas que os administram."
+        ]
+       ],
+       "group": "Avaliação (visão do defensor)"
+      },
+      {
+       "name": "PingCastle / Purple Knight",
+       "what": "Ferramentas de avaliação que dão uma nota de risco ao AD e listam problemas de configuração.",
+       "simple": "Um 'check-up' do AD com nota e lista do que corrigir, em minutos.",
+       "analogy": "É o relatório da vistoria dos bombeiros: extintor vencido, saída bloqueada, fiação exposta.",
+       "problem": [
+        "Configurações perigosas de anos (delegação irrestrita, krbtgt antigo, AD CS vulnerável) passam despercebidas.",
+        "Relatório priorizado com explicação e correção."
+       ],
+       "does": [
+        "Checam contas privilegiadas, krbtgt, delegações, trusts, GPOs, AD CS, protocolos antigos.",
+        "Rodam com usuário comum do domínio (somente leitura).",
+        "Ótimas para medir evolução ao longo do tempo."
+       ],
+       "how": [
+        "Baixe do site oficial, execute num computador do domínio, abra o relatório HTML."
+       ],
+       "ex": "Primeira avaliação: nota de risco alta por 'krbtgt sem troca há 6 anos' e 'LLMNR ativo'. Em 3 meses, a nota cai pela metade.",
+       "vs": [
+        [
+         "Microsoft Defender for Identity",
+         "MDI detecta ataques em tempo real; PingCastle avalia configuração pontualmente."
+        ]
+       ],
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "krbtgt",
+         "A conta do AD cuja chave assina todos os TGTs. Se vazar, o atacante forja tickets (Golden Ticket)."
+        ]
+       ],
+       "group": "Avaliação (visão do defensor)"
+      }
+     ]
+    },
+    {
+     "analogy": "O AD é o molho de chaves do prédio inteiro. O atacante entra por uma janela (phishing), anda pelos corredores procurando quem deixou chaves à vista (credenciais em memória) e vai trocando por chaves melhores até chegar na sala do síndico (Domain Admin)."
+    },
+    {
+     "h": "Fase → técnica → defesa"
+    },
+    {
+     "table": [
+      [
+       "Fase",
+       "Exemplos de técnica",
+       "Defesa principal"
+      ],
+      [
+       "Acesso inicial",
+       "Phishing, password spray na VPN, exploit em servidor exposto",
+       "MFA resistente a phishing, patch, superfície mínima"
+      ],
+      [
+       "Reconhecimento",
+       "Enumeração LDAP, BloodHound, scan de rede",
+       "Detectar enumeração anômala (MDI), honeytokens"
+      ],
+      [
+       "Credenciais",
+       "Dump do LSASS, Kerberoasting, captura NTLM",
+       "Credential Guard, LSA protection, gMSA, desligar LLMNR"
+      ],
+      [
+       "Movimento lateral",
+       "Pass-the-Hash/Ticket, RDP, PsExec/WMI",
+       "LAPS, tiering, firewall entre estações"
+      ],
+      [
+       "Escalada",
+       "Abuso de ACL, GPO, AD CS, delegação",
+       "Revisar ACLs, AD CS, delegações (PingCastle/Purple Knight)"
+      ],
+      [
+       "Domínio total",
+       "DCSync, NTDS.dit, Golden Ticket",
+       "Tier 0 isolado, alerta de replicação anômala"
+      ],
+      [
+       "Persistência",
+       "AdminSDHolder, contas ocultas, SID history, GPO maliciosa",
+       "Monitorar mudanças em objetos Tier 0"
+      ]
+     ]
+    },
+    {
+     "red": "Muitas vezes nenhum exploit é necessário: só credenciais reaproveitadas e permissões demais.",
+     "blue": "Faça o exercício do atacante: rode BloodHound/PingCastle no seu ambiente e corte os caminhos até o Tier 0."
+    },
+    {
+     "tip": "Em entrevista: 'como um ransomware vira Domain Admin?' Resposta curta: credencial roubada → movimento lateral com credenciais reutilizadas → escalada por permissões excessivas → DCSync/GPO para implantar o ransomware em massa."
+    }
+   ]
+  },
+  {
+   "title": "Roubo e reuso de credenciais",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Um técnico usa a conta 'Domain Admin' para instalar uma impressora no notebook de um vendedor, que já estava infectado.",
+      "ask": "Por que esse simples atendimento é tão grave?",
+      "answer": "O logon interativo deixou a credencial do Domain Admin na memória (LSASS) do notebook comprometido. O atacante extrai e já é dono do domínio. O técnico deveria usar uma conta de suporte Tier 2 (admin só de estações) e LAPS."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Windows Defender Credential Guard",
+       "what": "Isola hashes e tickets numa área protegida por virtualização (VBS), fora do alcance do LSASS comum.",
+       "simple": "Mesmo sendo admin da máquina, o atacante não consegue copiar os segredos do Windows.",
+       "analogy": "É guardar as chaves num cofre dentro do cofre, que nem o dono da casa abre com uma chave de fenda.",
+       "problem": [
+        "Ferramentas de dump leem os hashes da memória e o atacante se move pela rede.",
+        "Os segredos ficam no processo isolado (LSAIso); o dump não traz o que interessa."
+       ],
+       "does": [
+        "Requer virtualização (VBS), UEFI e Secure Boot.",
+        "Habilitado por padrão em muitos Windows 11 Enterprise compatíveis.",
+        "Não protege contra tudo (ex.: keylogger, credencial digitada)."
+       ],
+       "how": [
+        "Intune/GPO: Device Guard → Turn On Virtualization Based Security → Credential Guard.",
+        "Confira em msinfo32: 'Credential Guard em execução'."
+       ],
+       "ex": "No pentest, o dump do LSASS de um notebook com Credential Guard não trouxe nenhum hash utilizável.",
+       "vs": [
+        [
+         "LSA protection (RunAsPPL)",
+         "PPL dificulta outros processos abrirem o LSASS; Credential Guard tira os segredos de lá. Use os dois."
+        ]
+       ],
+       "exam": "Mitigar roubo de hash da memória = Credential Guard.",
+       "terms": [
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "hash",
+         "Resultado de uma função de mão única sobre a senha. Não dá para 'desfazer', mas dá para tentar adivinhar e comparar."
+        ],
+        [
+         "Intune",
+         "Serviço da Microsoft que gerencia dispositivos e diz se estão em conformidade (compliant)."
+        ]
+       ],
+       "group": "Proteger credenciais"
+      },
+      {
+       "name": "Remote Credential Guard / Restricted Admin",
+       "what": "Modos de RDP que não deixam credenciais reutilizáveis no servidor acessado.",
+       "simple": "Você acessa o servidor por RDP sem 'esquecer' a sua chave lá dentro.",
+       "analogy": "É abrir a porta usando um controle remoto, em vez de deixar a chave pendurada na fechadura.",
+       "problem": [
+        "RDP comum deixa a credencial do admin no servidor; se ele estiver comprometido, a credencial vai junto.",
+        "A autenticação é redirecionada para a sua máquina (Remote Credential Guard) ou feita sem enviar a credencial (Restricted Admin)."
+       ],
+       "does": [
+        "mstsc /remoteGuard (Remote Credential Guard).",
+        "mstsc /restrictedAdmin.",
+        "Requer configuração no servidor e no cliente."
+       ],
+       "how": [
+        "Habilite por GPO: 'Restrict delegation of credentials to remote servers'.",
+        "Conecte com mstsc /remoteGuard."
+       ],
+       "ex": "O admin de servidores administra 200 VMs por RDP sem deixar a credencial dele em nenhuma.",
+       "vs": [
+        [
+         "PAW",
+         "A PAW protege o computador de onde você administra; estes modos protegem o computador administrado."
+        ]
+       ],
+       "code": "mstsc /remoteGuard /v:srv-app01",
+       "terms": [
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ]
+       ],
+       "group": "Proteger credenciais"
+      }
+     ]
+    },
+    {
+     "analogy": "O LSASS é a carteira onde o Windows guarda as chaves de quem entrou. Se um admin do domínio entra numa estação, deixa a chave mestra na carteira daquela estação. O ladrão só precisa da carteira."
+    },
+    {
+     "h": "Tipos de logon e o que fica na máquina"
+    },
+    {
+     "table": [
+      [
+       "Tipo de logon (event 4624)",
+       "Exemplo",
+       "Deixa credencial reutilizável?"
+      ],
+      [
+       "2 Interativo",
+       "Login no teclado/console",
+       "Sim"
+      ],
+      [
+       "3 Rede",
+       "Acessar uma pasta compartilhada",
+       "Normalmente não"
+      ],
+      [
+       "10 RemoteInteractive",
+       "RDP comum",
+       "Sim"
+      ],
+      [
+       "RDP com Restricted Admin / Remote Credential Guard",
+       "RDP protegido",
+       "Não (ou protegida)"
+      ],
+      [
+       "4 Batch / 5 Service",
+       "Tarefa agendada / serviço com conta",
+       "Sim (segredo armazenado)"
+      ]
+     ]
+    },
+    {
+     "red": [
+      "Admin local numa estação → dump do LSASS → hash de um admin que logou ali ontem → movimento para servidores.",
+      "Tickets Kerberos roubados funcionam até expirarem (Pass-the-Ticket)."
+     ],
+     "blue": [
+      "Credential Guard e LSA protection ligados (padrão em Windows 11 modernos com hardware compatível).",
+      "Contas Tier 0 só fazem logon em sistemas Tier 0 (GPO 'Deny log on').",
+      "EDR que detecta acesso ao LSASS."
+     ]
+    },
+    {
+     "tip": "Mitigações de Pass-the-Hash: LAPS, Credential Guard, Protected Users, restringir logon de admins e desligar NTLM onde possível."
+    }
+   ]
+  },
+  {
+   "title": "Ataques ao Kerberos",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O SOC vê um único usuário do marketing pedir tickets de serviço para 47 SPNs diferentes em 30 segundos, todos com cifra RC4.",
+      "ask": "O que está acontecendo e o que fazer?",
+      "answer": "Assinatura clássica de <b>Kerberoasting</b>. Isolar a máquina e a conta, identificar quais contas de serviço tiveram tickets pedidos e <b>trocar as senhas delas</b> por senhas longas aleatórias (ou migrar para gMSA). Desligar RC4 e alertar 4769 em massa."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Script oficial de reset do krbtgt",
+       "what": "Script da Microsoft que troca a senha do krbtgt com checagens de replicação.",
+       "simple": "Troca a 'chave mestra' que assina todos os tickets do domínio, de forma controlada.",
+       "analogy": "É trocar o carimbo oficial do cartório depois de descobrir que alguém copiou.",
+       "problem": [
+        "Um Golden Ticket forjado continua valendo por anos se o krbtgt nunca muda.",
+        "Após duas trocas (com intervalo), tickets forjados com a chave antiga deixam de funcionar."
+       ],
+       "does": [
+        "Troque periodicamente (ex.: a cada 180 dias) e após incidentes.",
+        "Duas trocas: a primeira invalida a chave atual para novos tickets; a segunda remove a chave anterior.",
+        "Espere a replicação e o tempo de vida dos tickets entre elas."
+       ],
+       "how": [
+        "Baixe o script New-KrbtgtKeys.ps1 (repositório oficial da Microsoft no GitHub).",
+        "Rode em modo simulação, depois a 1ª troca, aguarde, e a 2ª troca."
+       ],
+       "ex": "Depois de um incidente com suspeita de DCSync, a equipe troca o krbtgt duas vezes em 24h.",
+       "vs": [
+        [
+         "Trocar a senha do Administrator",
+         "Não invalida Golden Tickets; só o krbtgt invalida."
+        ]
+       ],
+       "code": "# Ver quando o krbtgt foi trocado pela última vez\nGet-ADUser krbtgt -Properties PasswordLastSet | Select-Object PasswordLastSet",
+       "exam": "Golden Ticket → trocar a senha do krbtgt duas vezes.",
+       "terms": [
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "krbtgt",
+         "A conta do AD cuja chave assina todos os TGTs. Se vazar, o atacante forja tickets (Golden Ticket)."
+        ],
+        [
+         "DCSync",
+         "Técnica que finge ser um DC para pedir a replicação dos hashes de senha."
+        ]
+       ],
+       "group": "Kerberos seguro"
+      }
+     ]
+    },
+    {
+     "analogy": "Kerberoasting é pegar vários cadeados trancados (tickets) que qualquer um pode pedir e levar para casa para testar combinações com calma. Se a combinação for '1234', abre rápido; se for aleatória e longa, nunca abre."
+    },
+    {
+     "h": "Ataque × sinal × defesa"
+    },
+    {
+     "table": [
+      [
+       "Ataque",
+       "O que o atacante precisa",
+       "Sinal de detecção",
+       "Defesa"
+      ],
+      [
+       "Kerberoasting",
+       "Qualquer conta do domínio",
+       "Muitos 4769 de um usuário, especialmente com cifra RC4 (0x17)",
+       "gMSA, senhas de 25+ caracteres, só AES, honeypot de SPN"
+      ],
+      [
+       "AS-REP roasting",
+       "Nenhuma senha (lista de usuários)",
+       "4768 sem pré-autenticação para a conta",
+       "Exigir pré-autenticação em todas as contas"
+      ],
+      [
+       "Golden Ticket",
+       "Hash do krbtgt",
+       "TGTs com validade/atributos anômalos, uso sem 4768 correspondente",
+       "Proteger Tier 0; trocar krbtgt 2x em incidente"
+      ],
+      [
+       "Silver Ticket",
+       "Hash da conta do serviço",
+       "Acessos ao serviço sem 4769 no DC",
+       "gMSA; validação de PAC"
+      ],
+      [
+       "Unconstrained delegation",
+       "Admin no servidor com delegação",
+       "Delegação configurada em servidores não-DC",
+       "Remover; usar constrained/RBCD; Protected Users"
+      ]
+     ]
+    },
+    {
+     "red": "Kerberoasting é silencioso e não exige privilégio: é das primeiras coisas que um atacante tenta dentro de um domínio.",
+     "blue": [
+      "Inventário de contas de usuário com SPN; migrar para gMSA.",
+      "Alertar em volume anormal de 4769 e em tickets RC4.",
+      "Conta 'isca' com SPN e senha enorme: qualquer pedido de ticket para ela é alerta."
+     ]
+    },
+    {
+     "tip": "Troca do krbtgt: duas vezes, com intervalo maior que o tempo de vida dos tickets (ex.: 10–24h), para invalidar Golden Tickets sem quebrar a replicação."
+    }
+   ]
+  },
+  {
+   "title": "Dominar o domínio: DCSync, ACLs e AD CS",
+   "blocks": [
+    {
+     "scene": {
+      "story": "O log do DC mostra uma solicitação de replicação de diretório vinda de um notebook do financeiro, usando a conta 'svc-sync-antigo'.",
+      "ask": "Qual a gravidade?",
+      "answer": "Máxima: é a assinatura de <b>DCSync</b>. Notebooks não replicam AD. Assuma que todos os hashes (inclusive krbtgt) vazaram: contenha a máquina, desative a conta, remova os direitos de replicação dela, troque o krbtgt 2x e as senhas privilegiadas, e investigue o caminho."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Auditoria de permissões de replicação",
+       "what": "Verificar quais contas têm os direitos que permitem DCSync.",
+       "simple": "Descobrir quem, além dos DCs, consegue pedir uma cópia de todas as senhas do domínio.",
+       "analogy": "É conferir quem tem a chave da sala dos arquivos-mestre.",
+       "problem": [
+        "Uma conta de uma ferramenta antiga mantém o direito de replicação e vira porta de entrada.",
+        "Você remove o direito das contas que não precisam e alerta qualquer uso fora dos DCs."
+       ],
+       "does": [
+        "Os direitos ficam na ACL da raiz do domínio (DC=empresa,DC=local).",
+        "Ferramentas: PingCastle, BloodHound, ou PowerShell lendo a ACL."
+       ],
+       "how": [
+        "Liste a ACL da raiz do domínio e filtre os GUIDs de replicação.",
+        "Mantenha só DCs, Domain Controllers, Enterprise Domain Controllers, Administrators e a conta do Entra Connect (protegida)."
+       ],
+       "ex": "A revisão encontra 'svc-backup-2016' com Replicating Directory Changes All. Direito removido e conta desativada.",
+       "vs": [
+        [
+         "Microsoft Defender for Identity",
+         "MDI alerta o DCSync em tempo real; a auditoria de ACL previne."
+        ]
+       ],
+       "code": "(Get-Acl \"AD:DC=empresa,DC=local\").Access |\n  Where-Object { $_.ObjectType -in '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2','1131f6ad-9c07-11d1-f79f-00c04fc2dcd2' } |\n  Select-Object IdentityReference, ObjectType",
+       "terms": [
+        [
+         "ACL",
+         "Access Control List: a lista de quem pode fazer o quê num objeto (pasta, arquivo, objeto do AD)."
+        ],
+        [
+         "domínio",
+         "No AD, o conjunto de usuários, computadores e políticas administrados juntos (ex.: empresa.local)."
+        ],
+        [
+         "DC",
+         "Domain Controller: servidor que guarda a base do AD e autentica os logins do domínio."
+        ],
+        [
+         "Entra Connect",
+         "Ferramenta que sincroniza usuários e grupos do AD local para o Entra ID."
+        ],
+        [
+         "DCSync",
+         "Técnica que finge ser um DC para pedir a replicação dos hashes de senha."
+        ],
+        [
+         "PowerShell",
+         "Linguagem e terminal de automação da Microsoft; usado para administrar AD e Entra."
+        ]
+       ],
+       "group": "Detectar abuso"
+      }
+     ]
+    },
+    {
+     "analogy": "DCSync é ligar para o cartório se passando por outro cartório e pedir 'me manda a cópia de todas as assinaturas'. O cartório confere só se você tem o crachá de 'cartório', não se você é mesmo um."
+    },
+    {
+     "h": "ACLs perigosas sobre objetos"
+    },
+    {
+     "table": [
+      [
+       "Permissão",
+       "O que permite"
+      ],
+      [
+       "GenericAll",
+       "Controle total do objeto (resetar senha, mudar membros)"
+      ],
+      [
+       "WriteDACL",
+       "Reescrever as permissões e se dar GenericAll"
+      ],
+      [
+       "WriteOwner",
+       "Virar dono e então mudar as permissões"
+      ],
+      [
+       "GenericWrite / WriteProperty",
+       "Alterar atributos (ex.: adicionar SPN para Kerberoasting dirigido, scriptPath)"
+      ],
+      [
+       "AddMember (Self)",
+       "Adicionar-se ao grupo"
+      ],
+      [
+       "Extended right: Reset password",
+       "Trocar a senha sem saber a atual"
+      ],
+      [
+       "DS-Replication-Get-Changes(-All)",
+       "DCSync"
+      ]
+     ]
+    },
+    {
+     "red": "O atacante não precisa ser Domain Admin para fazer DCSync: basta comprometer uma conta que recebeu, anos atrás, a permissão de replicação para uma ferramenta de sincronização.",
+     "blue": [
+      "Auditar quem tem direitos de replicação no domínio (além dos DCs e grupos padrão).",
+      "Alertar evento 4662 com os GUIDs de replicação vindos de máquinas que não são DCs (ou usar MDI).",
+      "Revisar ACLs de objetos Tier 0 e do AdminSDHolder."
+     ]
+    },
+    {
+     "tip": "A conta do Entra Connect (MSOL_/sync) tem direitos de replicação para sincronizar hashes: trate o servidor do Entra Connect como Tier 0."
+    }
+   ]
+  },
+  {
+   "title": "Modelo de tiers e acesso privilegiado",
+   "blocks": [
+    {
+     "scene": {
+      "story": "A empresa tem 25 Domain Admins, todos usando a mesma conta para e-mail, navegação e administração.",
+      "ask": "Por onde começar a arrumar?",
+      "answer": "1) Reduzir Domain Admins ao mínimo (2–4). 2) Contas admin separadas. 3) Definir o Tier 0 (DCs, Entra Connect, AD CS, backup/hypervisor dos DCs). 4) Bloquear logon de Tier 0 em Tier 1/2. 5) PAWs para os admins Tier 0. 6) Protected Users e alertas de mudança de grupos privilegiados."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "PAW (Privileged Access Workstation)",
+       "what": "Computador dedicado só para tarefas administrativas sensíveis.",
+       "simple": "Um computador 'limpo', sem e-mail e sem navegação, usado só para administrar o que é crítico.",
+       "analogy": "É o carro-forte: não é usado para levar as crianças na escola.",
+       "problem": [
+        "Admins administram o AD do mesmo notebook em que abrem e-mails e navegam: um phishing já chega no Tier 0.",
+        "A PAW não tem as portas de entrada comuns (e-mail, web livre) e só acessa sistemas de administração."
+       ],
+       "does": [
+        "Hardware confiável, Secure Boot, Credential Guard, BitLocker.",
+        "Lista de aplicativos permitidos (WDAC/AppLocker).",
+        "Sem e-mail e com navegação restrita aos portais de administração.",
+        "Gerenciada pelo próprio Tier 0."
+       ],
+       "how": [
+        "Separe máquinas (ou, no mínimo, VM com isolamento forte).",
+        "Restrinja com GPO/Intune que contas Tier 0 só logam em PAWs."
+       ],
+       "ex": "Os 3 administradores Tier 0 têm notebooks PAW; o e-mail deles fica num segundo computador comum.",
+       "vs": [
+        [
+         "Jump server",
+         "Jump server é um servidor intermediário; a PAW é a estação de onde se parte. Um jump server acessado de máquina comprometida não protege nada."
+        ]
+       ],
+       "exam": "Administração do Tier 0 deve partir de PAW.",
+       "terms": [
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Intune",
+         "Serviço da Microsoft que gerencia dispositivos e diz se estão em conformidade (compliant)."
+        ],
+        [
+         "Tier 0",
+         "O nível mais crítico: DCs, AD, Entra Connect, PKI e contas que os administram."
+        ],
+        [
+         "PAW",
+         "Privileged Access Workstation: computador dedicado e blindado só para tarefas administrativas."
+        ]
+       ],
+       "group": "Acesso privilegiado"
+      },
+      {
+       "name": "Authentication policies e silos",
+       "what": "Recurso do AD que restringe ONDE contas privilegiadas podem fazer logon e limita a vida do TGT.",
+       "simple": "Uma regra que diz: 'a conta adm-t0-ana só consegue entrar a partir destas PAWs e nestes DCs'.",
+       "analogy": "É o crachá do diretor que só funciona nas catracas do andar da diretoria.",
+       "problem": [
+        "Mesmo com a senha do admin Tier 0, o atacante loga de qualquer máquina.",
+        "Fora das máquinas do silo, o Kerberos recusa o TGT para aquela conta."
+       ],
+       "does": [
+        "Requer nível funcional 2012 R2+ e Kerberos armoring (FAST).",
+        "Combina com Protected Users.",
+        "Policy define TGT lifetime e de quais dispositivos aceitar."
+       ],
+       "how": [
+        "Ative o suporte a claims/armoring por GPO.",
+        "Crie a authentication policy e o silo.",
+        "Associe contas Tier 0, PAWs e DCs ao silo."
+       ],
+       "ex": "A senha do adm-t0-ana vazou num incidente, mas o atacante não conseguiu usá-la fora das PAWs.",
+       "vs": [
+        [
+         "GPO Deny log on",
+         "A GPO bloqueia nos computadores; o silo bloqueia no DC, no momento de emitir o ticket."
+        ]
+       ],
+       "code": "New-ADAuthenticationPolicy -Name \"T0-Admins\" -UserTGTLifetimeMins 240\nNew-ADAuthenticationPolicySilo -Name \"Tier0\" -UserAuthenticationPolicy \"T0-Admins\" -Enforce",
+       "terms": [
+        [
+         "GPO",
+         "Group Policy Object: conjunto de configurações aplicadas automaticamente a usuários e computadores."
+        ],
+        [
+         "Kerberos",
+         "Protocolo de autenticação por tickets usado pelo AD. Evita mandar a senha pela rede."
+        ],
+        [
+         "TGT",
+         "Ticket-Granting Ticket: o 'passe' recebido no login, usado para pedir tickets de serviços."
+        ],
+        [
+         "Tier 0",
+         "O nível mais crítico: DCs, AD, Entra Connect, PKI e contas que os administram."
+        ],
+        [
+         "policy",
+         "Documento de regras de permissão (na AWS, JSON com Effect, Action, Resource, Condition)."
+        ]
+       ],
+       "group": "Acesso privilegiado"
+      }
+     ]
+    },
+    {
+     "analogy": "Num banco, quem tem a chave do cofre-forte não usa a mesma chave para abrir o armário do zelador, e não carrega essa chave no ônibus. Cada nível de chave fica em seu nível de ambiente."
+    },
+    {
+     "h": "Tiers na prática"
+    },
+    {
+     "table": [
+      [
+       "Tier",
+       "O que tem",
+       "Quem administra",
+       "Onde loga"
+      ],
+      [
+       "0",
+       "DCs, AD, Entra Connect, AD CS, AD FS, PAM, hypervisor dos DCs",
+       "Pouquíssimas contas adm-t0",
+       "Só em PAWs e sistemas Tier 0"
+      ],
+      [
+       "1",
+       "Servidores de aplicação, bancos",
+       "Contas adm-t1",
+       "Servidores Tier 1 (via jump server/PAW)"
+      ],
+      [
+       "2",
+       "Estações, notebooks, impressoras",
+       "Suporte com adm-t2 + LAPS",
+       "Estações"
+      ]
+     ]
+    },
+    {
+     "list": [
+      "Implemente com GPOs 'Deny log on locally/through RDP' para contas Tier 0 em servidores e estações.",
+      "Coloque admins Tier 0 em Protected Users e use authentication policies/silos.",
+      "Comece pelo Tier 0: é pequeno e é o que mais importa."
+     ]
+    },
+    {
+     "red": "Sem tiers, basta encontrar UMA máquina onde um admin poderoso fez logon recentemente.",
+     "blue": "Com tiers, comprometer uma estação dá no máximo o Tier 2; o caminho para o Tier 0 fica bloqueado."
+    },
+    {
+     "tip": "Pergunta clássica: 'Domain Admin pode fazer logon na estação do usuário para dar suporte?' → Não. Use conta Tier 2 e LAPS."
+    }
+   ]
+  },
+  {
+   "title": "Detecção: eventos e ferramentas",
+   "blocks": [
+    {
+     "scene": {
+      "story": "Às 2h de um domingo: evento 4720 (conta 'suporte2' criada), seguido de 4728 (adicionada a Domain Admins) e, 10 minutos depois, 1102 no mesmo DC.",
+      "ask": "Como você lê essa sequência?",
+      "answer": "Criação de conta de persistência, escalada para Domain Admins e <b>apagamento do log</b> para esconder. Incidente crítico: desativar a conta, verificar quem a criou (evento 4720 traz o autor), revisar outras mudanças e acionar a resposta a incidentes."
+     }
+    },
+    {
+     "tools": [
+      {
+       "name": "Microsoft Defender for Identity (MDI)",
+       "what": "Sensor nos DCs (e AD FS/AD CS/Entra Connect) que detecta ataques de identidade e envia alertas ao Defender XDR.",
+       "simple": "Um 'alarme' especializado em AD: reconhece Kerberoasting, DCSync, Pass-the-Ticket e outros padrões.",
+       "analogy": "É o segurança que conhece todos os golpes de cartório e grita quando vê um.",
+       "problem": [
+        "Os ataques ao AD se parecem com tráfego normal e ninguém percebe.",
+        "Alertas prontos, linha do tempo da entidade e integração com resposta (desativar usuário)."
+       ],
+       "does": [
+        "Sensor instalado nos DCs (e servidores de identidade Tier 0).",
+        "Detecções: reconhecimento, credenciais, movimento lateral, dominância.",
+        "Recomendações de postura (Secure Score de identidade)."
+       ],
+       "how": [
+        "Licenciamento (ex.: Microsoft 365 E5 ou MDI avulso).",
+        "Instale o sensor em todos os DCs.",
+        "Configure a auditoria exigida e a conta de serviço (gMSA)."
+       ],
+       "ex": "Alerta: 'Suspected DCSync attack (replication of directory services)' a partir de NB-FIN-07. O SOC isola a máquina em minutos.",
+       "vs": [
+        [
+         "SIEM (Sentinel/Splunk)",
+         "SIEM correlaciona tudo; MDI traz detecções especializadas em identidade. Usados juntos."
+        ],
+        [
+         "PingCastle",
+         "PingCastle avalia configuração; MDI detecta ataques ao vivo."
+        ]
+       ],
+       "exam": "Detecção de ataques ao AD local (Kerberoasting, DCSync, PtH) = Defender for Identity.",
+       "terms": [
+        [
+         "identidade",
+         "Quem (ou o quê) está pedindo acesso: pessoa, computador, aplicação ou serviço."
+        ],
+        [
+         "AD FS",
+         "Active Directory Federation Services: servidor de federação local (SAML/WS-Fed) da Microsoft."
+        ],
+        [
+         "Entra Connect",
+         "Ferramenta que sincroniza usuários e grupos do AD local para o Entra ID."
+        ],
+        [
+         "gMSA",
+         "Group Managed Service Account: conta de serviço cuja senha longa é gerada e trocada pelo AD."
+        ],
+        [
+         "Tier 0",
+         "O nível mais crítico: DCs, AD, Entra Connect, PKI e contas que os administram."
+        ],
+        [
+         "Kerberoasting",
+         "Ataque que pede tickets de serviço e tenta quebrar offline a senha da conta de serviço."
+        ],
+        [
+         "DCSync",
+         "Técnica que finge ser um DC para pedir a replicação dos hashes de senha."
+        ]
+       ],
+       "group": "Detecção"
+      },
+      {
+       "name": "Honeytokens (contas-isca)",
+       "what": "Contas, SPNs ou credenciais falsas que ninguém legítimo usa; qualquer uso gera alerta.",
+       "simple": "Uma 'armadilha': uma conta que parece valiosa mas que, se alguém mexer, toca o alarme.",
+       "analogy": "É a nota marcada no caixa: se aparecer em circulação, você sabe que houve roubo.",
+       "problem": [
+        "Atacantes fazem reconhecimento silencioso e só são vistos tarde demais.",
+        "Pedido de ticket para o SPN-isca ou login na conta-isca = alerta de altíssima confiança."
+       ],
+       "does": [
+        "Conta com SPN e senha enorme (isca para Kerberoasting).",
+        "Conta 'adm-backup' com descrição atraente e sem uso.",
+        "Pode ser marcada como honeytoken no MDI."
+       ],
+       "how": [
+        "Crie a conta-isca, sem permissões reais.",
+        "Alerte 4769/4768/4625 envolvendo ela."
+       ],
+       "ex": "Às 10h12, um 4769 para MSSQLSvc/sql-legado (SPN-isca). Ninguém legítimo usa isso: alguém está fazendo Kerberoasting.",
+       "vs": [
+        [
+         "Detecção por volume",
+         "Detecção por volume tem falsos positivos; honeytoken quase nunca tem."
+        ]
+       ],
+       "terms": [
+        [
+         "SPN",
+         "Service Principal Name: o 'nome' de um serviço no Kerberos (ex.: MSSQLSvc/sql01). Ligado a uma conta."
+        ],
+        [
+         "Kerberoasting",
+         "Ataque que pede tickets de serviço e tenta quebrar offline a senha da conta de serviço."
+        ]
+       ],
+       "group": "Detecção"
+      }
+     ]
+    },
+    {
+     "analogy": "Os Event IDs são os códigos do rádio da segurança: '4625' é 'alguém errou a senha na porta', '4728' é 'alguém ganhou uma chave nova', '1102' é 'alguém apagou as gravações'."
+    },
+    {
+     "h": "Cola de Event IDs"
+    },
+    {
+     "table": [
+      [
+       "ID",
+       "Significado",
+       "Por que importa"
+      ],
+      [
+       "4624 / 4625",
+       "Logon bem-sucedido / falha",
+       "Tipo de logon, origem; muitas 4625 = força bruta/spray"
+      ],
+      [
+       "4740",
+       "Conta bloqueada",
+       "Ataques de senha"
+      ],
+      [
+       "4768",
+       "TGT solicitado",
+       "Logons; AS-REP sem pré-autenticação"
+      ],
+      [
+       "4769",
+       "Ticket de serviço solicitado",
+       "Kerberoasting (volume, RC4)"
+      ],
+      [
+       "4771",
+       "Falha na pré-autenticação Kerberos",
+       "Senha errada via Kerberos (spray)"
+      ],
+      [
+       "4776",
+       "Validação NTLM no DC",
+       "Uso de NTLM, spray via NTLM"
+      ],
+      [
+       "4720 / 4726",
+       "Usuário criado / excluído",
+       "Contas de persistência"
+      ],
+      [
+       "4728 / 4732 / 4756",
+       "Membro adicionado a grupo global / local / universal",
+       "Escalada (ex.: Domain Admins)"
+      ],
+      [
+       "4662",
+       "Operação em objeto do AD",
+       "DCSync (GUIDs de replicação)"
+      ],
+      [
+       "5136",
+       "Objeto do diretório modificado",
+       "Mudanças em GPO, ACLs, AdminSDHolder"
+      ],
+      [
+       "1102",
+       "Log de segurança apagado",
+       "Tentativa de esconder rastros"
+      ]
+     ]
+    },
+    {
+     "red": "Atacantes evitam ferramentas barulhentas e misturam-se ao tráfego normal; muitos ambientes nem enviam os logs dos DCs ao SIEM.",
+     "blue": "Comece pelo básico de alto valor: alterações em grupos privilegiados, 4769 anômalos, 4662 de replicação fora dos DCs, 1102 e logons de contas Tier 0 fora das PAWs."
+    },
+    {
+     "tip": "4728 = adicionado a grupo GLOBAL (ex.: Domain Admins). 4732 = grupo LOCAL. 4756 = grupo UNIVERSAL."
+    }
+   ]
+  }
+ ]
+}

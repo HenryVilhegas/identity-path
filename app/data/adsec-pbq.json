@@ -1,0 +1,63 @@
+[
+ {
+  "id": "adsec-p-1",
+  "type": "log",
+  "title": "Caça: o que é isso?",
+  "intro": "Eventos de um DC em 40 segundos.",
+  "log": "10:12:01 4769 Account=marcos@EMPRESA Service=svc-sql   EncType=0x17 Client=10.1.4.77\n10:12:01 4769 Account=marcos@EMPRESA Service=svc-web   EncType=0x17 Client=10.1.4.77\n10:12:02 4769 Account=marcos@EMPRESA Service=svc-bkp   EncType=0x17 Client=10.1.4.77\n... 44 eventos semelhantes ...\n10:12:40 4769 Account=marcos@EMPRESA Service=MSSQLSvc/sql-legado (honeytoken) EncType=0x17",
+  "question": "Qual a conclusão?",
+  "options": [
+   "Kerberoasting a partir da máquina 10.1.4.77",
+   "Uso normal de aplicações",
+   "Password spray",
+   "DCSync"
+  ],
+  "answer": 0,
+  "why": "Muitos tickets de serviço RC4 em segundos, incluindo o SPN-isca. Isolar a máquina e trocar as senhas das contas de serviço."
+ },
+ {
+  "id": "adsec-p-2",
+  "type": "log",
+  "title": "Caça: replicação estranha",
+  "intro": "Evento no DC01.",
+  "log": "4662  An operation was performed on an object\nSubject: EMPRESA\\svc-sync-antigo\nObject: DC=empresa,DC=local\nProperties: {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} (DS-Replication-Get-Changes-All)\nOrigem: NB-FIN-07 (10.1.6.23)",
+  "question": "O que está acontecendo?",
+  "options": [
+   "DCSync a partir de um notebook",
+   "Replicação normal entre DCs",
+   "Sincronização do Entra Connect",
+   "Backup do AD"
+  ],
+  "answer": 0,
+  "why": "Replicação de mudanças (incluindo segredos) pedida por um notebook = DCSync. Assuma vazamento de todos os hashes."
+ },
+ {
+  "id": "adsec-p-3",
+  "type": "match",
+  "title": "Ataque → evento",
+  "intro": "Ligue o ataque ao sinal mais típico.",
+  "pairs": [
+   [
+    "Password spray",
+    "Muitos 4625/4771 em contas diferentes"
+   ],
+   [
+    "Kerberoasting",
+    "Rajada de 4769 com RC4"
+   ],
+   [
+    "DCSync",
+    "4662 com GUIDs de replicação fora de DC"
+   ],
+   [
+    "Escalada por grupo",
+    "4728 em Domain Admins"
+   ],
+   [
+    "Esconder rastros",
+    "1102"
+   ]
+  ],
+  "why": "Saber o evento certo acelera a investigação."
+ }
+]

@@ -1,0 +1,57 @@
+[
+ {
+  "id": "cloud-t-1",
+  "topic": "AWS IAM para quem vem do AD",
+  "q": "Descubra com qual identidade o AWS CLI está autenticado.",
+  "a": [
+   "aws\\s+sts\\s+get-caller-identity"
+  ],
+  "ex": "aws sts get-caller-identity",
+  "out": "{\n  \"UserId\": \"AROA...:ana\",\n  \"Account\": \"111122223333\",\n  \"Arn\": \"arn:aws:sts::111122223333:assumed-role/AWSReservedSSO_ReadOnly_abc/ana\"\n}",
+  "why": "assumed-role/AWSReservedSSO_... = sessão do Identity Center."
+ },
+ {
+  "id": "cloud-t-2",
+  "topic": "AWS IAM Identity Center + Entra ID",
+  "q": "Faça login no perfil 'dev' configurado com o Identity Center.",
+  "a": [
+   "aws\\s+sso\\s+login\\s+--profile\\s+dev"
+  ],
+  "ex": "aws sso login --profile dev",
+  "out": "Attempting to automatically open the SSO authorization page...\nSuccessfully logged into Start URL: https://empresa.awsapps.com/start",
+  "why": "Credenciais temporárias, sem access keys."
+ },
+ {
+  "id": "cloud-t-3",
+  "topic": "AWS IAM para quem vem do AD",
+  "q": "Gere e baixe o credential report da conta.",
+  "a": [
+   "aws\\s+iam\\s+(generate|get)-credential-report"
+  ],
+  "ex": "aws iam generate-credential-report",
+  "out": "{\n  \"State\": \"COMPLETE\"\n}",
+  "why": "Depois: aws iam get-credential-report (CSV em base64) para ver usuários, MFA e idade das chaves."
+ },
+ {
+  "id": "cloud-t-4",
+  "topic": "Como a AWS decide: avaliação de políticas",
+  "q": "Simule se a usuária ana pode apagar buckets (s3:DeleteBucket).",
+  "a": [
+   "aws\\s+iam\\s+simulate-principal-policy\\s+--policy-source-arn\\s+\\S+\\s+--action-names\\s+s3:deletebucket"
+  ],
+  "ex": "aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::111122223333:user/ana --action-names s3:DeleteBucket",
+  "out": "{ \"EvaluationResults\": [ { \"EvalActionName\": \"s3:DeleteBucket\", \"EvalDecision\": \"implicitDeny\" } ] }",
+  "why": "implicitDeny = nenhuma política permite."
+ },
+ {
+  "id": "cloud-t-5",
+  "topic": "Como a AWS decide: avaliação de políticas",
+  "q": "Liste os achados do IAM Access Analyzer.",
+  "a": [
+   "aws\\s+accessanalyzer\\s+list-findings\\s+--analyzer-arn\\s+\\S+"
+  ],
+  "ex": "aws accessanalyzer list-findings --analyzer-arn arn:aws:access-analyzer:us-east-1:111122223333:analyzer/org",
+  "out": "{ \"findings\": [ { \"resourceType\": \"AWS::IAM::Role\", \"resource\": \"arn:aws:iam::...:role/deploy-antigo\", \"status\": \"ACTIVE\", \"principal\": {\"AWS\": \"999988887777\"} } ] }",
+  "why": "Role confiando numa conta externa desconhecida."
+ }
+]

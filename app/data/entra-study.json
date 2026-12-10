@@ -1,0 +1,109 @@
+{
+ "level": "Módulo 6",
+ "sections": [
+  {
+   "title": "Tenant, usuários e grupos",
+   "blocks": [
+    {
+     "list": [
+      "<b>Tenant</b>: a instância do Entra ID da organização (ID único + domínio inicial empresa.onmicrosoft.com + domínios próprios verificados).",
+      "Usuários: <b>membros</b> (internos) e <b>convidados</b> (B2B). Origem: <b>cloud-only</b> ou <b>sincronizados</b> do AD.",
+      "Grupos: <b>Security</b> (permissões) e <b>Microsoft 365</b> (colaboração: Teams, SharePoint, caixa compartilhada). Associação <b>atribuída</b> ou <b>dinâmica</b> (regra por atributo, exige P1).",
+      "<b>Administrative units</b>: recortes do tenant para delegar administração (ex.: helpdesk de SP só gerencia usuários de SP).",
+      "Licenças: <b>Free</b> (básico + security defaults), <b>P1</b> (Conditional Access, grupos dinâmicos, híbrido avançado), <b>P2</b> (Identity Protection, PIM), além do <b>Entra ID Governance</b> e do <b>Entra Suite</b>.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Entra admin center, Microsoft Graph PowerShell. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Papéis de administrador e Azure RBAC",
+   "blocks": [
+    {
+     "list": [
+      "Dois mundos de papéis: <b>papéis do Entra</b> (administram o diretório: usuários, apps, políticas) e <b>Azure RBAC</b> (administram recursos do Azure: VMs, storage, assinaturas).",
+      "Papéis do Entra mais importantes: <b>Global Administrator</b> (tudo), <b>Privileged Role Administrator</b> (atribui papéis), <b>Security Administrator</b>, <b>Conditional Access Administrator</b>, <b>User Administrator</b>, <b>Helpdesk Administrator</b>, <b>Application Administrator</b>.",
+      "Azure RBAC: <b>Owner</b> (tudo + dar acesso), <b>Contributor</b> (tudo menos dar acesso), <b>Reader</b>, <b>User Access Administrator</b>. Escopos: management group → subscription → resource group → recurso (herança para baixo).",
+      "Recomendação: menos de 5 Global Administrators, todos com PIM e MFA resistente a phishing, e 2 contas <b>break-glass</b> excluídas das políticas normais.",
+      "Um Global Administrator pode se elevar para User Access Administrator na raiz do Azure (elevate access): ele pode virar dono de tudo no Azure também.",
+      "🧰 <b>Ferramentas desta seção</b>: Contas break-glass. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Conditional Access",
+   "blocks": [
+    {
+     "list": [
+      "<b>Conditional Access</b> (P1) é o motor de políticas 'SE... ENTÃO...' do Entra ID, avaliado <b>depois</b> da primeira autenticação.",
+      "<b>Atribuições</b>: usuários/grupos/papéis, apps (ou ações do usuário), condições (risco, plataforma, local, app cliente, filtro de dispositivo).",
+      "<b>Controles</b>: bloquear, ou conceder exigindo MFA/força de autenticação, dispositivo compliant/híbrido, app aprovado, termos de uso; e controles de <b>sessão</b> (frequência de login, app restrictions).",
+      "Todas as políticas aplicáveis valem ao mesmo tempo: <b>bloqueio vence</b>; os requisitos se somam.",
+      "Comece em <b>report-only</b>, use a ferramenta <b>What If</b> e tenha as break-glass excluídas. <b>Security defaults</b> é a alternativa gratuita e simples (sem personalização).",
+      "🧰 <b>Ferramentas desta seção</b>: What If, Named locations. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Identity Protection e riscos",
+   "blocks": [
+    {
+     "list": [
+      "<b>Identity Protection</b> (P2) calcula risco com base nos sinais da Microsoft (trilhões por dia).",
+      "<b>Risco de entrada</b> (sign-in risk): esse login específico parece não ser do dono? Ex.: IP anônimo (Tor), viagem atípica, propriedades estranhas, token anômalo, IP malicioso.",
+      "<b>Risco de usuário</b> (user risk): a conta parece comprometida? Ex.: <b>credenciais vazadas</b> encontradas na internet, atividade de ameaça confirmada.",
+      "Resposta automática por Conditional Access: risco de entrada → exigir MFA; risco de usuário alto → exigir troca segura de senha (ou bloquear).",
+      "Analistas investigam nos relatórios Risky users / Risky sign-ins e podem confirmar comprometimento ou descartar.",
+      "🧰 <b>Ferramentas desta seção</b>: Microsoft Entra ID Protection. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Apps, service principals e managed identities",
+   "blocks": [
+    {
+     "list": [
+      "<b>App registration</b>: a definição global do app (client ID, URIs, permissões). <b>Enterprise application / service principal</b>: a instância do app no seu tenant, onde ficam atribuições e consentimentos.",
+      "Apps se autenticam com <b>segredo</b> (client secret, evite), <b>certificado</b> (melhor) ou <b>federação de identidade de workload</b> (sem segredo, ex.: GitHub Actions via OIDC).",
+      "<b>Managed identity</b>: identidade gerenciada pelo Azure para um recurso (VM, Function, App Service). Sem segredo para guardar ou vazar. System-assigned (morre com o recurso) ou user-assigned (reutilizável).",
+      "Permissões <b>application</b> no Graph (ex.: Mail.Read de todo o tenant, RoleManagement.ReadWrite.Directory) são poderosas como um admin: exigem consentimento do admin e revisão.",
+      "Identidades de workload precisam de dono, inventário, credenciais com validade curta e monitoramento (Workload ID / Conditional Access para workloads).",
+      "🧰 <b>Ferramentas desta seção</b>: Managed identities, Workload identity federation. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Logs e monitoramento",
+   "blocks": [
+    {
+     "list": [
+      "<b>Sign-in logs</b>: cada tentativa de login (usuário, app, IP, local, dispositivo, resultado, MFA, políticas de CA aplicadas). Há também logs de entrada não interativa, de service principals e de managed identities.",
+      "<b>Audit logs</b>: mudanças no diretório (usuário criado, grupo alterado, política de CA editada, app consentido).",
+      "Códigos de erro úteis: <b>50126</b> senha inválida · <b>50053</b> conta bloqueada (smart lockout/IP malicioso) · <b>50074/50076</b> MFA exigido · <b>500121</b> MFA falhou/negado · <b>53003</b> bloqueado por Conditional Access · <b>50057</b> conta desativada.",
+      "Retenção no portal é limitada (7 dias no Free, 30 no P1/P2). Para guardar mais e correlacionar, envie por <b>diagnostic settings</b> para Log Analytics/<b>Microsoft Sentinel</b>, storage ou Event Hub.",
+      "Consultas em <b>KQL</b> nas tabelas SigninLogs e AuditLogs.",
+      "🧰 <b>Ferramentas desta seção</b>: Diagnostic settings + Microsoft Sentinel. Detalhes no cartão 🧰 Caixa de ferramentas."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "External ID: convidados e clientes",
+   "blocks": [
+    {
+     "list": [
+      "<b>B2B collaboration</b>: convidar usuários de outras empresas como <b>convidados</b> (userType Guest); eles usam a própria identidade (da empresa deles, Microsoft ou Google).",
+      "<b>Cross-tenant access settings</b>: controlam quais tenants podem colaborar e se você confia no MFA e no dispositivo compliant do tenant parceiro.",
+      "<b>B2B direct connect</b>: canais compartilhados do Teams sem criar convidado.",
+      "<b>Entra External ID para clientes</b> (CIAM): cadastro e login dos clientes do seu app (sucessor do Azure AD B2C para novos projetos).",
+      "Governança de convidados: revisões de acesso periódicas, expiração e restrição de quem pode convidar."
+     ]
+    }
+   ]
+  }
+ ]
+}

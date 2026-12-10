@@ -1,0 +1,48 @@
+{
+ "level": "Plano",
+ "sections": [
+  {
+   "title": "Como este app funciona",
+   "blocks": [
+    {
+     "list": [
+      "Cada módulo tem: <b>Resumo</b>, <b>Estudar a fundo</b> (🎬 cenário, 🧠 analogia, tabelas, 🔴 atacante / 🔵 defensor), <b>🧰 Caixa de ferramentas</b>, flashcards, quiz com explicação de cada erro, terminal, cenários práticos e simulado.",
+      "Tudo que você erra vai para o <b>caderno de erros</b> e volta em 1, 3, 7, 14 e 30 dias.",
+      "<b>🕹️ Simuladores</b>: Conditional Access, fluxos de protocolo animados (Kerberos, OIDC, SAML), decodificador de JWT e calculadora de permissão efetiva.",
+      "<b>🤖 Tirar dúvidas</b>: busca em todo o material (e IA opcional com a sua chave).",
+      "Termos técnicos em inglês (como no mercado), explicação em português."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ordem de estudo",
+   "blocks": [
+    {
+     "list": [
+      "<b>1 Fundamentos</b> e <b>2 Autenticação</b>: a base para todo o resto (1 semana).",
+      "<b>3 Protocolos</b>: Kerberos, NTLM, SAML, OAuth/OIDC. Use os fluxos animados nos 🕹️ Simuladores (1 semana).",
+      "<b>4 Active Directory</b> + <b>5 Ataque e defesa no AD</b>, intercalados com os labs 1 a 5 (2 semanas).",
+      "<b>6 Entra ID</b> + <b>7 Híbrido</b>, com os labs 6 a 9 e o simulador de Conditional Access (2 semanas).",
+      "<b>8 AWS e outras nuvens</b> (você já tem a base da Cloud Practitioner), <b>9 PAM e governança</b> e <b>10 Zero Trust</b> (1–2 semanas).",
+      "Feche com 2–3 <b>Simulados Gerais</b> e o caderno de erros."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Certificações e carreira",
+   "blocks": [
+    {
+     "list": [
+      "<b>SC-900</b> (Microsoft Security, Compliance, and Identity Fundamentals): entrada, cobre conceitos de identidade e Zero Trust (módulos 1, 2, 6, 10).",
+      "<b>SC-300</b> (Microsoft Identity and Access Administrator): a principal certificação de identidade da Microsoft; segue ativa e cobre Entra ID, CA, PIM, governança (módulos 6, 7, 9).",
+      "Windows Server: a AZ-800/AZ-801 foi aposentada em 30/09/2026 e substituída pela <b>AZ-802</b> (Windows Server). Útil se você for focar em AD on-premises.",
+      "Outras: <b>AWS Certified Security – Specialty</b> (identidade na AWS e muito mais), certificações da Okta, e o domínio 5 (IAM) do <b>CISSP</b> para mais adiante.",
+      "Cargos comuns: Analista de IAM, Engenheiro de Identidade, Especialista em PAM, Analista de IGA, Analista de SOC focado em identidade. Este app cobre o que costuma cair nas entrevistas."
+     ]
+    }
+   ]
+  }
+ ]
+}
