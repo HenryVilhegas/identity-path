@@ -510,3 +510,13 @@ mark { background: rgba(163, 113, 247, .35); color: inherit; border-radius: 3px;
 .tool-terms dt { font-weight: 700; color: #79c0ff; }
 .tool-terms dd { margin: 0; font-size: .92rem; }
 @media (max-width: 640px) { .tool-terms dl { grid-template-columns: 1fr; } .tool-terms dd { margin-bottom: 6px; } }
+
+/* Cenários práticos: acertos travados, erros riscados */
+.pbq-row.is-locked select { opacity: .9; }
+.pbq-row.is-locked { background: rgba(46,160,67,.08); }
+.pbq-tried { font-size: .8rem; color: #ff8f8f; margin-top: 4px; }
+.pbq-tried s, .option.struck s, .pbq-order s { text-decoration-thickness: 2px; }
+.option.struck { opacity: .65; }
+.pbq-order li.is-ok { border-color: #2ea043; background: rgba(46,160,67,.08); }
+.pbq-order li.is-no { border-color: #ee3124; }
+.pbq-order li.is-locked .pbq-text { font-weight: 600; }
